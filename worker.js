@@ -223,6 +223,71 @@ async function retryUnsent(env) {
   }
 }
 
+// ── Latest designs from Karamkaro ───────────────────────────────
+// The homepage's "Latest designs" and "Our ranges" come from the app (Karamkaro → Settings →
+// Shop & tax → Website: latest designs), read with the same URL and token as the leads, server to
+// server. Marketing only: a variety, a public reference and a photo; never a price.
+// The last good copy is kept in KV, so the section keeps showing when the app is slow or down;
+// it is refreshed at most every 10 minutes, in the background after it is served.
+const FEED_KEY = 'karamkaro_feed';
+const FEED_FRESH_MS = 10 * 60 * 1000;
+
+function appLinks(cfg) {
+  try {
+    const u = new URL(cfg.url);
+    if (!/\/api\/public\/website-leads\/[A-Za-z0-9_-]+$/.test(u.pathname)) return null;
+    return { origin: u.origin, feed: u.origin + u.pathname.replace('/website-leads/', '/website-feed/') };
+  } catch { return null; }
+}
+
+async function refreshFeed(env) {
+  const cfg = await env.KV.get('notify_config', 'json');
+  const links = cfg && cfg.enabled && cfg.apiKey ? appLinks(cfg) : null;
+  if (!links) return null;
+  const res = await fetch(links.feed, {
+    redirect: 'manual', signal: AbortSignal.timeout(10000),
+    headers: { Authorization: 'Bearer ' + cfg.apiKey, Accept: 'application/json' },
+  });
+  if (!res.ok) { console.error('Karamkaro feed failed', res.status); return null; }
+  const data = await res.json();
+  // Photos go through this Worker (/api/feed/photo/…), so the edge caches them and the app is asked once a week.
+  for (const s of data.sections || []) for (const it of s.items || []) {
+    const m = /^\/api\/public\/product-photo\/([A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)\/photo\.jpg$/.exec(it.photo || '');
+    it.photo = m ? '/api/feed/photo/' + m[1] : '';
+  }
+  const kept = { at: Date.now(), data };
+  await env.KV.put(FEED_KEY, JSON.stringify(kept));
+  return kept;
+}
+
+async function handleGetFeed(env, ctx) {
+  const cached = await env.KV.get(FEED_KEY, 'json');
+  if (!cached) {
+    const fresh = await refreshFeed(env).catch(() => null);
+    return json(fresh ? fresh.data : { enabled: false });
+  }
+  if (Date.now() - cached.at > FEED_FRESH_MS && ctx && ctx.waitUntil) ctx.waitUntil(refreshFeed(env).catch(() => null));
+  return json(cached.data);
+}
+
+async function handleFeedPhoto(ticket, request, env, ctx) {
+  if (!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(ticket) || ticket.length > 600) return fail('Not found', 404);
+  const cache = caches.default;
+  const key = new Request(new URL('/api/feed/photo/' + ticket, request.url).toString(), { method: 'GET' });
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const cfg = await env.KV.get('notify_config', 'json');
+  const links = cfg ? appLinks(cfg) : null;
+  if (!links) return fail('Not found', 404);
+  const res = await fetch(`${links.origin}/api/public/product-photo/${ticket}/photo.jpg`, { redirect: 'manual', signal: AbortSignal.timeout(15000) });
+  if (!res.ok || !/^image\//.test(res.headers.get('Content-Type') || '')) return fail('Not found', 404);
+  const out = new Response(res.body, { headers: {
+    'Content-Type': res.headers.get('Content-Type'), 'Cache-Control': 'public, max-age=604800, immutable',
+    'X-Content-Type-Options': 'nosniff', ...CORS } });
+  if (ctx && ctx.waitUntil) ctx.waitUntil(cache.put(key, out.clone()));
+  return out;
+}
+
 async function handleTestNotify(env) {
   const r = await sendKaramkaro(env, { type: 'connection.test' });
   return r.ok ? json({ ok: true }) : fail('Could not send: ' + (r.reason || ('HTTP ' + r.status)), 400);
@@ -313,6 +378,8 @@ async function handleSubmitEnquiry(request, env, ctx) {
   if (phone.length > 40 || !/^\+?[0-9 ().-]+$/.test(phone) || !/^\d{7,15}$/.test(phone.replace(/\D/g, ''))) {
     return fail('Enter a valid phone number with 7 to 15 digits');
   }
+  // From "Ask about this design": the piece's public reference, so the app shows which piece.
+  const pieceRef = typeof body?.piece?.ref === 'string' && /^KJ-[0-9A-F]{6}$/.test(body.piece.ref) ? body.piece.ref : '';
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
   await env.DB.prepare(
@@ -321,7 +388,8 @@ async function handleSubmitEnquiry(request, env, ctx) {
 
   // Alert after the row is safely stored, and outside the response path so the
   // visitor's form never waits on (or fails because of) the notification.
-  const event = { type: 'lead.created', lead: { id, created_at: now, name, phone, email: null, interest: interest || null, message, status: 'new' } };
+  const event = { type: 'lead.created', lead: { id, created_at: now, name, phone, email: null, interest: interest || null, message, status: 'new',
+    ...(pieceRef ? { piece: { ref: pieceRef } } : {}) } };
   if (ctx && ctx.waitUntil) ctx.waitUntil(deliverLead(env, event));
   else await deliverLead(env, event);
 
@@ -401,7 +469,7 @@ async function handleServePhoto(key, request, env) {
 
 // ── Router ────────────────────────────────────────────────────────────────────
 export default {
-  scheduled(_event, env, ctx) { ctx.waitUntil(retryUnsent(env)); },
+  scheduled(_event, env, ctx) { ctx.waitUntil(retryUnsent(env)); ctx.waitUntil(refreshFeed(env).catch(() => null)); },
 
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -421,6 +489,8 @@ export default {
       if (path === '/api/content' && method === 'GET')  return handleGetContent(env);
       if (path === '/api/enquiries' && method === 'POST') return handleSubmitEnquiry(request, env, ctx);
       if (path === '/api/track'     && method === 'POST') return handleTrack(request, env, ctx);
+      if (path === '/api/feed'      && method === 'GET')  return handleGetFeed(env, ctx);
+      if (path.startsWith('/api/feed/photo/') && method === 'GET') return handleFeedPhoto(path.slice('/api/feed/photo/'.length), request, env, ctx);
 
       // Protected endpoints
       if (!await isAuthed(request, env)) return fail('Unauthorized', 401);

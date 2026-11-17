@@ -305,3 +305,31 @@ main,.foot{position:relative;z-index:2}
 
 /* Cormorant's default figures are old-style ("1g" looks like "ıg"); the font: shorthand above resets the body setting, so force lining figures on display text */
 h1,h2,h3,blockquote,.display,.cc-lab span,.sc .nm,.pi-name,.pi-sale,.cc.all .t,.menu a{font-variant-numeric:lining-nums!important;font-feature-settings:"lnum" 1!important}
+
+/* ---------- latest designs (from Karamkaro, no prices) ---------- */
+.latest,.ranges{padding:clamp(40px,7vw,88px) 0;border-top:1px solid var(--line)}
+.latest .sec-head,.ranges .sec-head{margin-bottom:clamp(24px,4vw,48px)}
+.lt-block+.lt-block{margin-top:clamp(36px,5vw,64px)}
+.lt-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 20px;margin-bottom:16px}
+.lt-head h3{font:500 clamp(28px,3.4vw,44px)/1.1 var(--display)}
+.lt-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.6vw,20px)}
+.lt{position:relative;display:block;width:100%;padding:0;border:1px solid var(--line);background:var(--bg2);aspect-ratio:4/5;overflow:hidden;transition:border-color .6s var(--ease),box-shadow .6s var(--ease)}
+.lt img{width:100%;height:100%;object-fit:cover;transition:transform 1.6s var(--ease)}
+.lt:hover{border-color:var(--line2);box-shadow:0 24px 60px -26px rgba(0,0,0,.95),0 0 50px -12px rgba(201,162,75,.28)}
+.lt:hover img{transform:scale(1.045)}
+.lt .ask{position:absolute;left:10px;bottom:10px;padding:6px 12px;border-radius:999px;background:rgba(27,17,11,.78);color:var(--gold2);font:500 11px var(--ui);letter-spacing:.14em;text-transform:uppercase}
+@media(max-width:860px){
+  .lt-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);margin-inline:calc(-1 * var(--pad));padding:2px var(--pad) 12px;scrollbar-width:none}
+  .lt-row::-webkit-scrollbar{display:none}
+  .lt{flex:0 0 min(62%,240px);scroll-snap-align:start}
+}
+.rg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:clamp(14px,2vw,24px)}
+.rg{padding:24px clamp(18px,2.4vw,28px);border:1px solid var(--line);background:linear-gradient(180deg,rgba(201,162,75,.06),transparent)}
+.rg h3{font:500 clamp(26px,2.6vw,32px)/1.15 var(--display);color:var(--gold3)}
+.rg p{margin-top:10px;color:var(--ink2);font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.piece img{width:100%;max-height:58svh;object-fit:contain;background:var(--dark);border:1px solid var(--line)}
+.piece .piece-ref{margin-top:14px;color:var(--ink2);font-size:14px}
+.piece .piece-ref b{color:var(--gold2);font-weight:500;letter-spacing:.08em}
+.piece-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.piece-act .btn{flex:1 1 180px;padding-inline:18px}
+.lt-head h3,.rg h3{font-variant-numeric:lining-nums}

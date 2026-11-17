@@ -42,7 +42,15 @@ async function load() {
   return FALLBACK;
 }
 
-let C = FALLBACK, links = [];
+/* Latest designs, ranges and videos from Karamkaro (worker.js /api/feed). Null when the app has it
+   switched off or cannot be reached; the page then looks exactly as before. Started at once so it
+   loads alongside the Studio content. */
+const feedP = Promise.race([
+  fetch(API + '/feed').then(r => (r.ok ? r.json() : null)).catch(() => null),
+  sleep(4000).then(() => null),
+]).then(f => (f && f.enabled ? f : null));
+
+let C = FALLBACK, links = [], F = null, askPiece = null;
 
 /* ---------- small helpers ---------- */
 const waHref = msg => 'https://wa.me/' + (digits(C.contact.whatsapp) || digits(C.contact.phone1)) + '?text=' + encodeURIComponent(msg || 'Hi Kamal Jewellers, I have an enquiry.');
@@ -142,6 +150,64 @@ function renderCatalogue() {
   }).join('');
 }
 
+/* ---- latest designs: the newest photographed pieces of each chosen variety. No prices. ---- */
+function renderLatest() {
+  const sections = ((F && F.sections) || []).filter(s => s && s.items && s.items.some(i => i.photo));
+  if (!sections.length) return;
+  const sec = $('#latest');
+  const reel = s => s.post && /^https:\/\//.test(s.post.url)
+    ? `<a class="video-link" href="${esc(s.post.url)}" target="_blank" rel="noopener" data-track="latest-reel:${esc(s.title)}">${s.post.kind === 'youtube' ? 'Watch the latest video' : 'Watch the latest reel'} ↗</a>` : '';
+  sec.innerHTML = `<div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow">Just photographed</p><h2 class="display" id="latestH">Latest <em>designs</em></h2></div></div>
+    ${sections.map((s, si) => `<div class="lt-block">
+      <div class="lt-head"><h3>${esc(s.title)}</h3>${reel(s)}</div>
+      <div class="lt-row">${s.items.filter(i => i.photo).map((it, ii) => `<button class="lt" type="button" data-piece="${si}:${ii}" data-track="latest:${esc(s.title)}" aria-label="${esc(s.title)} design ${esc(it.ref)}: ask about it">
+        <img src="${esc(it.photo)}" alt="${esc(s.title)} design ${esc(it.ref)}" loading="lazy" decoding="async" /><span class="ask" aria-hidden="true">Ask</span></button>`).join('')}</div>
+    </div>`).join('')}</div>`;
+  sec.hidden = false;
+  $$('a[href="#latest"]').forEach(a => { a.hidden = false; });
+  sec.addEventListener('click', e => {
+    const b = e.target.closest('[data-piece]'); if (!b) return;
+    const [si, ii] = b.dataset.piece.split(':').map(Number);
+    openPiece(sections[si], sections[si].items.filter(i => i.photo)[ii]);
+  });
+}
+function openPiece(section, item) {
+  if (!section || !item) return;
+  askPiece = { ref: item.ref, variety: section.title };
+  $('#pieceEy').textContent = 'New in · ' + section.title;
+  $('#pieceH').textContent = section.title;
+  $('#pieceImg').src = item.photo; $('#pieceImg').alt = section.title + ' design ' + item.ref;
+  $('#pieceRef').textContent = item.ref;
+  $('#pieceWa').href = waHref(`Hi Kamal Jewellers, I'd like to know about design ${item.ref} (${section.title}) from your website.`);
+  openDlg($('#piece'));
+}
+
+/* ---- our ranges: typed in Karamkaro ---- */
+function renderRanges() {
+  const list = ((F && F.ranges) || []).filter(r => r && (r.title || r.text));
+  if (!list.length) return;
+  const sec = $('#ranges');
+  sec.innerHTML = `<div class="wrap"><div class="sec-head"><div><p class="eyebrow">What we make</p><h2 class="display" id="rangesH">Our <em>ranges</em></h2></div></div>
+    <div class="rg-grid">${list.map(r => `<article class="rg">${r.title ? `<h3>${esc(r.title)}</h3>` : ''}${r.text ? `<p>${esc(r.text)}</p>` : ''}</article>`).join('')}</div></div>`;
+  sec.hidden = false;
+}
+
+/* The content calendar's newest posts take the place of the links set in Studio. An Instagram reel
+   has no public thumbnail, so it shows the newest piece of its own variety. */
+function videosFromFeed() {
+  const fv = F && F.videos;
+  if (!fv || (!fv.youtube && !fv.instagram)) return;
+  const v = Object.assign({}, C.videoSection || {}, { enabled: true });
+  if (fv.youtube && ytId(fv.youtube.url)) Object.assign(v, { youtubeUrl: fv.youtube.url, youtubeClip: '', youtubeCaption: fv.youtube.caption || v.youtubeCaption });
+  if (fv.instagram && /^https:\/\//.test(fv.instagram.url)) {
+    const own = (F.sections || []).find(s => s.post && s.post.url === fv.instagram.url) || (F.sections || [])[0];
+    const thumb = own && (own.items || []).map(i => i.photo).find(Boolean);
+    Object.assign(v, { reelUrl: fv.instagram.url, reelClip: '', reelCaption: fv.instagram.caption || v.reelCaption, ...(thumb ? { reelThumb: thumb } : {}) });
+  }
+  C.videoSection = v;
+}
+
 /* ---- reel ---- */
 function renderReel() {
   const v = C.videoSection || {}, yid = ytId(v.youtubeUrl);
@@ -211,14 +277,28 @@ function renderReviews() {
 function openDlg(d) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); document.body.style.overflow = 'hidden'; }
 function closeDlg(d) { if (d.close) d.close(); else d.removeAttribute('open'); }
 function wireDialogs() {
-  const enq = $('#enq'), lead = $('#lead');
+  const enq = $('#enq'), lead = $('#lead'), piece = $('#piece');
+  piece.addEventListener('close', () => { if (!$$('dialog[open]').length) { document.body.style.overflow = ''; } });
+  piece.addEventListener('click', e => { if (e.target === piece || e.target.closest('[data-close]')) closeDlg(piece); });
+  // "Ask about this design": the enquiry form, already about that piece; the app shows which one.
+  $('#pieceAsk').addEventListener('click', () => {
+    if (!askPiece) return;
+    const label = 'Latest designs · ' + askPiece.variety;
+    const sel = $('#enqInt');
+    if (![...sel.options].some(o => o.value === label)) sel.insertAdjacentHTML('afterbegin', `<option>${esc(label)}</option>`);
+    sel.value = label;
+    const msg = $('#enqF').message;
+    msg.value = `I'd like to know more about design ${askPiece.ref} (${askPiece.variety}).`;
+    $('#enqForm').hidden = false; $('#enqDone').hidden = true; $('#enqGo').disabled = false; $('#enqNote').textContent = '';
+    closeDlg(piece); openDlg(enq);
+  });
   $('#enqInt').innerHTML = '<option>General enquiry</option>' + links.map(l => `<option>${esc(l.label)}</option>`).join('') + '<option>Custom / bespoke piece</option>';
   $('#leadInt').innerHTML = '<option>Just browsing</option>' + links.map(l => `<option>${esc(l.label)}</option>`).join('') + '<option>Custom / bespoke piece</option>';
   [enq, lead].forEach(d => {
     d.addEventListener('close', () => { if (!$$('dialog[open]').length) { document.body.style.overflow = ''; } });
     d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) closeDlg(d); });
   });
-  document.addEventListener('click', e => { if (e.target.closest('[data-enq]')) { document.body.classList.remove('menu-open'); openDlg(enq); } });
+  document.addEventListener('click', e => { if (e.target.closest('[data-enq]')) { askPiece = null; document.body.classList.remove('menu-open'); openDlg(enq); } });
   async function post(payload) {
     const r = await fetch(API + '/enquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || r.statusText); }
@@ -226,7 +306,8 @@ function wireDialogs() {
   $('#enqF').addEventListener('submit', async e => {
     e.preventDefault();
     const f = e.target, note = $('#enqNote'), btn = $('#enqGo');
-    const p = { name: f.name.value.trim(), phone: f.phone.value.trim(), interest: f.interest.value, message: f.message.value.trim() };
+    const p = { name: f.name.value.trim(), phone: f.phone.value.trim(), interest: f.interest.value, message: f.message.value.trim(),
+                ...(askPiece && f.message.value.includes(askPiece.ref) ? { piece: { ref: askPiece.ref } } : {}) };
     if (!p.name || !p.phone || !p.message) { note.textContent = 'Please add your name, phone and a message.'; return; }
     btn.disabled = true; note.textContent = 'Sending…';
     try { await post(p); $('#enqForm').hidden = true; $('#enqDone').hidden = false; }
@@ -282,10 +363,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.b
 
 /* ---------- boot ---------- */
 (async function boot() {
-  C = await load();
+  [C, F] = await Promise.all([load(), feedP]);
   links = ((C.linkTree && C.linkTree.links) || []).filter(l => l && l.label).map(l => ({ ...l, images: (l.images || []).filter(Boolean) }));
   const safe = f => { try { f(); } catch (e) { console.warn('section failed', f.name, e); } };
-  [renderBasics, renderReel, renderCatalogue, renderSale, renderVisit, renderReviews, wireDialogs].forEach(safe);
+  [renderBasics, videosFromFeed, renderLatest, renderReel, renderCatalogue, renderRanges, renderSale, renderVisit, renderReviews, wireDialogs].forEach(safe);
   new IntersectionObserver(([entry]) => {
     $('#dock').classList.toggle('on', !entry.isIntersecting);
   }).observe($('#top'));

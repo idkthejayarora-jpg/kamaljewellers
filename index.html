@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Jost:wght@300;400;500;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
 <script>window.__kc=fetch('/api/content?_='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);</script>
-<link rel="stylesheet" href="home.css?v=515184bbf6" />
+<link rel="stylesheet" href="home.css?v=d6a408a446" />
 </head>
 <body class="home">
 
@@ -34,6 +34,7 @@
     <span><b>KAMAL JEWELLERS</b></span>
   </a>
   <nav class="links" aria-label="Sections">
+    <a href="#latest" hidden>New in</a>
     <a href="#catalogue">Collections</a>
     <a href="#reel" hidden>Videos</a>
     <a href="#visit">The shop</a>
@@ -46,6 +47,7 @@
 </header>
 
 <div class="menu" id="menu">
+  <a href="#latest" hidden>New in</a>
   <a href="#catalogue">Collections</a>
   <a href="#reel" hidden>Videos</a>
   <a href="#visit">The shop</a>
@@ -72,6 +74,9 @@
   </div>
 </section>
 
+<!-- Latest designs: the newest photographed pieces, from Karamkaro (worker.js /api/feed). No prices. -->
+<section class="latest" id="latest" hidden aria-labelledby="latestH"></section>
+
 <section class="reel" id="reel" hidden aria-labelledby="reelH"></section>
 
 <section class="cat" id="catalogue">
@@ -86,6 +91,9 @@
     <div class="cat-grid" id="catGrid"></div>
   </div>
 </section>
+
+<!-- Our ranges: typed in Karamkaro → Settings → Website: latest designs. -->
+<section class="ranges" id="ranges" hidden aria-labelledby="rangesH"></section>
 
 <section class="sale" id="sale" hidden></section>
 
@@ -155,6 +163,19 @@
   <div id="enqDone" hidden><h3 class="display">Thank you.</h3><p>We'll reach out shortly. For anything urgent, call <span id="enqPh"></span>.</p></div>
 </dialog>
 
+<!-- One latest design, close up -->
+<dialog class="sheet piece" id="piece" aria-labelledby="pieceH">
+  <button class="x" type="button" data-close aria-label="Close">✕</button>
+  <p class="eyebrow" id="pieceEy">New in</p>
+  <h3 id="pieceH" class="display">Design</h3>
+  <img id="pieceImg" alt="" />
+  <p class="piece-ref">Design <b id="pieceRef"></b> · ask us for colours, sets and availability</p>
+  <div class="piece-act">
+    <button class="btn solid" type="button" id="pieceAsk" data-track="latest-ask">Ask about this design</button>
+    <a class="btn" id="pieceWa" href="#" target="_blank" rel="noopener" data-track="latest-whatsapp">WhatsApp us</a>
+  </div>
+</dialog>
+
 <!-- Welcome popup (Studio → Settings → Welcome popup) -->
 <dialog class="sheet" id="lead" aria-labelledby="leadH">
   <button class="x" type="button" data-close aria-label="Close">✕</button>
@@ -178,6 +199,6 @@
 <script src="track.js" defer></script>
 <script src="motion.js?v=ea343d47ac"></script>
 <script src="festivals.js?v=8d0eed5385"></script>
-<script src="home.js?v=c5e69cd95f"></script>
+<script src="home.js?v=f9092ea78c"></script>
 </body>
 </html>
