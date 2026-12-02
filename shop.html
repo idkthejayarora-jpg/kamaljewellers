@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title id="pgTitle">The sale · Kamal Jewellers</title>
+<meta name="description" content="Limited sale pieces from Kamal Jewellers, Sadar Bazar, Delhi. Reserve online and confirm on WhatsApp — nothing is charged online." />
+<meta name="theme-color" content="#3F0F1C" />
+<link rel="canonical" href="https://kamaljewellers.shop/shop.html" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Kamal Jewellers" />
+<meta property="og:title" content="The sale · Kamal Jewellers" />
+<meta property="og:description" content="Limited sale pieces from Sadar Bazar, Delhi. Reserve online, confirm on WhatsApp." />
+<meta property="og:image" id="ogImage" content="https://kamaljewellers.shop/storefront.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" href="logo.png" />
+<link rel="apple-touch-icon" href="logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Manrope:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
+<script>window.__kc=fetch('/api/content?_='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
+try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=q?q[1]==='1':((n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4)||(c&&c.saveData));if(l)document.documentElement.classList.add('lite')}catch(e){}</script>
+<link rel="stylesheet" href="home.css?v=b89f556456" />
+</head>
+<body class="shop">
+
+<header class="nav" id="nav">
+  <a class="brand" href="/" aria-label="Kamal Jewellers — home">
+    <img src="logo.png?v=6c46df24f6" alt="" width="40" height="40" />
+    <span><b>KAMAL JEWELLERS</b><small>Sadar Bazar · Delhi</small></span>
+  </a>
+  <nav class="links" aria-label="Main">
+    <a href="shop.html" aria-current="page">Sale</a>
+    <a href="/#catalogue">Collections</a>
+    <a href="/#wholesale">Wholesale</a>
+    <a href="/#visit">Visit the shop</a>
+  </nav>
+  <div class="nav-r">
+    <a class="pill" data-wa href="#" target="_blank" rel="noopener" data-track="whatsapp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>WhatsApp</a>
+    <button class="bag-btn" type="button" data-bag aria-label="Your bag" data-track="bag-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="bag-n"></span></button>
+    <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+  </div>
+</header>
+<div class="menu" id="menu">
+  <a href="shop.html">Sale</a>
+  <a href="/#catalogue">Collections</a>
+  <a href="/#wholesale">Wholesale</a>
+  <a href="/#visit">Visit the shop</a>
+  <a class="menu-wa" data-wa href="#" target="_blank" rel="noopener" data-track="whatsapp">Message us on WhatsApp</a>
+</div>
+
+<main>
+  <div class="wrap pg-head">
+    <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span>Sale</span></nav>
+    <p class="eyebrow" id="shEy" style="margin-top:22px">Limited pieces · While stocks last</p>
+    <h1 class="display" id="shH">The <em>sale</em></h1>
+    <p class="lede" id="shLede">Reserve pieces into your bag and we'll confirm on WhatsApp. Nothing is charged online.</p>
+  </div>
+
+  <div class="toolbar" id="toolbar">
+    <div class="wrap">
+      <div class="chips" id="chips" role="group" aria-label="Category"></div>
+      <div class="tb-r">
+        <label class="tgl"><input type="checkbox" id="fStock" /> In stock</label>
+        <span class="sel"><label class="sr" for="fPrice">Price</label><select id="fPrice">
+          <option value="">Any price</option><option value="0-1000">Under ₹1,000</option><option value="1000-2500">₹1,000 – ₹2,500</option>
+          <option value="2500-5000">₹2,500 – ₹5,000</option><option value="5000-">Over ₹5,000</option></select></span>
+        <span class="sel"><label class="sr" for="fSort">Sort</label><select id="fSort">
+          <option value="">Featured</option><option value="new">Newest</option><option value="low">Lowest price</option>
+          <option value="high">Highest price</option><option value="off">Biggest discount</option></select></span>
+        <span class="count" id="count" aria-live="polite"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap shop-grid">
+    <div class="pgrid" id="grid"></div>
+    <div class="empty" id="empty" hidden></div>
+  </div>
+
+  <section class="band on-velvet">
+    <div class="wrap">
+      <p class="eyebrow">Can't see it here?</p>
+      <h2 class="display">Most of the range is <em>only in the shop.</em></h2>
+      <p class="lede">Send us a photo or a description on WhatsApp and we'll tell you what we have. Buying for a shop? Ask our wholesale desk.</p>
+      <div class="cta">
+        <a class="btn gold" data-wa data-wa-msg="Hi Kamal Jewellers, I'm looking for a piece I didn't see in your online sale." href="#" target="_blank" rel="noopener" data-track="shop-whatsapp">Ask on WhatsApp</a>
+        <button class="btn" type="button" data-wholesale data-track="shop-wholesale" style="border-color:var(--velvet-line);color:var(--on-velvet)">Wholesale enquiry</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="brand"><img src="logo.png?v=6c46df24f6" alt="" width="40" height="40" /><span><b>KAMAL JEWELLERS</b><em lang="hi">कमल ज्वैलर्स</em></span></div>
+        <p id="fBrand"></p>
+        <button class="btn" type="button" data-enq data-track="enquire">Send an enquiry</button>
+      </div>
+      <div class="foot-col"><h4>Reach us</h4><div id="fPhones"></div></div>
+      <div class="foot-col"><h4>Find us</h4><p id="fAddr"></p><p id="fHours"></p></div>
+      <div class="foot-col"><h4>Shop</h4><a href="shop.html">The sale</a><a href="/catalogue">Catalogue</a><a href="/#wholesale">Wholesale</a><a id="fInsta" href="#" target="_blank" rel="noopener"></a></div>
+    </div>
+    <p class="fine">© <span id="yr"></span> Kamal Jewellers · Sadar Bazar, Delhi</p>
+  </div>
+</footer>
+
+<div class="dock on" id="dock">
+  <a class="wa" data-wa href="#" target="_blank" rel="noopener" data-track="whatsapp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>WhatsApp</a>
+  <a class="call" data-tel href="#" data-track="call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Call</a>
+  <button class="mapb" type="button" data-bag data-track="bag-open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Bag <span class="bag-n" style="position:static;margin-left:2px"></span></button>
+  <button class="enq" type="button" data-enq data-track="enquire">Enquire</button>
+</div>
+
+<script src="config.js"></script>
+<script src="track.js" defer></script>
+<script src="store.js?v=574450d0cc"></script>
+<script>
+(function () {
+'use strict';
+const { $, esc, inr } = KJ;
+const params = new URLSearchParams(location.search);
+const state = { cat: params.get('cat') || '', price: params.get('price') || '', sort: params.get('sort') || '', stock: params.get('stock') === '1' };
+
+function inRange(p, r) {
+  if (!r) return true;
+  const [lo, hi] = r.split('-').map(x => (x === '' ? null : Number(x)));
+  return (lo == null || p.price >= lo) && (hi == null || p.price < hi);
+}
+function sync() {
+  const q = new URLSearchParams();
+  if (state.cat) q.set('cat', state.cat); if (state.price) q.set('price', state.price);
+  if (state.sort) q.set('sort', state.sort); if (state.stock) q.set('stock', '1');
+  history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
+}
+function render() {
+  const all = KJ.ITEMS;
+  const order = new Map(all.map((p, i) => [p.id, i]));
+  let list = all.filter(p => (!state.cat || p.category === state.cat) && inRange(p, state.price) && (!state.stock || p.stock > 0));
+  const by = { low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price, off: (a, b) => b.off - a.off,
+               new: (a, b) => order.get(b.id) - order.get(a.id), '': (a, b) => order.get(a.id) - order.get(b.id) }[state.sort] || null;
+  list.sort((a, b) => ((a.stock > 0) === (b.stock > 0) ? 0 : a.stock > 0 ? -1 : 1) || by(a, b));   // sold out always last
+  $('#grid').innerHTML = list.map((p, i) => KJ.card(p, { eager: i < 4 })).join('');
+  $('#count').textContent = `${list.length} piece${list.length === 1 ? '' : 's'}`;
+  const empty = $('#empty');
+  empty.hidden = !!list.length;
+  if (!list.length) {
+    empty.innerHTML = all.length
+      ? `<h2>Nothing matches those filters</h2><p>Try another category or price.</p><button class="btn" type="button" id="clear">Clear filters</button>`
+      : `<h2>The sale is resting</h2><p>New sale pieces are added often. Meanwhile, browse the collections or ask us on WhatsApp.</p><a class="btn solid" href="/#catalogue">Browse collections</a>`;
+    const c = $('#clear'); if (c) c.onclick = () => { Object.assign(state, { cat: '', price: '', sort: '', stock: false }); paintControls(); render(); sync(); };
+  }
+}
+function paintControls() {
+  const cats = [...new Set(KJ.ITEMS.map(p => p.category).filter(Boolean))];
+  const chips = $('#chips');
+  chips.hidden = cats.length < 2;
+  chips.innerHTML = ['', ...cats].map(c => `<button class="chip" type="button" data-cat="${esc(c)}" aria-pressed="${state.cat === c}">${c ? esc(c) : 'All pieces'}</button>`).join('');
+  $('#fPrice').value = state.price; $('#fSort').value = state.sort; $('#fStock').checked = state.stock;
+}
+
+(async function boot() {
+  const C = await KJ.load();
+  KJ.init(C);
+  const hd = C.saleHead || {};
+  if (hd.eyebrow) $('#shEy').textContent = hd.eyebrow;
+  if (hd.title) $('#shH').textContent = hd.title;
+  const live = KJ.ITEMS.filter(p => p.stock > 0).length;
+  if (KJ.ITEMS.length) $('#shLede').textContent = `${live} piece${live === 1 ? '' : 's'} in stock. Reserve into your bag and we'll confirm on WhatsApp — nothing is charged online.`;
+  const cover = KJ.ITEMS.find(p => p.images[0]);
+  if (cover) $('#ogImage').content = new URL(cover.images[0], location.origin).href;
+  if (!KJ.ITEMS.length) $('#toolbar').hidden = true;
+  paintControls(); render();
+  $('#chips').addEventListener('click', e => { const b = e.target.closest('[data-cat]'); if (!b) return; state.cat = b.dataset.cat; paintControls(); render(); sync(); window.kjTrack?.('tap', 'shop-filter:' + (state.cat || 'all')); });
+  $('#fPrice').addEventListener('change', e => { state.price = e.target.value; render(); sync(); });
+  $('#fSort').addEventListener('change', e => { state.sort = e.target.value; render(); sync(); });
+  $('#fStock').addEventListener('change', e => { state.stock = e.target.checked; render(); sync(); });
+})();
+})();
+</script>
+</body>
+</html>

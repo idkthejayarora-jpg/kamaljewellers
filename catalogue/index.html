@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<meta name="theme-color" content="#24160E" />
+<meta name="theme-color" content="#3F0F1C" />
 <title>Kamal Jewellers — Catalogue</title>
 <meta name="description" content="All Kamal Jewellers collections, catalogue and contact — in one place." />
 <link rel="canonical" href="https://kamaljewellers.shop/catalogue" />
@@ -18,27 +18,29 @@
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Jost:wght@300;400;500;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Manrope:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
 <script>try{if(sessionStorage.getItem('kn_intro'))document.documentElement.classList.add('nointro')}catch(e){}
 try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=q?q[1]==='1':((n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4)||(c&&c.saveData));if(l)document.documentElement.classList.add('lite')}catch(e){}</script>
-<link rel="stylesheet" href="../home.css?v=d6a408a446" />
+<link rel="stylesheet" href="../home.css?v=b89f556456" />
 <style>
-/* Catalogue = the link-in-bio page. Same quiet system as the homepage; phone-first
-   (people arrive from Instagram), two tiles across at 360px. */
-.ct-wrap{max-width:1100px;margin:0 auto;padding:clamp(48px,9vh,88px) var(--pad) 130px;text-align:center}
-.ct-home{display:grid;justify-items:center;gap:10px}
-.ct-logo{width:84px;height:84px;border-radius:50%;box-shadow:0 0 60px rgba(201,162,75,.35)}
-.ct-home h1{margin-top:16px;font:600 12px/1.4 var(--ui);letter-spacing:.42em}
-.ct-home span{font:500 11px var(--ui);letter-spacing:.3em;text-transform:uppercase;color:var(--ink2)}
-.ct-div{width:80px;height:1px;background:linear-gradient(90deg,transparent,var(--gold2),transparent);margin:28px auto 0}
-.ct-tag{margin:26px auto 44px;max-width:420px;color:var(--ink2);font-size:15px}
-.ct-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 12px;max-width:680px;margin:0 auto;text-align:left}
-@media(min-width:760px){.ct-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 20px;max-width:1000px}}
+/* Catalogue = the link-in-bio page. Same system as the homepage; phone-first
+   (people arrive from Instagram), two arch tiles across at 360px under a velvet masthead. */
+.ct-top{padding:clamp(40px,8vh,72px) var(--pad) clamp(36px,6vh,56px);text-align:center}
+.ct-home{display:grid;justify-items:center;gap:8px}
+.ct-logo{width:84px;height:84px;border-radius:50%;box-shadow:0 0 0 1px var(--velvet-line),0 0 0 7px var(--velvet2),0 0 0 8px var(--velvet-line)}
+.ct-home h1{margin-top:18px;font:700 13px/1.4 var(--ui);letter-spacing:.34em}
+.ct-home span{font:600 11px var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--on-velvet2)}
+.ct-tag{margin:22px auto 0;max-width:420px;font:italic 400 clamp(22px,5vw,28px)/1.3 var(--display);color:var(--on-velvet)}
+.ct-wrap{max-width:1100px;margin:0 auto;padding:clamp(32px,6vh,56px) var(--pad) 130px;text-align:center}
+.ct-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px;max-width:680px;margin:0 auto;text-align:left}
+@media(min-width:760px){.ct-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 20px;max-width:1000px}}
 .ct-empty{grid-column:1/-1;color:var(--ink2);text-align:center}
 .ct .cc img,.ct .cc img+img,.ct .cc:hover img+img{opacity:0;transition:opacity 1.4s ease,transform 1.8s var(--ease)}
 .ct .cc .cc-in img.on{opacity:1}
-.ct-cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:56px 0 18px}
-.ct-fine{margin-top:36px;padding-top:0;border:0;color:var(--ink2)}
+.ct-cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:52px 0 18px}
+.ct-fine{margin-top:32px;padding-top:0;border:0;color:var(--ink3)}
+.ct [data-r]{opacity:0;transform:translateY(14px);transition:opacity .9s var(--ease),transform 1s var(--ease);transition-delay:var(--d,0ms)}
+.ct [data-r].in{opacity:1;transform:none}
 .ct .dock .enq{display:none}
 </style>
 </head>
@@ -49,19 +51,19 @@ try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=
   <div class="sh-in"><img src="../logo.png?v=6c46df24f6" alt="" width="96" height="96" /><span class="gt">KAMAL JEWELLERS</span></div>
 </div>
 
+<header class="ct-top on-velvet">
+  <a class="ct-home" href="/" aria-label="Back to the Kamal Jewellers website">
+    <img class="ct-logo" src="../logo.png?v=6c46df24f6" alt="Kamal Jewellers" width="84" height="84" />
+    <h1>KAMAL JEWELLERS</h1>
+    <span>Sadar Bazar · Delhi</span>
+  </a>
+  <p class="ct-tag">Every collection, in one place. Tap a photo to open it.</p>
+</header>
 <div class="ct-wrap">
-  <header>
-    <a class="ct-home" href="/" aria-label="Back to the Kamal Jewellers website">
-      <img class="ct-logo" src="../logo.png?v=6c46df24f6" alt="Kamal Jewellers" width="84" height="84" />
-      <h1>KAMAL JEWELLERS</h1>
-      <span>Sadar Bazar · Delhi</span>
-    </a>
-    <div class="ct-div" aria-hidden="true"></div>
-    <p class="ct-tag">All our collections, catalogue &amp; more. Tap a photo to open it.</p>
-  </header>
   <main><div class="cat-grid ct-grid" id="ctGrid"><p class="ct-empty">Loading…</p></div></main>
   <div class="ct-cta">
     <a class="btn solid" id="ctWa" href="#" target="_blank" rel="noopener" data-track="whatsapp">Message on WhatsApp</a>
+    <a class="btn" href="/shop.html" id="ctSale" hidden data-track="catalogue-sale">See the sale</a>
     <a class="btn" href="/">Visit our website</a>
   </div>
   <p class="fine ct-fine">© <span id="yr"></span> Kamal Jewellers · Sadar Bazar, Delhi</p>
@@ -79,16 +81,16 @@ try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=
     <p class="eyebrow" id="leadEy">Welcome to Kamal Jewellers</p>
     <h3 id="leadH" class="display">Get our latest looks &amp; offers</h3>
     <p class="lede" id="leadIntro">Leave your details and we'll send you new arrivals and offers first.</p>
-    <form method="dialog" id="leadF">
-      <label>Your name<input name="name" autocomplete="name" required /></label>
-      <label>Phone number<input name="contact" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" pattern="\+?(?=(?:[^0-9]*[0-9]){7,15}[^0-9]*$)[0-9 .\(\)\-]+" title="Enter a phone number with 7 to 15 digits, including the country code if needed." required /></label>
-      <label>What are you looking for?<select name="interest" id="leadInt"><option>Just browsing</option></select></label>
-      <button class="btn solid" type="submit" id="leadGo">Keep me posted</button>
+    <form class="form" id="leadF" novalidate>
+      <label class="field">Your name<input name="name" autocomplete="name" required maxlength="120" /></label>
+      <label class="field">Phone number<input name="contact" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" pattern="\+?(?=(?:[^0-9]*[0-9]){7,15}[^0-9]*$)[0-9 .\(\)\-]+" title="Enter a phone number with 7 to 15 digits, including the country code if needed." required /></label>
+      <label class="field">What are you looking for?<select name="interest" id="leadInt"><option>Just browsing</option></select></label>
+      <button class="btn solid block" type="submit" id="leadGo">Keep me posted</button>
       <p class="note" id="leadNote" role="status"></p>
       <button type="button" class="skip" data-close>No thanks, just let me browse</button>
     </form>
   </div>
-  <div id="leadDone" hidden><h3 class="display">Thank you.</h3><p>We'll be in touch.</p></div>
+  <div class="done" id="leadDone" hidden><h3 class="display">Thank you.</h3><p class="muted">We'll be in touch.</p></div>
 </dialog>
 
 <script src="../config.js"></script>
@@ -125,6 +127,7 @@ function render() {
   $('#yr').textContent = new Date().getFullYear();
   const c = C.contact, wa = 'https://wa.me/' + (digits(c.whatsapp) || digits(c.phone1)) + '?text=' + encodeURIComponent('Hi Kamal Jewellers, I have an enquiry.');
   $('#ctWa').href = wa; $('#dkWa').href = wa;
+  if ((C.saleItems || []).some(i => i && i.active !== false && Number(i.stock) > 0)) $('#ctSale').hidden = false;
   $('#dkCall').href = 'tel:' + (c.phone1 || '').replace(/[^0-9+]/g, '');
   $('#dkMap').href = c.mapUrl || '#';
   // older saves may carry a single `image` string instead of `images`
@@ -154,7 +157,7 @@ function render() {
 }
 
 /* ---- welcome popup: same Studio settings and same storage keys as the homepage ---- */
-function openDlg(d) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); document.body.style.overflow = 'hidden'; }
+function openDlg(d) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); d.tabIndex = -1; d.focus({ preventScroll: true }); document.body.style.overflow = 'hidden'; }
 function closeDlg(d) { if (d.close) d.close(); else d.removeAttribute('open'); }
 function wireLead() {
   const lead = $('#lead');

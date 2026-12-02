@@ -5,25 +5,30 @@ different ways**. Most confusion comes from expecting one to carry the other.
 
 | What | Where it runs | How it updates |
 |---|---|---|
-| `index.html`, `catalogue/`, `studio.html`, `site.css`, `track.js` | GitHub Pages | **Automatic** on `git push` |
+| `index.html`, `shop.html`, `product.html`, `catalogue/`, `studio.html`, `home.css`, `store.js`, `home.js`, `track.js` | GitHub Pages | **Automatic** on `git push` |
 | `worker.js` | Cloudflare Worker | **Manual** — Pages does not serve it |
 
 So pushing to GitHub updates the website but **never** the Worker. Anything
 that talks to `/api/*` stays broken until the Worker is deployed by hand.
+
+**When both change, deploy the Worker first.** The current Worker accepts the
+older pages; the older Worker only half-understands the new ones (see
+"What breaks without a Worker deploy").
 
 ---
 
 ## Updating the website
 
 ```bash
-python3 stamp-css-version.py     # needed when site.css, motion.js or content-defaults.js changed
+python3 stamp-css-version.py     # needed when any CSS or JS file changed (home.css, store.js, home.js, …)
 git add -A && git commit -m "..." && git push
 ```
 
 Live within a minute or two.
 
-`stamp-css-version.py` matters more than it looks. (It versions `motion.js` and
-`content-defaults.js` the same way — they sit behind the same edge cache.) `site.css` is served with
+`stamp-css-version.py` matters more than it looks. It versions `home.css`,
+`store.js`, `home.js`, `motion.js`, `content-defaults.js` and `site.css` the same
+way, because they all sit behind the same edge cache. CSS and JS are served with
 a 4-hour cache while the HTML is only cached 10 minutes, so without a fresh
 `?v=` stamp visitors get new markup pinned to an old stylesheet. The script
 also stamps the build time into Studio's top bar.
@@ -64,13 +69,26 @@ It creates:
   saves take up to a minute to appear. Reads fall back to KV if the table is
   missing, so deploying before running this is safe.
 - `events` — analytics behind Studio → Stats.
+- `lead_details` — each lead's kind (reservation, wholesale…), reference, reserved
+  pieces and whether Karamkaro received it. The Worker creates it on first use
+  if you haven't run the file, so this one is optional.
+
+### Karamkaro
+
+How leads reach Karamkaro, what each delivery status in the leads inbox means,
+and what Karamkaro needs to build next: **[ERP-INTEGRATION.md](ERP-INTEGRATION.md)**.
 
 ---
 
 ## What breaks without a Worker deploy
 
+- **Reservations from the bag** — still saved, with the pieces written into the
+  message, but not priced by the server, no `R-` reference, and Karamkaro gets
+  them as plain text
+- **Wholesale enquiries** — saved as text; Karamkaro gets no business/GSTIN fields
+- **Leads inbox** — no kind, reference or Karamkaro status on new leads
+- **Send older leads to Karamkaro** — 404
 - **Stats** — 404
-- **WhatsApp lead alerts** — never fire
 - **Visit tracking** — silently discarded
 - **Saves** — fall back to KV, so up to ~60s before the site reflects them
 
@@ -86,25 +104,33 @@ stack is Cloudflare Workers + D1 + KV + R2, all on free tiers.
 
 ---
 
-## The site (rebuilt Oct 2026)
+## The site (redesigned Dec 2026)
 
-Quiet-luxury rebuild: ivory ground, ink type (Instrument Serif + Hanken
-Grotesk), hairlines, one antique-brass accent, no dark/light toggle.
+"Velvet and ivory": products sit on a light ground so the jewellery is what
+you see; the brand lives in deep velvet bands (hero, wholesale, footer).
+Bodoni Moda for display, Manrope for everything you read, arch-shaped frames.
+Festivals tint the hero with a soft glow instead of recolouring the site.
 
 | Page | Files |
 |---|---|
-| Homepage `/` | `index.html`, `home.css`, `home.js` |
-| Catalogue `/catalogue` (Instagram bio link) | `catalogue/index.html` + `home.css` |
-| Sale product page | `product.html` + `home.css` |
+| Homepage `/` | `index.html`, `home.js` |
+| Sale listing `/shop.html` (filters, sort) | `shop.html` |
+| Sale product page `/product.html?id=…` | `product.html` |
+| Catalogue `/catalogue` (Instagram bio link) | `catalogue/index.html` |
 | Studio / Admin | `studio.html`, `admin.html` (still use `site.css`) |
 
-All of them read the same Studio content (`/api/content`). `home.css` is the
-shared design system.
+Every public page loads `home.css` (the design system) and `store.js` (bag,
+reservation and enquiry forms, header, footer). Colours, fonts, radius and the
+arch shape are tokens at the top of `home.css`, so a palette or type change is
+an edit there rather than a rebuild.
 
-**Rollback:** the previous homepage is kept as `index-old.html` (noindex, still
-works). To go back, swap the two filenames and push. `site.css`, `theme.js`,
-`tile-style.js` and `motion.js`'s `apply()` exist only for that rollback and for
-Studio's preview — delete them together with `index-old.html` once you're sure.
+The bag is a reservation, not a checkout: nothing is charged online. The shop
+confirms on WhatsApp. Sale pieces, prices, stock and categories come from
+Studio's sale section.
+
+**Rollback:** `git revert` the redesign commit and push (deploy the matching
+Worker too, or keep the new one: it serves the old pages fine). `index-old.html`
+is the homepage from before October and still works.
 
 ## Performance (devices and smoothness)
 

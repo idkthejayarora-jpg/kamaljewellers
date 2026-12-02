@@ -386,7 +386,24 @@ body{padding-top:52px}
 .lead-date{font-size:.6rem;color:rgba(243,234,215,.4);letter-spacing:.06em;margin-left:auto}
 .lead-int{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:.25rem 0 .4rem}
 .lead-msg{font-size:.76rem;color:rgba(243,234,215,.66);line-height:1.5;margin-bottom:.6rem;word-break:break-word}
+.lead-msg{white-space:pre-line}
+.lead-msg:empty{display:none}
 .lead-acts{display:flex;gap:.5rem;flex-wrap:wrap}
+.lead-meta{display:flex;gap:.4rem;flex-wrap:wrap;margin:.35rem 0 .1rem}
+.lead-meta:empty{display:none}
+.lead-kind,.lead-ref,.lead-erp{font-size:.6rem;letter-spacing:.06em;padding:.18rem .5rem;border-radius:20px;border:1px solid rgba(216,178,94,.3);color:rgba(243,234,215,.8)}
+.lead-kind.k-reservation{background:rgba(216,178,94,.18);color:var(--gold-bright);border-color:rgba(216,178,94,.55)}
+.lead-kind.k-wholesale{background:rgba(120,170,255,.12);border-color:rgba(120,170,255,.4);color:#a9c6ff}
+.lead-ref{font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}
+.lead-erp.e-ok{border-color:rgba(37,211,102,.4);color:#5fd68f}
+.lead-erp.e-warn{border-color:rgba(240,180,80,.45);color:#f0b450}
+.lead-erp.e-bad{border-color:rgba(240,120,120,.45);color:#f07878}
+.lead-erp.e-mute{color:rgba(243,234,215,.45)}
+.lead-lines{list-style:none;margin:.3rem 0 .55rem;padding:.5rem .65rem;border-radius:8px;background:rgba(0,0,0,.18);font-size:.74rem;color:rgba(243,234,215,.82)}
+.lead-lines li{display:flex;justify-content:space-between;gap:.75rem;padding:.18rem 0}
+.lead-lines small{color:rgba(243,234,215,.45)}
+.lead-lines .tot{border-top:1px solid rgba(216,178,94,.2);margin-top:.25rem;padding-top:.4rem;color:var(--gold-bright)}
+.lead-biz{font-size:.74rem;color:rgba(243,234,215,.78);line-height:1.55;margin:.2rem 0 .5rem}
 .lead-acts a,.lead-acts button{display:inline-flex;align-items:center;gap:.35rem;padding:.42rem .8rem;border-radius:20px;font-family:'Jost';font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;cursor:pointer;border:1px solid rgba(216,178,94,.3);background:rgba(255,255,255,.05);color:var(--cream);transition:background .2s}
 .lead-acts a:hover,.lead-acts button:hover{background:rgba(255,255,255,.12)}
 .lead-acts .lead-call{border-color:rgba(216,178,94,.5);color:var(--gold-bright)}
@@ -667,7 +684,7 @@ body.is-dirty #saveBtn{animation:savePulse 2.2s ease-out infinite}
   <span class="state" id="state"></span>
   <!-- Stamped by stamp-css-version.py on every build. If this doesn't match
        the newest deploy, you're looking at a cached page — reload. -->
-  <span class="build" id="buildStamp" title="Build this page was loaded from — reload if it looks old">build 17 Nov 07:47</span>
+  <span class="build" id="buildStamp" title="Build this page was loaded from — reload if it looks old">build 02 Dec 15:27</span>
   <a class="ebtn ghost" href="index.html" target="_blank">View site</a>
   <button class="ebtn" id="saveBtn">Save</button>
 </div>
@@ -906,7 +923,7 @@ body.is-dirty #saveBtn{animation:savePulse 2.2s ease-out infinite}
 <div class="drawer" id="leadsDrawer">
   <div class="x" id="leadsClose">✕</div>
   <h2>Leads &amp; enquiries</h2>
-  <div class="dsub">Everyone who left their number — from the welcome popup and the enquiry form. Tap to call or WhatsApp them directly.</div>
+  <div class="dsub">Everyone who left their number: bag reservations, wholesale enquiries, the welcome popup and the enquiry forms. Tap to call or WhatsApp them directly.</div>
   <div id="leadsBody"><p class="leads-loading">Loading…</p></div>
 </div>
 
@@ -1043,7 +1060,7 @@ function normalizeSale(){
                  : (it.photo ? [it.photo] : []);
     return {
       id: it.id || (crypto.randomUUID ? crypto.randomUUID() : 's'+Date.now()+Math.random().toString(36).slice(2)),
-      name: it.name||'', sku: it.sku||'',
+      name: it.name||'', sku: it.sku||'', category: it.category||'',
       images,
       note: it.note||'', description: it.description||'',
       details: Array.isArray(it.details) ? it.details.map(d=>({label:d.label||'',value:d.value||''})) : [],
@@ -1691,6 +1708,13 @@ $('#addCollectionBtn').addEventListener('click',()=>{
 
 /* ── Sale editor (Shopify-style SKU cards) ──────────────────── */
 const saleOpen=new Set(); // ids of expanded cards (preserved across re-render)
+// Suggest the categories already in use, so "Earrings" doesn't also turn up as "earring" and "Ear rings".
+function saleCatList(){
+  let dl=document.getElementById('saleCats');
+  if(!dl){ dl=el('datalist'); dl.id='saleCats'; document.body.appendChild(dl); }
+  const cats=[...new Set((C.saleItems||[]).map(i=>(i.category||'').trim()).filter(Boolean))].sort();
+  dl.innerHTML=cats.map(c=>`<option value="${esc(c)}"></option>`).join('');
+}
 function salePrice(it){ return Math.round((it.originalPrice||0)*(1-(it.discountPct||0)/100)); }
 function renderSale(){
   const list=$('#saleItemList'); if(!list) return;
@@ -1735,6 +1759,7 @@ function buildSaleCard(item, idx){
       <div class="si-grid">
         <label class="si-field"><span>Name</span><input class="si-name" value="${esc(item.name||'')}" placeholder="Bangle Set No. 4"></label>
         <label class="si-field"><span>SKU / code <small>(optional)</small></span><input class="si-sku" value="${esc(item.sku||'')}" placeholder="KJ-BNG-004"></label>
+        <label class="si-field si-span2"><span>Category <small>(optional · becomes a filter on the sale page)</small></span><input class="si-cat" value="${esc(item.category||'')}" placeholder="Necklace sets" list="saleCats"></label>
         <label class="si-field si-span2"><span>Short tagline</span><input class="si-note" value="${esc(item.note||'')}" placeholder="Shown under the name"></label>
         <label class="si-field si-span2"><span>Description</span><textarea class="si-desc" rows="3" placeholder="Tell the story of this piece…">${esc(item.description||'')}</textarea></label>
         <label class="si-field"><span>Original price ₹</span><input class="si-inp" type="number" min="0" step="50" value="${item.originalPrice||0}" data-f="originalPrice"></label>
@@ -1825,6 +1850,8 @@ function buildSaleCard(item, idx){
   /* ---- text fields ---- */
   card.querySelector('.si-name').addEventListener('input',e=>{ item.name=e.target.value; markDirty(); refreshHead(); });
   card.querySelector('.si-sku').addEventListener('input',e=>{ item.sku=e.target.value; markDirty(); });
+  card.querySelector('.si-cat').addEventListener('input',e=>{ item.category=e.target.value; markDirty(); });
+  card.querySelector('.si-cat').addEventListener('focus',()=>saleCatList());
   card.querySelector('.si-note').addEventListener('input',e=>{ item.note=e.target.value; markDirty(); });
   card.querySelector('.si-desc').addEventListener('input',e=>{ item.description=e.target.value; markDirty(); });
   card.querySelectorAll('.si-inp[data-f]').forEach(inp=>{
@@ -1889,7 +1916,7 @@ function buildSaleCard(item, idx){
 }
 $('#addSaleItem').addEventListener('click',()=>{
   C.saleItems=C.saleItems||[];
-  const it={id:crypto.randomUUID(),name:'New Item',sku:'',images:[],note:'',description:'',details:[],originalPrice:5000,discountPct:20,stock:5,active:true,reviews:[]};
+  const it={id:crypto.randomUUID(),name:'New Item',sku:'',category:'',images:[],note:'',description:'',details:[],originalPrice:5000,discountPct:20,stock:5,active:true,reviews:[]};
   C.saleItems.push(it); saleOpen.add(it.id);
   markDirty(); renderSale();
   setTimeout(()=>document.querySelector('.si-card.open')?.scrollIntoView({behavior:'smooth',block:'center'}),50);
@@ -2385,6 +2412,34 @@ function renderDrawer(){
       saveB.disabled=false;
     }
     saveB.addEventListener('click',saveNotify);
+
+    // Older leads were only ever in the inbox. This sends them across in small batches (the Worker caps
+    // each call), newest first. Karamkaro de-duplicates by lead id, so running it twice is harmless.
+    const bfRow=el('div'); bfRow.style.cssText='margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(216,178,94,.15)';
+    const bfB=el('button','mini-ed','Send older leads to Karamkaro');
+    const bfNote=el('div'); bfNote.style.cssText='font-size:.72rem;color:rgba(243,234,215,.5);margin-top:.6rem;line-height:1.6';
+    bfNote.textContent='Copies leads from the last 90 days that Karamkaro hasn\'t received yet.';
+    bfRow.appendChild(bfB); bfRow.appendChild(bfNote);
+    bfB.addEventListener('click',async()=>{
+      bfB.disabled=true; const tot={processed:0,sent:0,waiting:0,refused:0}; let before=null;
+      try{
+        for(let i=0;i<40;i++){                       // 40 × 15 = 600 leads; stops long before that in practice
+          const r=await api('/notify/backfill',{method:'POST',body:{days:90,...(before?{before}:{})}});
+          for(const k in tot) tot[k]+=r[k]||0;
+          bfNote.textContent=`Sent ${tot.sent} of ${tot.processed} so far…`;
+          if(!r.next) break; before=r.next;
+        }
+        bfNote.textContent=tot.processed
+          ? `Done. ${tot.sent} sent`+(tot.waiting?`, ${tot.waiting} waiting (will retry automatically)`:'')+(tot.refused?`, ${tot.refused} refused — see the leads inbox`:'')+'.'
+          : 'Nothing to send — Karamkaro already has every lead from the last 90 days.';
+        toast('Backfill finished');
+      }catch(e){
+        bfNote.textContent=/Turn on/i.test(e.message)?'Save the connection with the box ticked first.':'Stopped: '+e.message+(tot.sent?` (${tot.sent} were sent before it stopped)`:'');
+      }
+      bfB.disabled=false;
+    });
+    g.appendChild(bfRow);
+
     testB.addEventListener('click',async()=>{
       testB.disabled=true; note.textContent='Saving, then sending a test…';
       try{
@@ -2430,6 +2485,38 @@ function leadDate(iso){
   if(days<7) return days+' days ago';
   return d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
 }
+const LEAD_KINDS={reservation:'Reservation',wholesale:'Wholesale',piece:'Design enquiry',popup:'Welcome popup',enquiry:'Enquiry'};
+const ERP_STATES={
+  sent:['In Karamkaro','ok'], waiting:['Waiting to send','warn'],
+  refused:['Karamkaro refused','bad'], off:['Not sent (connection off)','mute']};
+function erpBadge(r){
+  const s=ERP_STATES[r.erp_status]; if(!s) return '';
+  const tip=r.erp_error?` title="${esc(r.erp_error)}"`:'';
+  return `<span class="lead-erp e-${s[1]}"${tip}>${s[0]}</span>`;
+}
+function leadExtra(d){
+  if(!d) return '';
+  const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+  let h='';
+  if(Array.isArray(d.items)&&d.items.length){
+    h+=`<ul class="lead-lines">${d.items.map(l=>`<li><span>${esc(String(l.qty))} × ${esc(l.name||'')}${l.sku?` <small>${esc(l.sku)}</small>`:''}</span><b>${inr(l.line_total)}</b></li>`).join('')}`+
+       `<li class="tot"><span>Total${d.preference==='delivery'?' · wants delivery':d.preference==='collect'?' · collecting':''}</span><b>${inr(d.total)}</b></li></ul>`;
+  }
+  const b=d.business;
+  if(b&&(b.name||b.city||b.gst||b.volume)){
+    h+=`<div class="lead-biz">${[b.name,b.city].filter(Boolean).map(esc).join(' · ')}${b.volume?`<br>${esc(b.volume)}`:''}${b.gst?`<br>GSTIN ${esc(b.gst)}`:''}</div>`;
+  }
+  return h;
+}
+// Reservations and wholesale enquiries arrive with a message the Worker composed from the structured fields
+// (so Karamkaro's v1 inbox can read it). The card already shows those fields, so show only what the customer typed.
+function leadNote(r){
+  const m=r.message||'', d=r.details;
+  if(!d||!(d.items||d.business)) return m;
+  const extra=(m.match(/^.*no longer available.*$/m)||[])[0]||'';
+  const i=m.search(/^(Note|Message): /m);
+  return [extra, i<0?'':m.slice(i).replace(/^(Note|Message): /,'')].filter(Boolean).join('\n');
+}
 async function renderLeads(){
   const body=$('#leadsBody');
   body.innerHTML='<p class="leads-loading">Loading…</p>';
@@ -2448,8 +2535,10 @@ async function renderLeads(){
     const isPhone=/^[+\d\s()-]{7,}$/.test(phone);
     card.innerHTML=`
       <div class="lead-top"><span class="lead-name">${esc(r.name||'—')}</span><span class="lead-date">${leadDate(r.created_at)}</span></div>
+      <div class="lead-meta">${r.kind?`<span class="lead-kind k-${esc(r.kind)}">${esc(LEAD_KINDS[r.kind]||r.kind)}</span>`:''}${r.ref?`<span class="lead-ref">${esc(r.ref)}</span>`:''}${erpBadge(r)}</div>
       ${r.interest?`<div class="lead-int">${esc(r.interest)}</div>`:''}
-      <div class="lead-msg">${esc(r.message||'')}</div>
+      ${leadExtra(r.details)}
+      <div class="lead-msg">${esc(leadNote(r))}</div>
       <div class="lead-acts">
         ${isPhone?`<a class="lead-call" href="tel:${esc(phone.replace(/\s/g,''))}">📞 Call</a>`:''}
         ${(isPhone&&wa)?`<a class="lead-wa" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}

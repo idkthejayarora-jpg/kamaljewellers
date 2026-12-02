@@ -37,3 +37,20 @@ CREATE TABLE IF NOT EXISTS events (
 CREATE INDEX IF NOT EXISTS idx_events_created ON events (created_at);
 CREATE INDEX IF NOT EXISTS idx_events_type    ON events (type, label);
 CREATE INDEX IF NOT EXISTS idx_events_session ON events (session);
+
+-- Lead details, keyed by enquiries.id: what kind of lead it is, its short reference
+-- (R-… reservation, L-… everything else), the reserved items / wholesale business /
+-- attribution as JSON, and whether it reached Karamkaro.
+--
+-- A side table so the original enquiries table — and anything reading it — is untouched.
+-- The Worker creates it on first use if this hasn't been run, so deploying first is safe.
+CREATE TABLE IF NOT EXISTS lead_details (
+  id           TEXT PRIMARY KEY,
+  kind         TEXT NOT NULL,          -- enquiry | popup | piece | reservation | wholesale
+  ref          TEXT,
+  json         TEXT,
+  erp_status   TEXT,                   -- sent | waiting | refused | off
+  erp_attempts INTEGER NOT NULL DEFAULT 0,
+  erp_error    TEXT,
+  erp_at       TEXT
+);

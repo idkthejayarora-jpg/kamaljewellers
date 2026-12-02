@@ -112,17 +112,20 @@ async function handleChangePassword(request, env) {
 // appear on the site. D1 is strongly consistent — the next request sees it.
 // KV is still written as a backup, and still read as a fallback, so this
 // survives the table not existing yet and can be rolled back safely.
-async function handleGetContent(env) {
+async function readContent(env) {
   try {
     const row = await env.DB.prepare(
       `SELECT json FROM site_content WHERE id='main'`
     ).first();
-    if (row && row.json) return json({ data: JSON.parse(row.json) });
+    if (row && row.json) return JSON.parse(row.json);
   } catch (e) {
     console.error('content read from D1 failed, falling back to KV', e);
   }
-  const data = await env.KV.get('site_content', 'json');
-  return json({ data: data || null });
+  return (await env.KV.get('site_content', 'json')) || null;
+}
+
+async function handleGetContent(env) {
+  return json({ data: await readContent(env) });
 }
 
 async function handleSaveContent(request, env) {
@@ -178,17 +181,36 @@ async function handleSaveNotify(request, env) {
   return json({ ok: true });
 }
 
+async function hmacHex(secret, msg) {
+  const key = await crypto.subtle.importKey(
+    'raw', new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(msg));
+  return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 // The lead is stored before delivery; connection failures never discard it.
-async function sendKaramkaro(env, event) {
+// Every request carries the bearer token as before, plus two headers Karamkaro may use:
+//   Idempotency-Key     the lead ID: a repeat is the same lead, never a second card
+//   X-Kamal-Signature   t=<unix seconds>,v1=<hex HMAC-SHA256(token, "<t>.<raw body>")>
+//                       proves the body wasn't altered and lets the receiver refuse replays
+// See ERP-INTEGRATION.md for the full contract.
+async function sendKaramkaro(env, event, cfg) {
   try {
-    const cfg = await env.KV.get('notify_config', 'json');
+    cfg = cfg || await env.KV.get('notify_config', 'json');
     if (!cfg || !cfg.enabled) return { ok: false, reason: 'disabled' };
     if (!cfg.url || !cfg.apiKey) return { ok: false, reason: 'not configured' };
+    const body = JSON.stringify({ source: 'kamal-jewellers', ...event });
+    const t = Math.floor(Date.now() / 1000);
+    const headers = {
+      'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.apiKey,
+      'X-Kamal-Signature': `t=${t},v1=${await hmacHex(cfg.apiKey, t + '.' + body)}`,
+    };
+    if (event.lead && event.lead.id) headers['Idempotency-Key'] = event.lead.id;
     const res = await fetch(cfg.url, {
       // 'manual', not 'error': Workers throw on 'error'. A redirect then fails res.ok below, which is what we want.
-      method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10000),
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + cfg.apiKey },
-      body: JSON.stringify({ source: 'kamal-jewellers', ...event }),
+      method: 'POST', redirect: 'manual', signal: AbortSignal.timeout(10000), headers, body,
     });
     if (!res.ok) console.error('Karamkaro delivery failed', res.status);
     return { ok: res.ok, status: res.status };
@@ -198,15 +220,50 @@ async function sendKaramkaro(env, event) {
   }
 }
 
+// Leads go out in the richer version-2 shape (kind, items, business, context, phone_e164).
+// A Karamkaro that refuses unknown fields answers 400/422; the same lead then goes again in the
+// exact version-1 shape it has always accepted, and for a day every lead goes as version 1.
+// Nothing is lost while the app catches up.
+const COMPAT_KEY = 'karamkaro_compat';
+const V1_FIELDS = ['id', 'created_at', 'name', 'phone', 'email', 'interest', 'message', 'status', 'piece'];
+function basicEvent(event) {
+  if (!event.lead) return event;
+  const lead = {};
+  for (const k of V1_FIELDS) if (event.lead[k] !== undefined) lead[k] = event.lead[k];
+  return { type: event.type, lead };
+}
+
+async function sendLead(env, event, cfg) {
+  if (event.version !== 2) return sendKaramkaro(env, event, cfg);
+  let compat = null;
+  try { compat = await env.KV.get(COMPAT_KEY); } catch {}
+  if (compat === 'v1') return { ...(await sendKaramkaro(env, basicEvent(event), cfg)), basic: true };
+  const r = await sendKaramkaro(env, event, cfg);
+  if (r.status !== 400 && r.status !== 422) return r;
+  const r1 = await sendKaramkaro(env, basicEvent(event), cfg);
+  if (r1.ok) { try { await env.KV.put(COMPAT_KEY, 'v1', { expirationTtl: 86400 }); } catch {} }
+  return { ...r1, basic: true };
+}
+
 // A lead that doesn't reach Karamkaro waits in KV and is sent again every 10 minutes for a week.
 // Same lead ID, so the receiver never makes a second card. It survives a restart on either side.
 const UNSENT = 'karamkaro_unsent:';
 const UNSENT_TTL = 7 * 86400;
 const WONT_ACCEPT = new Set([400, 409, 413]);   // sending the same thing again can't help
 
+function erpStatus(r) {
+  if (r.ok) return 'sent';
+  if (r.reason === 'disabled' || r.reason === 'not configured') return 'off';
+  if (WONT_ACCEPT.has(r.status)) return 'refused';
+  return 'waiting';
+}
+const erpError = r => (r.ok ? null : r.reason || ('HTTP ' + r.status));
+
 async function deliverLead(env, event) {
-  const r = await sendKaramkaro(env, event);
-  if (r.ok || r.reason === 'disabled' || r.reason === 'not configured' || WONT_ACCEPT.has(r.status)) return r;
+  const r = await sendLead(env, event);
+  const status = erpStatus(r);
+  await setErpStatus(env, event.lead.id, status, erpError(r));
+  if (status !== 'waiting') return r;
   // The lead is already safe in the database; a failed queue write must not fail the visitor's form.
   try { await env.KV.put(UNSENT + event.lead.id, JSON.stringify(event), { expirationTtl: UNSENT_TTL }); }
   catch { console.error('Karamkaro retry could not be queued'); }
@@ -218,9 +275,40 @@ async function retryUnsent(env) {
   for (const { name } of keys) {
     const event = await env.KV.get(name, 'json');
     if (!event) continue;
-    const r = await sendKaramkaro(env, event);
-    if (r.ok || WONT_ACCEPT.has(r.status)) await env.KV.delete(name);
+    const r = await sendLead(env, event);
+    if (r.ok || WONT_ACCEPT.has(r.status)) {
+      await env.KV.delete(name);
+      if (event.lead) await setErpStatus(env, event.lead.id, erpStatus(r), erpError(r));
+    }
   }
+}
+
+// ── Lead details: kind, reference, items, context and Karamkaro delivery status ──
+// A side table keyed by the enquiry ID, so the original enquiries table (and the old admin that
+// reads it) is untouched. It is created on first use if schema.sql hasn't been run; every write
+// here is best effort, so a missing table can never cost a lead.
+const DETAILS_DDL = `CREATE TABLE IF NOT EXISTS lead_details (
+  id TEXT PRIMARY KEY, kind TEXT NOT NULL, ref TEXT, json TEXT,
+  erp_status TEXT, erp_attempts INTEGER NOT NULL DEFAULT 0, erp_error TEXT, erp_at TEXT)`;
+
+async function ensureDetails(env) {
+  try { await env.DB.prepare(DETAILS_DDL).run(); return true; } catch (e) { console.error('lead_details', e); return false; }
+}
+
+async function saveDetails(env, id, kind, ref, extra) {
+  const write = () => env.DB.prepare(
+    'INSERT OR REPLACE INTO lead_details (id,kind,ref,json) VALUES (?,?,?,?)'
+  ).bind(id, kind, ref, JSON.stringify(extra)).run();
+  try { await write(); }
+  catch { if (await ensureDetails(env)) { try { await write(); } catch (e) { console.error('lead_details write', e); } } }
+}
+
+async function setErpStatus(env, id, status, error) {
+  try {
+    await env.DB.prepare(
+      'UPDATE lead_details SET erp_status=?, erp_error=?, erp_at=?, erp_attempts=erp_attempts+1 WHERE id=?'
+    ).bind(status, error || null, new Date().toISOString(), id).run();
+  } catch (e) { console.error('lead_details status', e); }
 }
 
 // ── Latest designs from Karamkaro ───────────────────────────────
@@ -369,38 +457,222 @@ async function handleStats(request, env) {
 }
 
 // ── Enquiries ─────────────────────────────────────────────────────────────────
+// What a lead is, so Karamkaro can file it: a general enquiry, the welcome popup, a question about
+// one latest design, a reservation of sale pieces, or a wholesale (shop) buyer.
+const KINDS = new Set(['enquiry', 'popup', 'piece', 'reservation', 'wholesale']);
+const MAX_LINES = 20, MAX_QTY = 50;
+const GSTIN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
+const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+const clip = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+
+// One customer, one number: Karamkaro can match repeat buyers however they typed it.
+// Indian mobiles (10 digits from 6–9, with or without 0 / 91 in front) get +91; anything written
+// with + or 00 keeps its own country code; anything else is left for a person to read.
+function phoneE164(phone) {
+  const s = String(phone || '').trim(), d = s.replace(/\D/g, '');
+  if (s.startsWith('+')) return d.length >= 8 && d.length <= 15 ? '+' + d : null;
+  if (d.startsWith('00')) return d.length >= 10 && d.length <= 17 ? '+' + d.slice(2) : null;
+  if (d.length === 10 && /^[6-9]/.test(d)) return '+91' + d;
+  if (d.length === 11 && /^0[6-9]/.test(d)) return '+91' + d.slice(1);
+  if (d.length === 12 && /^91[6-9]/.test(d)) return '+' + d;
+  return null;
+}
+
+// Where the lead came from. Only travels with a form the visitor chose to send; the referrer is
+// cut to its host, the city is the one Cloudflare already attaches (no IP is kept).
+function leadContext(raw, request) {
+  const c = {};
+  if (raw && typeof raw === 'object') {
+    for (const k of ['page', 'landing']) { const v = clip(raw[k], 200); if (v.startsWith('/')) c[k] = v; }
+    try { const r = clip(raw.referrer, 400); if (r) c.referrer = new URL(r).hostname; } catch {}
+    for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) { const v = clip(raw[k], 100); if (v) c[k] = v; }
+    if (raw.device === 'mobile' || raw.device === 'desktop') c.device = raw.device;
+  }
+  const cf = request.cf || {};
+  for (const k of ['city', 'region', 'country']) if (cf[k]) c[k] = String(cf[k]);
+  return Object.keys(c).length ? c : null;
+}
+
+// Prices come from the saved sale items, never from the visitor's browser: a reservation that
+// reaches Karamkaro says what the shop is actually charging. Hidden or sold-out pieces drop out;
+// quantities are capped at what's in stock.
+function priceLines(content, wanted) {
+  const byId = new Map(((content && content.saleItems) || []).filter(i => i && i.id).map(i => [String(i.id), i]));
+  const qtyById = new Map();
+  for (const w of wanted) {
+    if (!w || typeof w !== 'object') continue;
+    const id = String(w.id || '').slice(0, 80), q = Math.max(1, Math.min(MAX_QTY, parseInt(w.qty, 10) || 1));
+    if (id) qtyById.set(id, (qtyById.get(id) || 0) + q);
+  }
+  const lines = [], dropped = [];
+  for (const [id, want] of qtyById) {
+    const it = byId.get(id), stock = Math.floor(Number(it && it.stock) || 0);
+    if (!it || it.active === false || stock <= 0) { dropped.push(id); continue; }
+    const mrp = Math.round(Number(it.originalPrice) || 0);
+    const price = Math.round(mrp * (1 - (Number(it.discountPct) || 0) / 100));
+    const qty = Math.min(want, stock);
+    lines.push({ id, sku: it.sku || null, name: it.name || 'Sale piece', qty, unit_price: price, mrp, line_total: price * qty });
+  }
+  return {
+    lines, dropped,
+    count: lines.reduce((s, l) => s + l.qty, 0),
+    total: lines.reduce((s, l) => s + l.line_total, 0),
+  };
+}
+
+function leadEvent(row, kind, ref, extra) {
+  const lead = {
+    id: row.id, created_at: row.created_at, name: row.name, phone: row.phone, email: row.email || null,
+    interest: row.interest || null, message: row.message, status: 'new',
+    ...(extra.piece ? { piece: extra.piece } : {}),
+    kind, ref, phone_e164: phoneE164(row.phone),
+    ...(extra.order ? { items: extra.order.lines, total: extra.order.total, currency: 'INR', preference: extra.order.preference } : {}),
+    ...(extra.business ? { business: extra.business } : {}),
+    ...(extra.context ? { context: extra.context } : {}),
+  };
+  return { type: 'lead.created', version: 2, lead };
+}
+
 async function handleSubmitEnquiry(request, env, ctx) {
   let body;
   try { body = await request.json(); } catch { return fail('Invalid JSON'); }
-  const { name, interest, message } = body || {};
-  const phone = typeof body?.phone === 'string' ? body.phone.trim() : '';
-  if (!name || !phone || !message) return fail('Name, phone and message are required');
+  body = body && typeof body === 'object' ? body : {};
+  const name = clip(body.name, 120);
+  const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
+  let message = clip(body.message, 4000), interest = clip(body.interest, 200);
+  // From "Ask about this design": the piece's public reference, so the app shows which piece.
+  const pieceRef = typeof body.piece?.ref === 'string' && /^KJ-[0-9A-F]{6}$/.test(body.piece.ref) ? body.piece.ref : '';
+  const kind = KINDS.has(body.kind) ? body.kind
+    : pieceRef ? 'piece' : /^Welcome popup/.test(interest) ? 'popup' : 'enquiry';
+  const composed = kind === 'reservation' || kind === 'wholesale';   // the message is written here
+  // The pages send the customer's own words as `note` and a readable summary as `message`, so a Worker
+  // older than this one still stores a complete lead. This one rebuilds the summary from saved prices.
+  if (composed && typeof body.note === 'string') message = clip(body.note, 4000);
+  if (!name || !phone || (!message && !composed)) return fail('Name, phone and message are required');
   if (phone.length > 40 || !/^\+?[0-9 ().-]+$/.test(phone) || !/^\d{7,15}$/.test(phone.replace(/\D/g, ''))) {
     return fail('Enter a valid phone number with 7 to 15 digits');
   }
-  // From "Ask about this design": the piece's public reference, so the app shows which piece.
-  const pieceRef = typeof body?.piece?.ref === 'string' && /^KJ-[0-9A-F]{6}$/.test(body.piece.ref) ? body.piece.ref : '';
+
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
+  const ref = (kind === 'reservation' ? 'R-' : 'L-') + id.replace(/-/g, '').slice(0, 6).toUpperCase();
+  const extra = { context: leadContext(body.context, request) };
+  if (pieceRef) extra.piece = { ref: pieceRef };
+
+  if (kind === 'reservation') {
+    const wanted = Array.isArray(body.items) ? body.items.slice(0, MAX_LINES) : [];
+    if (!wanted.length) return fail('Choose at least one piece to reserve');
+    const order = priceLines(await readContent(env), wanted);
+    if (!order.lines.length) return json({ error: 'These pieces are no longer available', dropped: order.dropped }, 409);
+    order.preference = body.preference === 'delivery' ? 'delivery' : 'collect';
+    extra.order = order;
+    message = [
+      `Reservation ${ref}`,
+      ...order.lines.map(l => `${l.qty} × ${l.name}${l.sku ? ` [${l.sku}]` : ''} @ ${inr(l.unit_price)} = ${inr(l.line_total)}`),
+      `Total ${inr(order.total)} · ${order.count} piece${order.count === 1 ? '' : 's'}`,
+      order.preference === 'delivery' ? 'Wants to ask about delivery' : 'Will collect from the shop',
+      ...(order.dropped.length ? [`${order.dropped.length} piece(s) in their bag were no longer available`] : []),
+      ...(message ? ['Note: ' + message] : []),
+    ].join('\n');
+    interest = `Reservation · ${order.count} piece${order.count === 1 ? '' : 's'}`;
+  }
+
+  if (kind === 'wholesale') {
+    const b = body.business && typeof body.business === 'object' ? body.business : {};
+    const gst = clip(b.gst, 20).toUpperCase().replace(/\s/g, '');
+    const business = { name: clip(b.name, 120) || null, city: clip(b.city, 80) || null,
+      gst: GSTIN.test(gst) ? gst : null, volume: clip(b.volume, 160) || null };
+    extra.business = business;
+    message = [
+      'Wholesale enquiry',
+      business.name && `Business: ${business.name}`,
+      business.city && `City: ${business.city}`,
+      business.gst && `GSTIN: ${business.gst}`,
+      business.volume && `Quantity: ${business.volume}`,
+      message && `Message: ${message}`,
+    ].filter(Boolean).join('\n');
+    interest = interest || ('Wholesale' + (business.name ? ' · ' + business.name : ''));
+  }
+
   await env.DB.prepare(
     'INSERT INTO enquiries (id,created_at,name,phone,email,interest,message) VALUES (?,?,?,?,?,?,?)'
   ).bind(id, now, name, phone, null, interest || null, message).run();
+  await saveDetails(env, id, kind, ref, {
+    ...(extra.order ? { items: extra.order.lines, total: extra.order.total, preference: extra.order.preference } : {}),
+    ...(extra.business ? { business: extra.business } : {}),
+    ...(extra.piece ? { piece: extra.piece } : {}),
+    ...(extra.context ? { context: extra.context } : {}),
+  });
 
   // Alert after the row is safely stored, and outside the response path so the
   // visitor's form never waits on (or fails because of) the notification.
-  const event = { type: 'lead.created', lead: { id, created_at: now, name, phone, email: null, interest: interest || null, message, status: 'new',
-    ...(pieceRef ? { piece: { ref: pieceRef } } : {}) } };
+  const event = leadEvent({ id, created_at: now, name, phone, email: null, interest, message }, kind, ref, extra);
   if (ctx && ctx.waitUntil) ctx.waitUntil(deliverLead(env, event));
   else await deliverLead(env, event);
 
-  return json({ ok: true, id });
+  return json({ ok: true, id, ref,
+    ...(extra.order ? { items: extra.order.lines, total: extra.order.total, dropped: extra.order.dropped } : {}) });
+}
+
+function withDetails(r) {
+  let details = null;
+  try { details = r.details ? JSON.parse(r.details) : null; } catch {}
+  return { ...r, details };
 }
 
 async function handleListEnquiries(env) {
+  try {
+    const { results } = await env.DB.prepare(
+      `SELECT e.*, d.kind, d.ref, d.json AS details, d.erp_status, d.erp_error, d.erp_at
+         FROM enquiries e LEFT JOIN lead_details d ON d.id = e.id
+        ORDER BY e.created_at DESC`
+    ).all();
+    return json({ data: results.map(withDetails) });
+  } catch (e) {
+    // lead_details not created yet: the plain list, exactly as before.
+    const { results } = await env.DB.prepare('SELECT * FROM enquiries ORDER BY created_at DESC').all();
+    return json({ data: results });
+  }
+}
+
+// Studio → Settings → "Send older leads to Karamkaro". Sends, newest first, every lead from the
+// last `days` days that Karamkaro hasn't confirmed, 15 per call (the Worker may make 50 outside
+// requests per call; a lead can take two). Same lead IDs, so anything Karamkaro already has is
+// recognised, not duplicated. Studio calls again with `before` until `next` comes back null.
+const BACKFILL_BATCH = 15;
+async function handleBackfill(request, env) {
+  let body = {};
+  try { body = await request.json(); } catch {}
+  const cfg = await env.KV.get('notify_config', 'json');
+  if (!cfg || !cfg.enabled || !cfg.url || !cfg.apiKey) return fail('Turn on the Karamkaro connection first');
+  const days = Math.min(365, Math.max(1, parseInt(body.days, 10) || 90));
+  const since = new Date(Date.now() - days * 864e5).toISOString();
+  const before = typeof body.before === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(body.before) ? body.before : '9999';
+  await ensureDetails(env);
   const { results } = await env.DB.prepare(
-    'SELECT * FROM enquiries ORDER BY created_at DESC'
-  ).all();
-  return json({ data: results });
+    `SELECT e.*, d.kind, d.ref, d.json AS details, d.erp_status
+       FROM enquiries e LEFT JOIN lead_details d ON d.id = e.id
+      WHERE e.created_at >= ? AND e.created_at < ? AND COALESCE(d.erp_status,'') != 'sent'
+      ORDER BY e.created_at DESC LIMIT ?`
+  ).bind(since, before, BACKFILL_BATCH).all();
+
+  const tally = { sent: 0, waiting: 0, refused: 0 };
+  for (const raw of results) {
+    const r = withDetails(raw), d = r.details || {};
+    const kind = KINDS.has(r.kind) ? r.kind : /^Welcome popup/.test(r.interest || '') ? 'popup' : 'enquiry';
+    const ref = r.ref || ('L-' + String(r.id).replace(/-/g, '').slice(0, 6).toUpperCase());
+    if (!r.kind) await saveDetails(env, r.id, kind, ref, {});
+    const extra = { piece: d.piece, business: d.business, context: d.context,
+      order: d.items ? { lines: d.items, total: d.total, preference: d.preference } : null };
+    const event = leadEvent(r, kind, ref, extra);
+    if (r.status && r.status !== 'new') event.lead.website_status = r.status;   // e.g. already handled in Studio
+    const res = await sendLead(env, event, cfg);
+    const status = erpStatus(res);
+    await setErpStatus(env, r.id, status, erpError(res));
+    tally[status] = (tally[status] || 0) + 1;
+  }
+  const next = results.length === BACKFILL_BATCH ? results[results.length - 1].created_at : null;
+  return json({ ok: true, processed: results.length, ...tally, next });
 }
 
 async function handleUpdateEnquiry(id, request, env) {
@@ -413,6 +685,7 @@ async function handleUpdateEnquiry(id, request, env) {
 
 async function handleDeleteEnquiry(id, env) {
   await env.DB.prepare('DELETE FROM enquiries WHERE id=?').bind(id).run();
+  try { await env.DB.prepare('DELETE FROM lead_details WHERE id=?').bind(id).run(); } catch {}
   return json({ ok: true });
 }
 
@@ -502,6 +775,7 @@ export default {
       if (path === '/api/notify'   && method === 'GET')   return handleGetNotify(env);
       if (path === '/api/notify'   && method === 'POST')  return handleSaveNotify(request, env);
       if (path === '/api/notify/test' && method === 'POST') return handleTestNotify(env);
+      if (path === '/api/notify/backfill' && method === 'POST') return handleBackfill(request, env);
       if (path === '/api/stats'    && method === 'GET')   return handleStats(request, env);
 
       const enqMatch   = path.match(/^\/api\/enquiries\/(.+)$/);

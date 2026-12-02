@@ -7,6 +7,8 @@ with a self-serve admin panel for editing text, managing photos, and reading enq
 > on push, but `worker.js` must be deployed by hand in the Cloudflare dashboard —
 > everything under `/api/*` stays stale until you do.
 > (`SETUP.md` is outdated; it describes an old Supabase backend.)
+>
+> **Leads → Karamkaro:** see **[ERP-INTEGRATION.md](ERP-INTEGRATION.md)**.
 
 - **Public site:** `index.html` — Lenis liquid scroll, WebGL molten-gold hero, SVG ripple
   transitions, 10 collections, glassmorphism reviews, floating "Enquire" widget.
