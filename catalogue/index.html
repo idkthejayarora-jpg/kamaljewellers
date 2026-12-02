@@ -136,7 +136,14 @@ function render() {
   $('#ctWa').href = wa; $('#dkWa').href = wa;
   // The online shop stays covered until Studio opens it (launch.shopOpen); until then there is nothing to send people to.
   if (C.launch && C.launch.shopOpen === true && (C.saleItems || []).some(i => i && i.active !== false && Number(i.stock) > 0)) $('#ctSale').hidden = false;
-  if (!(C.launch && C.launch.shopOpen === true)) $('#ctSoon').hidden = false;
+  if (!(C.launch && C.launch.shopOpen === true)) {
+    // this page is the Instagram bio link and doesn't record where visitors came from: the launch link
+    // carries it to the homepage, which does, so launch-list sign-ups from Instagram are counted as such
+    const q = new URLSearchParams(location.search), utm = new URLSearchParams();
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(k => { if (q.get(k)) utm.set(k, q.get(k)); });
+    if (!utm.has('utm_source')) { utm.set('utm_source', 'instagram'); utm.set('utm_medium', 'bio'); utm.set('utm_campaign', 'launch'); }
+    Object.assign($('#ctSoon'), { hidden: false, href: '/?' + utm + '#launch' });
+  }
   $('#dkCall').href = 'tel:' + (c.phone1 || '').replace(/[^0-9+]/g, '');
   $('#dkMap').href = c.mapUrl || '#';
   // older saves may carry a single `image` string instead of `images`
