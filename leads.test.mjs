@@ -13,7 +13,7 @@ const content = { saleItems: [
   { id: 'b2', name: 'Hidden Set', originalPrice: 900, discountPct: 0, stock: 5, active: false },
   { id: 'c3', name: 'Sold Jhumka', originalPrice: 700, discountPct: 0, stock: 0, active: true },
   { id: 'd4', name: 'AD Studs', originalPrice: 1199, discountPct: 25, stock: 10 },
-] };
+], launch: { shopOpen: true } };
 
 // A small D1 stand-in: records every statement, answers the few reads the Worker makes.
 function fakeDB() {
@@ -114,6 +114,31 @@ const post = (env, body, cf) => {
   assert.equal(DB.enquiries.size, 0);
   assert.equal(sent.length, 0);
   assert.equal((await post(env, { kind: 'reservation', name: 'Asha', phone: '9876543210', items: [] })).status, 400);
+}
+
+// ── While the online shop is behind its "launching soon" cover: no reservations; the launch list works ──
+{
+  const DB = fakeDB(), env = { DB, KV: fakeKV({ notify_config: notify }) };
+  sent = [];
+  content.launch.shopOpen = false;
+  const r = await post(env, { kind: 'reservation', name: 'Asha', phone: '9876543210', items: [{ id: 'a1', qty: 1 }] });
+  assert.equal(r.status, 403);
+  assert.equal((await r.json()).closed, true);
+  assert.equal(DB.enquiries.size, 0, 'nothing stored');
+  assert.equal(sent.length, 0, 'nothing sent');
+  delete content.launch;
+  assert.equal((await post(env, { kind: 'reservation', name: 'Asha', phone: '9876543210', items: [{ id: 'a1', qty: 1 }] })).status, 403,
+    'no launch setting at all counts as not open yet');
+  content.launch = { shopOpen: true };
+
+  const w = await post(env, { kind: 'waitlist', name: 'Ritu', phone: '+91 98111 22233' });
+  assert.equal(w.status, 200);
+  assert.match((await w.json()).ref, /^L-[0-9A-F]{6}$/);
+  const row = [...DB.enquiries.values()][0];
+  assert.equal(row.interest, 'Launch list');
+  assert.equal(row.message, 'Wants to hear when the online shop opens');
+  assert.equal(sent[0].body.lead.kind, 'waitlist');
+  assert.equal(sent[0].body.lead.phone_e164, '+919811122233');
 }
 
 // ── An older Karamkaro that refuses the new fields still gets every lead, in the old shape ──

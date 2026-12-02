@@ -46,6 +46,7 @@ const FALLBACK = {
              footerBrand: "Handcrafted artificial jewellery from Sadar Bazar, for shops across India and for every celebration." },
   instagram: '', reviews: [], saleItems: [], saleHead: {}, linkTree: { links: [] }, storeImages: [], videoSection: {},
   catalogueBox: {}, leadPopup: { enabled: true, delaySec: 1, frequency: 'once' }, announcement: {}, seo: {},
+  launch: { shopOpen: false, date: '', title: '', text: '' },
 };
 function merge(base, over) {
   if (Array.isArray(over)) return over;
@@ -117,7 +118,8 @@ function fillFooter() {
   set('fHours', el => { el.textContent = (c.hours || '').trim(); });
   set('fInsta', el => { el.href = norm(C.instagram) === '#' ? mapHref() : norm(C.instagram); el.textContent = c.instaLabel || 'Instagram'; });
   set('yr', el => { el.textContent = new Date().getFullYear(); });
-  if (ITEMS.length) $$('[data-sale-link]').forEach(a => { a.hidden = false; });
+  if (ITEMS.length && shopOpen()) $$('[data-sale-link]').forEach(a => { a.hidden = false; });
+  $$('[data-launch-link]').forEach(a => { a.hidden = shopOpen(); });
 }
 
 /* ---------- where the visitor came from ---------- */
@@ -166,6 +168,125 @@ function toast(msg, action, fn) {
   t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200);
 }
 
+/* ---------- launch: the online shop stays covered until Studio opens it ---------- */
+// Studio → Settings → Online shop launch writes C.launch { shopOpen, date, title, text }.
+// No setting at all means covered: the online shop launches later. The physical shop, wholesale,
+// the catalogue and enquiries all stay live meanwhile.
+// ?preview=shop lifts the cover in this tab only, so the owner can check pages before launch day
+// (the Worker still refuses reservations until it is really open). ?preview=off ends it.
+let preview = false;
+try {
+  const q = location.search;
+  if (/[?&]preview=shop\b/.test(q)) sessionStorage.setItem('kj_preview_shop', '1');
+  if (/[?&]preview=off\b/.test(q)) sessionStorage.removeItem('kj_preview_shop');
+  preview = sessionStorage.getItem('kj_preview_shop') === '1';
+} catch (e) {}
+const launch = () => Object.assign({ shopOpen: false, date: '', title: '', text: '' }, C.launch || {});
+const isLive = () => launch().shopOpen === true;
+const shopOpen = () => isLive() || preview;
+// "2027-01-30" or "2027-01-30T11:00", in the shop's clock (IST). A bare date means 10 AM, when the shop opens.
+function launchAt() {
+  const d = String(launch().date || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}/.test(d)) return null;
+  const at = new Date(d.length <= 10 ? d + 'T10:00:00+05:30' : d.slice(0, 16) + ':00+05:30');
+  return isNaN(at) ? null : at;
+}
+const joined = () => { try { return localStorage.getItem('kj_wait') === '1'; } catch (e) { return false; } };
+const lastWord = s => esc(s).replace(/(\S+)\s*$/, '<em class="shine">$1</em>');
+const shareUrl = medium => location.origin + '/?utm_source=whatsapp&utm_medium=' + medium + '&utm_campaign=launch';
+
+// The board: what covers the online shop. opts.piece = a product name, when it covers one product.
+function board(opts = {}) {
+  const L = launch(), at = launchAt(), now = Date.now();
+  const title = L.title ? lastWord(L.title) : 'Launching <em class="shine">soon.</em>';
+  const text = L.text || (opts.piece
+    ? `“${opts.piece}” is part of our online boutique, which opens soon. Ask about it on WhatsApp today, or join the launch list and we'll message you the moment it opens.`
+    : 'We are bringing the Sadar Bazar shop online: browse, reserve from your phone and confirm on WhatsApp. Join the launch list and you hear first, before anyone else.');
+  const cd = at && at > now
+    ? `<div class="cd" data-cd="${at.getTime()}" role="timer" aria-label="Time until launch">${['days', 'hours', 'mins', 'secs'].map(u => `<span><b data-u="${u}">00</b><i>${u}</i></span>`).join('')}</div>`
+    : at ? '<p class="cd-soon">Opening any day now</p>' : '';
+  const when = at && at > now ? `<p class="board-date">${new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' }).format(at)}</p>` : '';
+  const ask = opts.piece ? waHref(`Hi Kamal Jewellers, I saw “${opts.piece}” on your website. Is it available?`) : waHref('Hi Kamal Jewellers, I would like to know more about your jewellery.');
+  return `<div class="board" data-board>
+    <span class="board-glint" aria-hidden="true"></span><span class="sparkles" data-sparkle="8" aria-hidden="true"></span>
+    <p class="eyebrow">${esc(opts.eyebrow || 'The online boutique · under wraps')}</p>
+    <h2 class="display board-h">${title}</h2>${when}
+    <p class="board-text">${esc(text)}</p>
+    ${cd}
+    <form class="wl" novalidate data-wl${joined() ? ' hidden' : ''}>
+      <label class="field"><span class="sr">Your name</span><input name="name" autocomplete="name" required maxlength="120" placeholder="Your name" /></label>
+      <label class="field"><span class="sr">WhatsApp number</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" pattern="${PHONE_PATTERN}" title="${PHONE_TITLE}" required placeholder="WhatsApp number" /></label>
+      <button class="btn gold" type="submit" data-track="waitlist-submit">Join the launch list</button>
+      <p class="note" role="status"></p>
+    </form>
+    <div class="wl-done" data-wl-done${joined() ? '' : ' hidden'}>
+      <p class="wl-ok"><span aria-hidden="true">✦</span> You're on the launch list. We'll WhatsApp you first.</p>
+      <a class="btn" href="https://wa.me/?text=${encodeURIComponent('Kamal Jewellers from Sadar Bazar is opening its online boutique. Join the launch list: ' + shareUrl('share'))}" target="_blank" rel="noopener" data-track="waitlist-share">Tell a friend on WhatsApp</a>
+    </div>
+    <p class="board-alt">The shop in Sadar Bazar is open today · <a href="${esc(ask)}" target="_blank" rel="noopener" data-track="board-whatsapp">${opts.piece ? 'Ask about this piece' : 'WhatsApp us'}</a> · <a href="/#visit">Visit us</a></p>
+  </div>`;
+}
+let cdTimer = 0;
+function tickCountdowns() {
+  const all = $$('[data-cd]');
+  if (!all.length) { clearInterval(cdTimer); cdTimer = 0; return; }
+  all.forEach(el => {
+    let s = Math.max(0, Math.floor((Number(el.dataset.cd) - Date.now()) / 1000));
+    const v = { days: Math.floor(s / 86400), hours: Math.floor(s / 3600) % 24, mins: Math.floor(s / 60) % 60, secs: s % 60 };
+    $$('b[data-u]', el).forEach(b => {
+      const nv = String(v[b.dataset.u]).padStart(2, '0');
+      if (b.textContent !== nv) { b.textContent = nv; b.classList.remove('tick'); void b.offsetWidth; b.classList.add('tick'); }
+    });
+    if (s === 0) el.outerHTML = '<p class="cd-soon">Opening any moment</p>';
+  });
+}
+function wireBoards(root = document) {
+  if ($('[data-cd]', root) && !cdTimer) { tickCountdowns(); cdTimer = setInterval(tickCountdowns, 1000); }
+  $$('[data-wl]', root).forEach(f => {
+    if (f.dataset.wired) return; f.dataset.wired = '1';
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const note = $('.note', f), btn = $('button', f), b = f.closest('[data-board]');
+      const name = f.name.value.trim(), phone = f.phone.value.trim();
+      if (!name || !phone) { note.textContent = 'Please add your name and WhatsApp number.'; return; }
+      if (!f.phone.checkValidity()) { note.textContent = PHONE_TITLE; return; }
+      btn.disabled = true; note.textContent = 'Adding you…';
+      const piece = f.closest('[data-piece-name]');
+      try {
+        await post({ kind: 'waitlist', name, phone, interest: 'Launch list',
+                     message: 'Joined the launch list on the website' + (piece ? ` (was looking at “${piece.dataset.pieceName}”)` : '') });
+        try { localStorage.setItem('kj_wait', '1'); localStorage.setItem('kj_lead_done', '1'); } catch (x) {}
+        $$('[data-wl]').forEach(x => { x.hidden = true; });
+        $$('[data-wl-done]').forEach(x => { x.hidden = false; });
+        if (b) b.classList.add('joined');
+      } catch (err) { console.warn(err); note.textContent = 'Could not add you right now. Please WhatsApp us instead.'; btn.disabled = false; }
+    });
+  });
+  if (window.KJFX) window.KJFX.decorate(root);
+}
+// Gold satin crossing the covered pieces, like a wrapped gift. The horizontal one carries a moving line of text.
+function ribbons() {
+  const line = 'Launching soon ✦ Kamal Jewellers ✦ The online boutique ✦ '.repeat(4);
+  return `<div class="ribbon h" aria-hidden="true"><span><b>${line}${line}</b></span></div><div class="ribbon v" aria-hidden="true"></div>`;
+}
+// Replace a page's main content with the board over a blurred, ribbon-wrapped glimpse of the pieces.
+function coverPage(main, { images = [], piece = '', eyebrow } = {}) {
+  const pics = images.filter(Boolean), tiles = pics.length ? Array.from({ length: 8 }, (_, i) => pics[i % pics.length]) : Array(8).fill('');
+  main.innerHTML = `<section class="cover" data-loop${piece ? ` data-piece-name="${esc(piece)}"` : ''}>
+    <div class="cover-bg${pics.length ? '' : ' ghost'}" aria-hidden="true">${tiles.map(u => u ? `<img src="${esc(u)}" alt="" decoding="async" />` : '<i></i>').join('')}</div>
+    ${ribbons()}
+    <div class="wrap cover-in">${board({ piece, eyebrow })}</div>
+  </section>`;
+  wireBoards(main);
+}
+function previewFlag() {
+  if (!preview || isLive()) return;
+  const el = document.createElement('a');
+  el.className = 'preview-flag'; el.href = '?preview=off';
+  el.innerHTML = 'Preview: visitors still see “launching soon”. <b>End preview</b>';
+  document.body.appendChild(el);
+}
+
 /* ---------- the bag ---------- */
 const BAG = 'kj_bag';
 const listeners = [];
@@ -188,6 +309,7 @@ let ITEMS = [], byId = new Map(), interests = ['General enquiry'];
 function paintCount() { const n = bag.count(); $$('.bag-n').forEach(el => { el.textContent = n || ''; el.dataset.n = n; }); $$('[data-bag]').forEach(b => b.setAttribute('aria-label', `Your bag, ${n} piece${n === 1 ? '' : 's'}`)); }
 
 function addToBag(id, qty = 1, btn) {
+  if (!shopOpen()) return;
   const p = byId.get(id); if (!p || p.stock <= 0) return;
   const have = (bag.get().find(l => l.id === id) || {}).qty || 0;
   if (have >= p.stock) { toast(`All ${p.stock} in stock are already in your bag`, 'View bag', openBag); return; }
@@ -202,7 +324,7 @@ const DRAWER = `<dialog class="drawer" id="bagDlg" aria-labelledby="bagH">
   <div class="dr-foot" id="bagFoot"></div>
 </dialog>`;
 let step = 'list', lastOrder = null;
-function openBag() { step = lastOrder ? 'done' : 'list'; renderBag(); openDlg($('#bagDlg')); }
+function openBag() { if (!shopOpen()) return; step = lastOrder ? 'done' : 'list'; renderBag(); openDlg($('#bagDlg')); }
 
 function bagLines() {
   return bag.get().map(l => { const p = byId.get(l.id); return { ...l, p, ok: !!(p && p.stock > 0), qty: p ? Math.min(l.qty, Math.max(p.stock, 1)) : l.qty }; });
@@ -295,6 +417,10 @@ async function submitReservation(e) {
     step = 'done'; bag.set([]); renderBag();
   } catch (err) {
     console.warn(err);
+    if (err.status === 403 && err.data && err.data.closed) {
+      note.textContent = 'The online shop isn\'t open yet, so this was only a preview. Nothing was sent.';
+      go.disabled = false; return;
+    }
     if (err.status === 409) {
       (err.data && err.data.dropped || []).forEach(id => bag.remove(id));
       step = 'list'; renderBag(); toast('Those pieces just sold out — your bag is updated');
@@ -402,6 +528,9 @@ function init(content, opts = {}) {
   $$('.enqPh').forEach(a => { a.textContent = C.contact.phone1 || ''; });
   bag.onChange(() => { paintCount(); if ($('#bagDlg').open && step !== 'done') renderBag(); });
   paintCount();
+  if (!shopOpen()) $$('[data-bag]').forEach(b => { b.hidden = true; });
+  previewFlag();
+  if (window.KJFX) window.KJFX.setLevel(C.motion);
   document.addEventListener('click', e => {
     const t = e.target.closest('[data-track]'); if (t && window.kjTrack) window.kjTrack('tap', t.dataset.track);
   }, true);
@@ -432,9 +561,11 @@ function init(content, opts = {}) {
     document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
   }
   if (location.hash === '#bag') openBag();
+  wireBoards();
 }
 
 window.KJ = { $, $$, esc, API, digits, abs, imgUrl, norm, inr, sleep, merge, load, items, card, priceHtml, badges, productHref,
   waHref, telHref, mapHref, wireContact, context, post, openDlg, closeDlg, wireDialog, toast, bag, addToBag, openBag,
-  enquire, wholesale, init, ICON, FALLBACK, PHONE_PATTERN, PHONE_TITLE, get C() { return C; }, get ITEMS() { return ITEMS; } };
+  enquire, wholesale, init, ICON, FALLBACK, PHONE_PATTERN, PHONE_TITLE, get C() { return C; }, get ITEMS() { return ITEMS; },
+  launch, launchAt, shopOpen, isLive, board, wireBoards, coverPage, ribbons, shareUrl };
 })();

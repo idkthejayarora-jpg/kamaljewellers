@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-<meta name="theme-color" content="#3F0F1C" />
+<meta name="theme-color" content="#000000" />
 <title>Kamal Jewellers — Catalogue</title>
 <meta name="description" content="All Kamal Jewellers collections, catalogue and contact — in one place." />
 <link rel="canonical" href="https://kamaljewellers.shop/catalogue" />
@@ -18,17 +18,21 @@
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Manrope:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@400;500;600;700&family=Marcellus&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
 <script>try{if(sessionStorage.getItem('kn_intro'))document.documentElement.classList.add('nointro')}catch(e){}
 try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=q?q[1]==='1':((n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4)||(c&&c.saveData));if(l)document.documentElement.classList.add('lite')}catch(e){}</script>
-<link rel="stylesheet" href="../home.css?v=b89f556456" />
+<link rel="stylesheet" href="../home.css?v=a29a80f90b" />
 <style>
 /* Catalogue = the link-in-bio page. Same system as the homepage; phone-first
-   (people arrive from Instagram), two arch tiles across at 360px under a velvet masthead. */
-.ct-top{padding:clamp(40px,8vh,72px) var(--pad) clamp(36px,6vh,56px);text-align:center}
+   (people arrive from Instagram), two arch tiles across at 360px under a black & gold masthead. */
+.ct-top{position:relative;overflow:hidden;isolation:isolate;padding:clamp(40px,8vh,72px) var(--pad) clamp(36px,6vh,56px);text-align:center;border-bottom:1px solid var(--hair)}
+.ct-top::after{content:'';position:absolute;left:50%;top:38%;z-index:-1;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(closest-side,rgba(232,190,100,.22),transparent);pointer-events:none}
 .ct-home{display:grid;justify-items:center;gap:8px}
-.ct-logo{width:84px;height:84px;border-radius:50%;box-shadow:0 0 0 1px var(--velvet-line),0 0 0 7px var(--velvet2),0 0 0 8px var(--velvet-line)}
-.ct-home h1{margin-top:18px;font:700 13px/1.4 var(--ui);letter-spacing:.34em}
+.ct-logo{width:84px;height:84px;border-radius:50%;box-shadow:0 0 0 1px var(--g3),0 0 0 7px #000,0 0 0 8px var(--hair2),0 0 50px rgba(232,190,100,.45)}
+.ct-home h1{margin-top:18px;font:700 13px/1.4 var(--ui);letter-spacing:.34em;background:var(--liquid);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.ct-soon{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:9px 18px;border:1px solid var(--hair2);border-radius:999px;background:rgba(255,236,190,.05);font:700 11px var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--g4)}
+.ct-soon:hover{border-color:var(--g4);color:var(--g5)}
+.ct-soon i{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:var(--g4);box-shadow:0 0 10px var(--g4)}
 .ct-home span{font:600 11px var(--ui);letter-spacing:.2em;text-transform:uppercase;color:var(--on-velvet2)}
 .ct-tag{margin:22px auto 0;max-width:420px;font:italic 400 clamp(22px,5vw,28px)/1.3 var(--display);color:var(--on-velvet)}
 .ct-wrap{max-width:1100px;margin:0 auto;padding:clamp(32px,6vh,56px) var(--pad) 130px;text-align:center}
@@ -51,13 +55,15 @@ try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=
   <div class="sh-in"><img src="../logo.png?v=6c46df24f6" alt="" width="96" height="96" /><span class="gt">KAMAL JEWELLERS</span></div>
 </div>
 
-<header class="ct-top on-velvet">
+<header class="ct-top on-velvet" data-loop>
+  <span class="sparkles" data-sparkle="10" aria-hidden="true"></span>
   <a class="ct-home" href="/" aria-label="Back to the Kamal Jewellers website">
     <img class="ct-logo" src="../logo.png?v=6c46df24f6" alt="Kamal Jewellers" width="84" height="84" />
     <h1>KAMAL JEWELLERS</h1>
     <span>Sadar Bazar · Delhi</span>
   </a>
   <p class="ct-tag">Every collection, in one place. Tap a photo to open it.</p>
+  <a class="ct-soon" id="ctSoon" href="/#launch" hidden data-track="catalogue-launch"><i aria-hidden="true"></i>Launching soon · join the list</a>
 </header>
 <div class="ct-wrap">
   <main><div class="cat-grid ct-grid" id="ctGrid"><p class="ct-empty">Loading…</p></div></main>
@@ -95,6 +101,7 @@ try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=
 
 <script src="../config.js"></script>
 <script src="../track.js" defer></script>
+<script src="../fx.js?v=2d7c433ca3"></script>
 <script>
 (function () {
 'use strict';
@@ -127,7 +134,9 @@ function render() {
   $('#yr').textContent = new Date().getFullYear();
   const c = C.contact, wa = 'https://wa.me/' + (digits(c.whatsapp) || digits(c.phone1)) + '?text=' + encodeURIComponent('Hi Kamal Jewellers, I have an enquiry.');
   $('#ctWa').href = wa; $('#dkWa').href = wa;
-  if ((C.saleItems || []).some(i => i && i.active !== false && Number(i.stock) > 0)) $('#ctSale').hidden = false;
+  // The online shop stays covered until Studio opens it (launch.shopOpen); until then there is nothing to send people to.
+  if (C.launch && C.launch.shopOpen === true && (C.saleItems || []).some(i => i && i.active !== false && Number(i.stock) > 0)) $('#ctSale').hidden = false;
+  if (!(C.launch && C.launch.shopOpen === true)) $('#ctSoon').hidden = false;
   $('#dkCall').href = 'tel:' + (c.phone1 || '').replace(/[^0-9+]/g, '');
   $('#dkMap').href = c.mapUrl || '#';
   // older saves may carry a single `image` string instead of `images`

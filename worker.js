@@ -458,8 +458,14 @@ async function handleStats(request, env) {
 
 // ── Enquiries ─────────────────────────────────────────────────────────────────
 // What a lead is, so Karamkaro can file it: a general enquiry, the welcome popup, a question about
-// one latest design, a reservation of sale pieces, or a wholesale (shop) buyer.
-const KINDS = new Set(['enquiry', 'popup', 'piece', 'reservation', 'wholesale']);
+// one latest design, a reservation of sale pieces, a wholesale (shop) buyer, or someone who joined the
+// launch list for the online shop.
+const KINDS = new Set(['enquiry', 'popup', 'piece', 'reservation', 'wholesale', 'waitlist']);
+
+// The online shop stays behind a "launching soon" cover until Studio says otherwise
+// (site content: launch.shopOpen). Until then the pages don't offer the bag, and this refuses
+// reservations too, so an old open tab can't send one.
+const shopIsOpen = content => !!(content && content.launch && content.launch.shopOpen === true);
 const MAX_LINES = 20, MAX_QTY = 50;
 const GSTIN = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 const inr = n => '₹' + Number(n || 0).toLocaleString('en-IN');
@@ -545,6 +551,10 @@ async function handleSubmitEnquiry(request, env, ctx) {
   const kind = KINDS.has(body.kind) ? body.kind
     : pieceRef ? 'piece' : /^Welcome popup/.test(interest) ? 'popup' : 'enquiry';
   const composed = kind === 'reservation' || kind === 'wholesale';   // the message is written here
+  if (kind === 'waitlist') {   // name and number are the whole point; no message needed
+    interest = interest || 'Launch list';
+    message = message || 'Wants to hear when the online shop opens';
+  }
   // The pages send the customer's own words as `note` and a readable summary as `message`, so a Worker
   // older than this one still stores a complete lead. This one rebuilds the summary from saved prices.
   if (composed && typeof body.note === 'string') message = clip(body.note, 4000);
@@ -562,7 +572,9 @@ async function handleSubmitEnquiry(request, env, ctx) {
   if (kind === 'reservation') {
     const wanted = Array.isArray(body.items) ? body.items.slice(0, MAX_LINES) : [];
     if (!wanted.length) return fail('Choose at least one piece to reserve');
-    const order = priceLines(await readContent(env), wanted);
+    const content = await readContent(env);
+    if (!shopIsOpen(content)) return json({ error: 'The online shop opens soon', closed: true }, 403);
+    const order = priceLines(content, wanted);
     if (!order.lines.length) return json({ error: 'These pieces are no longer available', dropped: order.dropped }, 409);
     order.preference = body.preference === 'delivery' ? 'delivery' : 'collect';
     extra.order = order;

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <title id="pgTitle">The sale · Kamal Jewellers</title>
 <meta name="description" content="Limited sale pieces from Kamal Jewellers, Sadar Bazar, Delhi. Reserve online and confirm on WhatsApp — nothing is charged online." />
-<meta name="theme-color" content="#3F0F1C" />
+<meta name="theme-color" content="#000000" />
 <link rel="canonical" href="https://kamaljewellers.shop/shop.html" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Kamal Jewellers" />
@@ -17,10 +17,11 @@
 <link rel="apple-touch-icon" href="logo.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Manrope:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@400;500;600;700&family=Marcellus&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
 <script>window.__kc=fetch('/api/content?_='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
-try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=q?q[1]==='1':((n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4)||(c&&c.saveData));if(l)document.documentElement.classList.add('lite')}catch(e){}</script>
-<link rel="stylesheet" href="home.css?v=b89f556456" />
+try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=q?q[1]==='1':((n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4)||(c&&c.saveData));if(l)document.documentElement.classList.add('lite')}catch(e){}
+var H=document.documentElement;H.classList.add('js-r');setTimeout(function(){if(!window.KJFX)H.classList.remove('js-r')},3000);</script>
+<link rel="stylesheet" href="home.css?v=a29a80f90b" />
 </head>
 <body class="shop">
 
@@ -30,7 +31,8 @@ try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=
     <span><b>KAMAL JEWELLERS</b><small>Sadar Bazar · Delhi</small></span>
   </a>
   <nav class="links" aria-label="Main">
-    <a href="shop.html" aria-current="page">Sale</a>
+    <a href="shop.html" aria-current="page" data-sale-link hidden>Sale</a>
+    <a href="shop.html" aria-current="page" data-launch-link>Launching soon</a>
     <a href="/#catalogue">Collections</a>
     <a href="/#wholesale">Wholesale</a>
     <a href="/#visit">Visit the shop</a>
@@ -42,7 +44,8 @@ try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=
   </div>
 </header>
 <div class="menu" id="menu">
-  <a href="shop.html">Sale</a>
+  <a href="shop.html" data-sale-link hidden>Sale</a>
+  <a href="shop.html" data-launch-link>Launching soon</a>
   <a href="/#catalogue">Collections</a>
   <a href="/#wholesale">Wholesale</a>
   <a href="/#visit">Visit the shop</a>
@@ -101,7 +104,7 @@ try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=
       </div>
       <div class="foot-col"><h4>Reach us</h4><div id="fPhones"></div></div>
       <div class="foot-col"><h4>Find us</h4><p id="fAddr"></p><p id="fHours"></p></div>
-      <div class="foot-col"><h4>Shop</h4><a href="shop.html">The sale</a><a href="/catalogue">Catalogue</a><a href="/#wholesale">Wholesale</a><a id="fInsta" href="#" target="_blank" rel="noopener"></a></div>
+      <div class="foot-col"><h4>Shop</h4><a href="shop.html" data-sale-link hidden>The sale</a><a href="/#launch" data-launch-link>Online boutique · soon</a><a href="/catalogue">Catalogue</a><a href="/#wholesale">Wholesale</a><a id="fInsta" href="#" target="_blank" rel="noopener"></a></div>
     </div>
     <p class="fine">© <span id="yr"></span> Kamal Jewellers · Sadar Bazar, Delhi</p>
   </div>
@@ -116,7 +119,8 @@ try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=
 
 <script src="config.js"></script>
 <script src="track.js" defer></script>
-<script src="store.js?v=574450d0cc"></script>
+<script src="fx.js?v=2d7c433ca3"></script>
+<script src="store.js?v=e817f42528"></script>
 <script>
 (function () {
 'use strict';
@@ -164,6 +168,11 @@ function paintControls() {
 (async function boot() {
   const C = await KJ.load();
   KJ.init(C);
+  if (!KJ.shopOpen()) {   // the online shop launches later: the board covers the pieces
+    document.title = 'Online boutique · launching soon · Kamal Jewellers';
+    KJ.coverPage($('main'), { images: KJ.ITEMS.map(p => p.images[0]).filter(Boolean) });
+    return;
+  }
   const hd = C.saleHead || {};
   if (hd.eyebrow) $('#shEy').textContent = hd.eyebrow;
   if (hd.title) $('#shH').textContent = hd.title;

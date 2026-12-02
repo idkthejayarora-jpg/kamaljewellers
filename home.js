@@ -48,12 +48,13 @@ function renderBasics() {
     const label = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(date));
     Object.assign(h, { eyebrow: 'Festival jewellery · ' + label, title: 'Jewellery for', titleEm: name + '.', sub: 'Discover ' + picks.toLowerCase() + ' for the celebration.' });
   }
-  $('#hEyebrow').textContent = h.eyebrow; $('#hT1').textContent = h.title; $('#hT2').textContent = h.titleEm; $('#hSub').textContent = h.sub;
-  const store = (C.storeImages || []).map(imgUrl).filter(Boolean);
-  if (store[0]) $('#heroImg').src = abs(store[0]);
-
+  $('#hT1').textContent = h.title; $('#hT2').textContent = h.titleEm; $('#hSub').textContent = h.sub;
+  // the hero pill carries Studio's announcement when there is one, the festival or the address otherwise
   const a = C.announcement || {};
-  if (a.enabled && a.text) { const el = $('#anno'); el.hidden = false; el.innerHTML = a.link ? `<a href="${esc(a.link)}">${esc(a.text)}</a>` : esc(a.text); }
+  $('#hPill').innerHTML = a.enabled && a.text ? (a.link ? `<a href="${esc(a.link)}">${esc(a.text)}</a>` : esc(a.text)) : esc(h.eyebrow);
+  // the real photo of the shop sits with the address; the hero shows the model of it
+  const store = (C.storeImages || []).map(imgUrl).filter(Boolean);
+  if (store[0]) $('#visitImg').src = abs(store[0]);
 
   paintLive(); setInterval(paintLive, 60000);
 }
@@ -61,21 +62,66 @@ function paintLive() {
   const s = shopStatus(), hours = (C.contact.hours || '').trim();
   const el = $('#sLive'); el.hidden = !s;
   if (s) { el.classList.toggle('closed', !s.open); el.lastElementChild.textContent = s.label; }
+  // the model's shop lights, downlights and screens follow the real opening hours
+  const cap = $('#heroCap');
+  cap.classList.toggle('closed', !!s && !s.open);
+  cap.children[1].textContent = s ? s.label : 'Main Road, Sadar Bazar';
+  if (window.KJFX) KJFX.setShop({ open: s ? s.open : true, label: s && !s.open ? s.label : '' });
   const when = s ? `<span class="${s.open ? '' : 'closed'}" style="display:flex;align-items:center"><i class="live-dot"></i>${esc(s.label)}</span>` : esc(hours ? 'Open ' + hours : 'Open daily');
   $('#trust').innerHTML = [
     [ICON.store, 'Retail &amp; wholesale'],
-    [ICON.bag, 'Reserve online, nothing charged'],
+    [ICON.bag, KJ.shopOpen() ? 'Reserve online, nothing charged' : 'Online boutique · launching soon'],
     [ICON.clock, when],
     [ICON.pin, esc(addressLine() || 'Sadar Bazar, Delhi')],
   ].map(([i, t]) => `<li>${i}${t}</li>`).join('');
 }
 
+/* ---------- launch: the board over a glimpse of what's coming (until Studio opens the shop) ---------- */
+function glimpse() {
+  // real pieces if there are any: sale photos first, then the newest photographed designs, then the collections
+  const fromSale = KJ.ITEMS.map(p => p.images[0]);
+  const fromFeed = ((F && F.sections) || []).flatMap(s => (s.items || []).map(i => i.photo));
+  const fromLinks = links.flatMap(l => l.images);
+  return [...new Set([...fromSale, ...fromFeed, ...fromLinks].filter(Boolean))].slice(0, 8);
+}
+function renderLaunch() {
+  if (KJ.shopOpen()) { $('#launch').hidden = true; return; }
+  const pics = glimpse(), tiles = pics.length ? Array.from({ length: 8 }, (_, i) => pics[i % pics.length]) : Array(8).fill('');
+  $('#launchStage').innerHTML = `<div class="launch-window" aria-hidden="true" inert>${tiles.map(u => u ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async" />` : '<i></i>').join('')}</div>
+    ${KJ.ribbons()}${KJ.board()}`;
+  KJ.wireBoards($('#launch'));
+}
+function renderPublicity() {
+  // the marquee: the collection names, or the ranges we are known for
+  const words = links.map(l => l.label).filter(Boolean);
+  const list = (words.length >= 3 ? words : ['American Diamond', '1g Gold', 'Moissanite', 'Jadau', 'Antique Gold', 'Kundan', 'Bridal']).slice(0, 10);
+  const one = `<span>${list.map(w => `<b>${esc(w)}</b><i>✦</i>`).join('')}</span>`;
+  $('#mqTrack').innerHTML = one + one;
+  // follow the reveal
+  const ig = norm(C.instagram);
+  const igOk = ig && ig !== '#';
+  if (igOk) $('#followIg').href = ig; else $('#followIg').remove();
+  const pitch = KJ.shopOpen() ? 'Kamal Jewellers from Sadar Bazar now has an online boutique: ' : 'Kamal Jewellers from Sadar Bazar is opening an online boutique. Join the launch list: ';
+  $('#followShare').href = 'https://wa.me/?text=' + encodeURIComponent(pitch + KJ.shareUrl('share'));
+  // the screens on the model of the shop, the hero and the closing call to action follow the launch state
+  const opens = KJ.launchAt() && KJ.launchAt() > Date.now()
+    ? new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' }).format(KJ.launchAt()) : '';
+  if (window.KJFX) KJFX.setShop({ screens: KJ.shopOpen() ? ['ONLINE BOUTIQUE', 'NOW OPEN'] : ['ONLINE BOUTIQUE', opens ? 'OPENS ' + opens.toUpperCase() : 'LAUNCHING SOON'] });
+  if (KJ.shopOpen()) {
+    $('#closeH').innerHTML = 'The boutique is <em class="shine">open.</em>';
+    $('#closeText').textContent = 'Browse, reserve from your phone and confirm on WhatsApp. Nothing is charged online.';
+    Object.assign($('#closeMain'), { href: 'shop.html', textContent: 'Shop the boutique' });
+  } else if (opens) {
+    $('#closeEy').textContent = 'Opening ' + opens;
+  }
+}
+
 /* ---------- sale ---------- */
 function renderSale() {
+  if (!KJ.shopOpen()) return;
   const items = KJ.ITEMS.filter(p => p.stock > 0);
   if (!items.length) return;
   const hd = C.saleHead || {};
-  if (hd.eyebrow) $('#saleEy').textContent = hd.eyebrow;
   if (hd.title) $('#saleH').textContent = hd.title;
   $('#saleRow').innerHTML = items.slice(0, 8).map(p => KJ.card(p)).join('');
   $('#saleAll').textContent = `Shop all ${KJ.ITEMS.length} sale piece${KJ.ITEMS.length === 1 ? '' : 's'} →`;
@@ -87,12 +133,11 @@ function renderSale() {
 /* ---------- collections (Studio → link tree) ---------- */
 function renderCatalogue() {
   const eb = C.catalogueBox || {};
-  if (eb.eyebrow) $('#catEyebrow').textContent = eb.eyebrow;
   if (eb.cta) $('#catAll').textContent = eb.cta + ' →';
   if (eb.url) $('#catAll').href = eb.url;
   $('#catGrid').innerHTML = links.map((l, i) => {
     const [a, b] = l.images;
-    return `<a class="cc" href="${esc(norm(l.url))}" target="_blank" rel="noopener" data-track="catalogue:${esc(l.label)}">
+    return `<a class="cc" data-r="${i % 4}" href="${esc(norm(l.url))}" target="_blank" rel="noopener" data-track="catalogue:${esc(l.label)}">
       <div class="cc-in">${a ? `<img src="${esc(a)}" alt="" loading="lazy" decoding="async" />` : ''}${b ? `<img src="${esc(b)}" alt="" loading="lazy" decoding="async" />` : ''}</div>
       <div class="cc-lab"><small>${String(i + 1).padStart(2, '0')}</small><span>${esc(l.label)}</span><b aria-hidden="true">↗</b></div></a>`;
   }).join('');
@@ -108,9 +153,9 @@ function renderLatest() {
   const reel = s => s.post && /^https:\/\//.test(s.post.url)
     ? `<a class="video-link" href="${esc(s.post.url)}" target="_blank" rel="noopener" data-track="latest-reel:${esc(s.title)}">${s.post.kind === 'youtube' ? 'Watch the latest video' : 'Watch the latest reel'} ↗</a>` : '';
   sec.innerHTML = `<div class="wrap">
-    <div class="sec-head"><div><p class="eyebrow">Just photographed</p><h2 class="display" id="latestH">Latest <em>designs</em></h2></div>
+    <div class="sec-head" data-r><div><h2 class="display" id="latestH">Latest <em>designs</em></h2></div>
       <p class="muted" style="max-width:36ch">Tap a design to ask about colours, sets and availability.</p></div>
-    ${sections.map((s, si) => `<div class="lt-block">
+    ${sections.map((s, si) => `<div class="lt-block" data-r>
       <div class="lt-head"><h3>${esc(s.title)}</h3>${reel(s)}</div>
       <div class="lt-row">${s.items.filter(i => i.photo).map((it, ii) => `<button class="lt" type="button" data-piece="${si}:${ii}" data-track="latest:${esc(s.title)}" aria-label="${esc(s.title)} design ${esc(it.ref)}: ask about it">
         <img src="${esc(it.photo)}" alt="${esc(s.title)} design ${esc(it.ref)}" loading="lazy" decoding="async" /><span class="ask" aria-hidden="true">Ask</span></button>`).join('')}</div>
@@ -139,8 +184,8 @@ function renderRanges() {
   const list = ((F && F.ranges) || []).filter(r => r && (r.title || r.text));
   if (!list.length) return;
   const sec = $('#ranges');
-  sec.innerHTML = `<div class="wrap"><div class="sec-head"><div><p class="eyebrow">What we make</p><h2 class="display" id="rangesH">Our <em>ranges</em></h2></div></div>
-    <div class="rg-grid">${list.map(r => `<article class="rg">${r.title ? `<h3>${esc(r.title)}</h3>` : ''}${r.text ? `<p>${esc(r.text)}</p>` : ''}</article>`).join('')}</div></div>`;
+  sec.innerHTML = `<div class="wrap"><div class="sec-head" data-r><div><h2 class="display" id="rangesH">Our <em>ranges</em></h2></div></div>
+    <div class="rg-grid">${list.map((r, i) => `<article class="rg" data-r="${i % 4}">${r.title ? `<h3>${esc(r.title)}</h3>` : ''}${r.text ? `<p>${esc(r.text)}</p>` : ''}</article>`).join('')}</div></div>`;
   sec.hidden = false;
 }
 
@@ -177,8 +222,8 @@ function renderReel() {
     ${v.reelClip ? player(v.reelClip, v.reelThumb, reelTitle) :
       v.reelThumb ? `<a class="reel-thumb" href="${esc(reelUrl)}" target="_blank" rel="noopener" data-track="video:reel"><img src="${esc(v.reelThumb)}" alt="Watch the reel on Instagram" loading="lazy" /><span class="pl" aria-hidden="true">▶</span></a>` : ''}
     <figcaption><span>${esc(reelTitle)}</span>${link(reelUrl, 'Instagram', 'reel')}</figcaption></figure>` : '';
-  sec.innerHTML = `<div class="wrap"><div class="sec-head"><div><p class="eyebrow">On screen</p><h2 class="display" id="reelH">Watch the <em>pieces move</em></h2></div></div>
-    <div class="video-grid${hasFilm && hasReel ? ' pair' : ''}">${film}${reel}</div></div>`;
+  sec.innerHTML = `<div class="wrap"><div class="sec-head" data-r><div><h2 class="display" id="reelH">Watch the <em>pieces move</em></h2></div></div>
+    <div class="video-grid${hasFilm && hasReel ? ' pair' : ''}" data-r="1">${film}${reel}</div></div>`;
   sec.hidden = false;
   $$('video', sec).forEach(video => video.addEventListener('play', () => window.kjTrack?.('tap', 'video:play')));
 }
@@ -263,7 +308,8 @@ function maybeLead() {
   links = ((C.linkTree && C.linkTree.links) || []).filter(l => l && l.label).map(l => ({ ...l, images: (l.images || []).filter(Boolean) }));
   KJ.init(C, { interests: links.map(l => l.label) });
   const safe = f => { try { f(); } catch (e) { console.warn('section failed', f.name, e); } };
-  [renderBasics, renderSale, videosFromFeed, renderLatest, renderCatalogue, renderRanges, renderReel, renderVisit, renderReviews, wireDialogs].forEach(safe);
+  [renderBasics, renderLaunch, renderSale, renderPublicity, videosFromFeed, renderLatest, renderCatalogue, renderRanges, renderReel, renderVisit, renderReviews, wireDialogs].forEach(safe);
+  if (window.KJFX) window.KJFX.decorate(document);
   new IntersectionObserver(([entry]) => { $('#dock').classList.toggle('on', !entry.isIntersecting); }).observe($('#top'));
   maybeLead();
 })();

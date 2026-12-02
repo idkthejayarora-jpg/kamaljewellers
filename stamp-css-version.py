@@ -29,7 +29,10 @@ root = pathlib.Path(__file__).parent
 ASSETS = [("site.css", "href", "site.css"), ("motion.js", "src", "motion.js"),
           ("content-defaults.js", "src", "content-defaults.js"),
           ("home.css", "href", "home.css"), ("home.js", "src", "home.js"),
-          ("store.js", "src", "store.js"), ("logo.png", "src", "logo.png")]
+          ("store.js", "src", "store.js"), ("logo.png", "src", "logo.png"),
+          # the motion layer, the 3D shopfront (fx.js loads it from data-store3d) and its poster
+          ("fx.js", "src", "fx.js"), ("store3d.js", "data-store3d", "store3d.js"),
+          ("store-3d.webp", "src", "store-3d.webp")]
 PAGES = [root / "index.html", root / "shop.html", root / "studio.html",
          root / "product.html", root / "catalogue" / "index.html", root / "index-old.html", root / "admin.html"]
 

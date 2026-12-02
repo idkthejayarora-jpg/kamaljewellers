@@ -89,6 +89,10 @@ window.KAMAL_DEFAULTS = {
     glassOpacity:0.05,                 // tile background rgba(255,255,255, X)
     overlayStrength:0.82               // bottom gradient max opacity
   },
+  // Online shop launch. Until shopOpen is true the sale, product pages and bag sit behind a
+  // "launching soon" board with a launch-list form. date: "2027-01-30" or "2027-01-30T11:00" (IST),
+  // optional, shows a countdown. Empty title/text use the built-in wording.
+  launch:{ shopOpen:false, date:'', title:'', text:'' },
   // Welcome lead-capture popup. frequency: once | day | week | session | always
   leadPopup:{
     enabled:true, delaySec:1, frequency:'once',

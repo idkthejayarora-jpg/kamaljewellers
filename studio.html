@@ -393,6 +393,7 @@ body{padding-top:52px}
 .lead-meta:empty{display:none}
 .lead-kind,.lead-ref,.lead-erp{font-size:.6rem;letter-spacing:.06em;padding:.18rem .5rem;border-radius:20px;border:1px solid rgba(216,178,94,.3);color:rgba(243,234,215,.8)}
 .lead-kind.k-reservation{background:rgba(216,178,94,.18);color:var(--gold-bright);border-color:rgba(216,178,94,.55)}
+.lead-kind.k-waitlist{background:rgba(216,178,94,.1);border-color:rgba(216,178,94,.4);color:var(--gold-bright)}
 .lead-kind.k-wholesale{background:rgba(120,170,255,.12);border-color:rgba(120,170,255,.4);color:#a9c6ff}
 .lead-ref{font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}
 .lead-erp.e-ok{border-color:rgba(37,211,102,.4);color:#5fd68f}
@@ -684,7 +685,7 @@ body.is-dirty #saveBtn{animation:savePulse 2.2s ease-out infinite}
   <span class="state" id="state"></span>
   <!-- Stamped by stamp-css-version.py on every build. If this doesn't match
        the newest deploy, you're looking at a cached page — reload. -->
-  <span class="build" id="buildStamp" title="Build this page was loaded from — reload if it looks old">build 02 Dec 15:27</span>
+  <span class="build" id="buildStamp" title="Build this page was loaded from — reload if it looks old">build 02 Dec 16:29</span>
   <a class="ebtn ghost" href="index.html" target="_blank">View site</a>
   <button class="ebtn" id="saveBtn">Save</button>
 </div>
@@ -963,7 +964,7 @@ body.is-dirty #saveBtn{animation:savePulse 2.2s ease-out infinite}
 
 <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
 <script src="config.js"></script>
-<script src="content-defaults.js?v=af704e786c"></script>
+<script src="content-defaults.js?v=3cbf30e61d"></script>
 <script src="motion.js?v=ea343d47ac"></script>
 <script>
 /* ============================================================
@@ -2205,6 +2206,25 @@ function dfield(label,obj,key,ta){
 }
 function renderDrawer(){
   const b=$('#drawerBody'); b.innerHTML='';
+  // Online shop launch: the switch that removes the "launching soon" board
+  if(!C.launch) C.launch={shopOpen:false,date:'',title:'',text:''};
+  const L=C.launch;
+  let lg=el('div','dgroup'); lg.appendChild(el('h3',null,'Online shop launch'));
+  { const hint=el('p',null,'Until the box below is ticked, the sale, product pages and bag sit behind a “launching soon” board that collects launch-list sign-ups (they arrive in Leads as “Launch list”). The shop, wholesale and enquiries stay live. To check the shop before launch, open the site with <b>?preview=shop</b> on the address.');
+    hint.style.cssText='font-size:.74rem;color:rgba(243,234,215,.6);line-height:1.65;margin-bottom:1rem'; lg.appendChild(hint); }
+  const ocb=el('div','fld'); const olbl=el('label','cbx'); const obox=el('input'); obox.type='checkbox'; obox.checked=L.shopOpen===true;
+  obox.addEventListener('change',()=>{ L.shopOpen=obox.checked; markDirty(); });
+  olbl.appendChild(obox); olbl.appendChild(document.createTextNode('The online shop is open (removes the board)')); ocb.appendChild(olbl); lg.appendChild(ocb);
+  const lf=el('div','fld'); lf.appendChild(el('label',null,'Launch date and time, India time (optional: shows a countdown)'));
+  const lin=el('input'); lin.type='datetime-local';
+  { const d=String(L.date||''); lin.value= d.length===10 ? d+'T10:00' : d.slice(0,16); }   // a bare date means 10 AM, when the shop opens
+  lin.addEventListener('input',()=>{ L.date=lin.value; markDirty(); });
+  lf.appendChild(lin); lg.appendChild(lf);
+  { const tip=el('p',null,'Only set a date you are sure of. A countdown that has to be moved costs more trust than no countdown.');
+    tip.style.cssText='font-size:.7rem;color:rgba(243,234,215,.45);margin:-.4rem 0 .8rem'; lg.appendChild(tip); }
+  lg.appendChild(dfield('Board headline (optional, default “Launching soon.”)', L,'title'));
+  lg.appendChild(dfield('Board text (optional)', L,'text',true));
+  b.appendChild(lg);
   // Announcement
   if(!C.announcement) C.announcement={enabled:false,text:'',link:''};
   let g=el('div','dgroup'); g.appendChild(el('h3',null,'Announcement bar'));
@@ -2485,7 +2505,7 @@ function leadDate(iso){
   if(days<7) return days+' days ago';
   return d.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
 }
-const LEAD_KINDS={reservation:'Reservation',wholesale:'Wholesale',piece:'Design enquiry',popup:'Welcome popup',enquiry:'Enquiry'};
+const LEAD_KINDS={reservation:'Reservation',wholesale:'Wholesale',waitlist:'Launch list',piece:'Design enquiry',popup:'Welcome popup',enquiry:'Enquiry'};
 const ERP_STATES={
   sent:['In Karamkaro','ok'], waiting:['Waiting to send','warn'],
   refused:['Karamkaro refused','bad'], off:['Not sent (connection off)','mute']};

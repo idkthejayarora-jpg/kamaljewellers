@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <title>Kamal Jewellers — Sadar Bazar, Delhi</title>
 <meta name="description" id="metaDesc" content="Kamal Jewellers, Sadar Bazar, Delhi. Handcrafted artificial jewellery for retail and wholesale — reserve sale pieces online and confirm on WhatsApp." />
-<meta name="theme-color" content="#3F0F1C" />
+<meta name="theme-color" content="#000000" />
 <link rel="canonical" href="https://kamaljewellers.shop/" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Kamal Jewellers" />
@@ -20,14 +20,13 @@
 <link rel="apple-touch-icon" href="logo.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Manrope:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@400;500;600;700&family=Marcellus&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
 <script>window.__kc=fetch('/api/content?_='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
-try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=q?q[1]==='1':((n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4)||(c&&c.saveData));if(l)document.documentElement.classList.add('lite')}catch(e){}</script>
-<link rel="stylesheet" href="home.css?v=b89f556456" />
+try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=q?q[1]==='1':((n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4)||(c&&c.saveData));if(l)document.documentElement.classList.add('lite')}catch(e){}
+var H=document.documentElement;H.classList.add('js-r');setTimeout(function(){if(!window.KJFX)H.classList.remove('js-r')},3000);</script>
+<link rel="stylesheet" href="home.css?v=a29a80f90b" />
 </head>
 <body class="home">
-
-<div class="anno" id="anno" hidden></div>
 
 <header class="nav" id="nav">
   <a class="brand" href="#top" aria-label="Kamal Jewellers — back to top">
@@ -36,6 +35,7 @@ try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=
   </a>
   <nav class="links" aria-label="Main">
     <a href="shop.html" data-sale-link hidden>Sale</a>
+    <a href="#launch" data-launch-link>Launching soon</a>
     <a href="#latest" hidden>New in</a>
     <a href="#catalogue">Collections</a>
     <a href="#wholesale">Wholesale</a>
@@ -50,6 +50,7 @@ try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=
 
 <div class="menu" id="menu">
   <a href="shop.html" data-sale-link hidden>Sale</a>
+  <a href="#launch" data-launch-link>Launching soon</a>
   <a href="#latest" hidden>New in</a>
   <a href="#catalogue">Collections</a>
   <a href="#wholesale">Wholesale</a>
@@ -59,46 +60,59 @@ try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=
 
 <main>
 
-<section class="hero on-velvet" id="top">
+<section class="hero" id="top" data-loop>
+  <div class="fx" data-fx aria-hidden="true"></div>
+  <span class="sparkles" data-sparkle="14" aria-hidden="true"></span>
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <p class="eyebrow" id="hEyebrow">Sadar Bazar, Delhi</p>
-      <h1 id="hTitle"><span id="hT1">Jewellery for</span> <em id="hT2">every occasion.</em></h1>
-      <p class="lede" id="hSub">Handcrafted artificial jewellery for celebrations and everyday wear — for you, and for your shop.</p>
-      <div class="cta">
-        <a class="btn gold" id="heroMain" href="#catalogue">Browse collections</a>
-        <button class="btn" type="button" data-wholesale data-track="hero-wholesale">Wholesale enquiry</button>
+      <p class="hero-pill" id="hPill" data-r>Sadar Bazar, Delhi</p>
+      <h1 id="hTitle" data-r="1"><span id="hT1">Jewellery for</span> <em id="hT2" class="shine">every occasion.</em></h1>
+      <p class="lede" id="hSub" data-r="2">Handcrafted artificial jewellery for celebrations and everyday wear — for you, and for your shop.</p>
+      <div class="cta" data-r="3">
+        <a class="btn gold" id="heroMain" href="#launch" data-track="hero-launch">Join the launch list</a>
+        <a class="btn" id="heroAlt" href="#visit" data-track="hero-visit">Visit the shop</a>
       </div>
     </div>
-    <figure class="hero-art">
-      <div class="hero-img"><img id="heroImg" src="storefront.jpg" alt="The Kamal Jewellers shopfront on Main Road, Sadar Bazar" fetchpriority="high" /></div>
-      <figcaption class="hero-cap">Our shop · Main Road, Sadar Bazar</figcaption>
+    <!-- The shopfront in 3D (store3d/ → store3d.js, mounted by fx.js on capable devices). Everyone gets the poster first. -->
+    <figure class="hero-art" id="storeArt" data-store3d="store3d.js?v=e0d78e88b1" data-r="2">
+      <img class="store-poster" src="store-3d.webp?v=294e15e841" alt="The Kamal Jewellers shopfront on Main Road, Sadar Bazar, as a 3D model" width="900" height="1125" fetchpriority="high" decoding="async" />
+      <figcaption class="hero-cap" id="heroCap"><i></i><span>Main Road, Sadar Bazar</span><span class="hint" aria-hidden="true">Move to light it</span></figcaption>
     </figure>
   </div>
+  <div class="trust" aria-label="Why shop with us"><ul class="wrap" id="trust"></ul></div>
 </section>
 
-<div class="trust" aria-label="Why shop with us"><ul class="wrap" id="trust"></ul></div>
+<!-- The online boutique, covered until Studio → Settings → Online shop launch opens it. home.js fills the stage. -->
+<section class="sec launch" id="launch" data-loop aria-label="The online boutique is launching soon">
+  <div class="wrap">
+    <div class="launch-stage" id="launchStage"></div>
+    <ul class="launch-points">
+      <li data-r><i>i</i><b>Browse the whole range</b><span>Every design from the Sadar Bazar shop, photographed and priced.</span></li>
+      <li data-r="1"><i>ii</i><b>Reserve from your phone</b><span>Pick your pieces and keep them aside. Nothing is charged online.</span></li>
+      <li data-r="2"><i>iii</i><b>Confirm on WhatsApp</b><span>We confirm availability with you. Collect from the shop, or ask us about delivery.</span></li>
+    </ul>
+  </div>
+</section>
 
 <!-- Sale pieces: Studio → Flash sale. Reserve into the bag; the Worker prices and sends to Karamkaro. -->
 <section class="sec sale" id="sale" hidden aria-labelledby="saleH">
   <div class="wrap">
-    <div class="sec-head">
-      <div><p class="eyebrow" id="saleEy">Limited pieces · While stocks last</p><h2 class="display" id="saleH">Sale <em>now on</em></h2></div>
+    <div class="sec-head" data-r>
+      <div><h2 class="display" id="saleH">Sale <em>now on</em></h2></div>
       <a class="link" href="shop.html" id="saleAll" data-track="sale-all">Shop the whole sale →</a>
     </div>
     <div class="prow" id="saleRow"></div>
   </div>
 </section>
 
-<!-- Latest designs: the newest photographed pieces, from Karamkaro (worker.js /api/feed). No prices. -->
-<section class="sec tint latest" id="latest" hidden aria-labelledby="latestH"></section>
+<div class="mq" id="mq" data-loop aria-hidden="true"><div class="mq-track" id="mqTrack"></div></div>
 
 <section class="sec" id="catalogue" aria-labelledby="catTitle">
   <div class="wrap">
-    <div class="sec-head">
+    <div class="sec-head" data-r>
       <div>
-        <p class="eyebrow" id="catEyebrow">The collections</p>
-        <h2 class="display" id="catTitle">Everything we make, <em>in one place.</em></h2>
+        <h2 class="display" id="catTitle">An elegant <em>collection.</em></h2>
+        <p class="muted sec-sub">Every range we make, from the Sadar Bazar shop.</p>
       </div>
       <a class="link" id="catAll" href="/catalogue" data-track="catalogue-pill">Open the full catalogue →</a>
     </div>
@@ -106,10 +120,15 @@ try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=
   </div>
 </section>
 
-<section class="sec wb on-velvet" id="wholesale" aria-labelledby="wbH">
+<!-- Latest designs: the newest photographed pieces, from Karamkaro (worker.js /api/feed). No prices. -->
+<section class="sec tint latest" id="latest" hidden aria-labelledby="latestH"></section>
+
+<!-- Our ranges: typed in Karamkaro → Settings → Website: latest designs. -->
+<section class="sec ranges" id="ranges" hidden aria-labelledby="rangesH"></section>
+
+<section class="sec wb on-velvet" id="wholesale" data-loop aria-labelledby="wbH">
   <div class="wrap wb-in">
-    <div>
-      <p class="eyebrow">Wholesale</p>
+    <div data-r>
       <h2 class="display" id="wbH">Buying for <em>your shop?</em></h2>
       <p class="lede" id="wbText">We supply retailers from our Sadar Bazar shop. Tell us what you stock and roughly how much, and we'll reply with current designs and rates on WhatsApp.</p>
       <div class="cta">
@@ -117,7 +136,7 @@ try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=
         <a class="btn" data-wa data-wa-msg="Hi Kamal Jewellers, I have a shop and would like your wholesale designs and rates." href="#" target="_blank" rel="noopener" data-track="wholesale-whatsapp">WhatsApp us</a>
       </div>
     </div>
-    <ol class="wb-list">
+    <ol class="wb-list" data-r="2">
       <li><i>i</i><span><b>Tell us what you stock</b>Sets, earrings, bangles — and roughly how many a month.</span></li>
       <li><i>ii</i><span><b>Get designs and rates</b>Current designs on WhatsApp, the newest photographed first.</span></li>
       <li><i>iii</i><span><b>Visit or order</b>See the range at the shop in Sadar Bazar, or order on WhatsApp.</span></li>
@@ -125,15 +144,12 @@ try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=
   </div>
 </section>
 
-<!-- Our ranges: typed in Karamkaro → Settings → Website: latest designs. -->
-<section class="sec tint ranges" id="ranges" hidden aria-labelledby="rangesH"></section>
-
 <section class="sec reel" id="reel" hidden aria-labelledby="reelH"></section>
 
 <section class="sec rev" id="reviews" hidden>
   <div class="wrap">
-    <p class="eyebrow">In their words</p>
-    <div class="quotes" id="quotes" aria-live="polite"><figure class="rq"><blockquote></blockquote><figcaption></figcaption></figure></div>
+    <h2 class="sr-only">What customers say</h2>
+    <div class="quotes" data-r id="quotes" aria-live="polite"><figure class="rq"><blockquote></blockquote><figcaption></figcaption></figure></div>
     <div class="rev-ctl">
       <button type="button" id="rPrev" aria-label="Previous review">←</button>
       <button type="button" id="rNext" aria-label="Next review">→</button>
@@ -143,8 +159,11 @@ try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=
 
 <section class="sec visit tint" id="visit" aria-labelledby="visitH">
   <div class="wrap visit-in">
-    <div>
-      <p class="eyebrow">Visit</p>
+    <figure class="visit-photo rim" data-r>
+      <img id="visitImg" src="storefront.jpg" alt="The Kamal Jewellers shopfront on Main Road, Sadar Bazar" width="740" height="1400" loading="lazy" decoding="async" />
+      <figcaption>The shop today</figcaption>
+    </figure>
+    <div class="visit-txt" data-r="1">
       <h2 class="display" id="visitH">Come see <em>the whole range.</em></h2>
       <p class="live" id="sLive" hidden><i></i><span></span></p>
       <p class="muted" style="max-width:40ch;margin-bottom:24px">Most of what we make is only at the shop. Come in, or call ahead and we'll keep pieces ready.</p>
@@ -153,7 +172,25 @@ try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=
         <a class="btn" data-tel href="#" data-track="call">Call the shop</a>
       </div>
     </div>
-    <div id="rows"></div>
+      <div id="rows"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band on-velvet" id="closing" data-loop aria-labelledby="closeH">
+  <span class="sparkles" data-sparkle="10" aria-hidden="true"></span>
+  <div class="wrap" data-r>
+    <p class="hero-pill" id="closeEy">Kamal Jewellers · Sadar Bazar</p>
+    <h2 class="display" id="closeH">Be first when the doors <em class="shine">open online.</em></h2>
+    <p class="lede" id="closeText">One message on WhatsApp the moment the boutique opens, with first pick of the launch pieces.</p>
+    <div class="cta">
+      <a class="btn gold" id="closeMain" href="#launch" data-track="closing-launch">Join the launch list</a>
+      <a class="btn" data-wa href="#" target="_blank" rel="noopener" data-track="closing-whatsapp">WhatsApp us</a>
+    </div>
+    <p class="band-links">
+      <a id="followIg" href="#" target="_blank" rel="noopener" data-track="follow-instagram">See new pieces first on Instagram</a>
+      <a id="followShare" href="#" target="_blank" rel="noopener" data-track="follow-share">Send this page to a friend</a>
+    </p>
   </div>
 </section>
 
@@ -169,7 +206,7 @@ try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=
       </div>
       <div class="foot-col"><h4>Reach us</h4><div id="fPhones"></div></div>
       <div class="foot-col"><h4>Find us</h4><p id="fAddr"></p><p id="fHours"></p></div>
-      <div class="foot-col"><h4>Shop</h4><a href="shop.html" data-sale-link hidden>The sale</a><a href="/catalogue">Catalogue</a><a href="#wholesale">Wholesale</a><a id="fInsta" href="#" target="_blank" rel="noopener"></a></div>
+      <div class="foot-col"><h4>Shop</h4><a href="shop.html" data-sale-link hidden>The sale</a><a href="#launch" data-launch-link>Online boutique · soon</a><a href="/catalogue">Catalogue</a><a href="#wholesale">Wholesale</a><a id="fInsta" href="#" target="_blank" rel="noopener"></a></div>
     </div>
     <p class="fine">© <span id="yr"></span> Kamal Jewellers · Sadar Bazar, Delhi</p>
   </div>
@@ -219,7 +256,8 @@ try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=
 <script src="track.js" defer></script>
 <script src="motion.js?v=ea343d47ac"></script>
 <script src="festivals.js?v=8d0eed5385"></script>
-<script src="store.js?v=574450d0cc"></script>
-<script src="home.js?v=db24be89a4"></script>
+<script src="fx.js?v=2d7c433ca3"></script>
+<script src="store.js?v=e817f42528"></script>
+<script src="home.js?v=5d93226fa7"></script>
 </body>
 </html>
