@@ -391,11 +391,15 @@ body{padding-top:52px}
 .lead-acts{display:flex;gap:.5rem;flex-wrap:wrap}
 .lead-meta{display:flex;gap:.4rem;flex-wrap:wrap;margin:.35rem 0 .1rem}
 .lead-meta:empty{display:none}
-.lead-kind,.lead-ref,.lead-erp{font-size:.6rem;letter-spacing:.06em;padding:.18rem .5rem;border-radius:20px;border:1px solid rgba(216,178,94,.3);color:rgba(243,234,215,.8)}
+.lead-kind,.lead-ref,.lead-erp,.lead-src{font-size:.6rem;letter-spacing:.06em;padding:.18rem .5rem;border-radius:20px;border:1px solid rgba(216,178,94,.3);color:rgba(243,234,215,.8)}
 .lead-kind.k-reservation{background:rgba(216,178,94,.18);color:var(--gold-bright);border-color:rgba(216,178,94,.55)}
 .lead-kind.k-waitlist{background:rgba(216,178,94,.1);border-color:rgba(216,178,94,.4);color:var(--gold-bright)}
 .lead-kind.k-wholesale{background:rgba(120,170,255,.12);border-color:rgba(120,170,255,.4);color:#a9c6ff}
 .lead-ref{font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}
+.lead-src{border-style:dashed;color:rgba(243,234,215,.62)}
+.lead-tally{margin:0 0 .9rem;padding:.7rem .9rem;border:1px solid rgba(216,178,94,.3);border-radius:12px;background:rgba(216,178,94,.06);font-size:.78rem;line-height:1.6;color:rgba(243,234,215,.85)}
+.lead-tally b{color:var(--gold-bright)}
+.lead-tally span{display:inline-block;margin-right:.9rem;white-space:nowrap}
 .lead-erp.e-ok{border-color:rgba(37,211,102,.4);color:#5fd68f}
 .lead-erp.e-warn{border-color:rgba(240,180,80,.45);color:#f0b450}
 .lead-erp.e-bad{border-color:rgba(240,120,120,.45);color:#f07878}
@@ -2514,6 +2518,21 @@ function erpBadge(r){
   const tip=r.erp_error?` title="${esc(r.erp_error)}"`:'';
   return `<span class="lead-erp e-${s[1]}"${tip}>${s[0]}</span>`;
 }
+// Where a lead came from: the tagged link's source / medium (e.g. "store · qr" from the counter QR),
+// else the site that sent them, else "direct". The launch plan reads its numbers from this.
+function leadSource(d){
+  const c=(d&&d.context)||{};
+  if(c.utm_source) return c.utm_source+(c.utm_medium?' · '+c.utm_medium:'');
+  const h=String(c.referrer||'').replace(/^(www|l|lm|m)\./,'');
+  if(h&&!/kamaljewellers\.shop$/.test(h)) return h;
+  return 'direct';
+}
+function leadTally(rows){
+  const list=rows.filter(r=>r.kind==='waitlist'); if(!list.length) return '';
+  const by={}; list.forEach(r=>{ const k=leadSource(r.details); by[k]=(by[k]||0)+1; });
+  const week=list.filter(r=>Date.now()-new Date(r.created_at)<7*864e5).length;
+  return `<div class="lead-tally"><b>Launch list: ${list.length}</b> · ${week} this week<br>${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span>${esc(k)} <b>${n}</b></span>`).join('')}</div>`;
+}
 function leadExtra(d){
   if(!d) return '';
   const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
@@ -2548,14 +2567,14 @@ async function renderLeads(){
     updateLeadsBadge(0); return;
   }
   updateLeadsBadge(rows.filter(r=>r.status!=='done').length);
-  body.innerHTML='';
+  body.innerHTML=leadTally(rows);
   rows.forEach(r=>{
     const card=el('div','lead-card'+(r.status==='done'?' done':''));
     const phone=r.phone||''; const wa=waLink(phone);
     const isPhone=/^[+\d\s()-]{7,}$/.test(phone);
     card.innerHTML=`
       <div class="lead-top"><span class="lead-name">${esc(r.name||'—')}</span><span class="lead-date">${leadDate(r.created_at)}</span></div>
-      <div class="lead-meta">${r.kind?`<span class="lead-kind k-${esc(r.kind)}">${esc(LEAD_KINDS[r.kind]||r.kind)}</span>`:''}${r.ref?`<span class="lead-ref">${esc(r.ref)}</span>`:''}${erpBadge(r)}</div>
+      <div class="lead-meta">${r.kind?`<span class="lead-kind k-${esc(r.kind)}">${esc(LEAD_KINDS[r.kind]||r.kind)}</span>`:''}${r.ref?`<span class="lead-ref">${esc(r.ref)}</span>`:''}${r.details&&r.details.context?`<span class="lead-src">from ${esc(leadSource(r.details))}</span>`:''}${erpBadge(r)}</div>
       ${r.interest?`<div class="lead-int">${esc(r.interest)}</div>`:''}
       ${leadExtra(r.details)}
       <div class="lead-msg">${esc(leadNote(r))}</div>
