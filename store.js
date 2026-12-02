@@ -221,7 +221,11 @@ function board(opts = {}) {
     </form>
     <div class="wl-done" data-wl-done${joined() ? '' : ' hidden'}>
       <p class="wl-ok"><span aria-hidden="true">✦</span> You're on the launch list. We'll WhatsApp you first.</p>
-      <a class="btn" href="https://wa.me/?text=${encodeURIComponent('Kamal Jewellers from Sadar Bazar is opening its online boutique. Join the launch list: ' + shareUrl('share'))}" target="_blank" rel="noopener" data-track="waitlist-share">Tell a friend on WhatsApp</a>
+      <p class="wl-save">One more step: say hi on WhatsApp and save our number. Our launch message can only reach phones that have it saved.</p>
+      <div class="wl-act">
+        <a class="btn gold" href="${esc(waHref('Hi Kamal Jewellers, I have joined your launch list. Please send me the link when the online boutique opens.'))}" target="_blank" rel="noopener" data-track="waitlist-hi">Say hi on WhatsApp</a>
+        <a class="btn" href="https://wa.me/?text=${encodeURIComponent('Kamal Jewellers from Sadar Bazar is opening its online boutique. Join the launch list: ' + shareUrl('share'))}" target="_blank" rel="noopener" data-track="waitlist-share">Tell a friend</a>
+      </div>
     </div>
     <p class="board-alt">The shop in Sadar Bazar is open today · <a href="${esc(ask)}" target="_blank" rel="noopener" data-track="board-whatsapp">${opts.piece ? 'Ask about this piece' : 'WhatsApp us'}</a> · <a href="/#visit">Visit us</a></p>
   </div>`;
