@@ -58,6 +58,7 @@ captures leads and shows what Karamkaro publishes; it doesn't keep its own custo
 | `wholesale` | "Buying for your shop?" form: business, city, GSTIN, volume | `L-XXXXXX` |
 | `piece` | "Ask about this design" on a latest-designs photo | `L-XXXXXX` |
 | `popup` | The welcome popup | `L-XXXXXX` |
+| `waitlist` | The "launching soon" board: name and WhatsApp number only, with the UTM source if the visitor came from a tagged link | `L-XXXXXX` |
 | `enquiry` | Everything else | `L-XXXXXX` |
 
 Old pages that send no `kind` still work: the Worker infers `piece` from a piece reference and
@@ -65,6 +66,12 @@ Old pages that send no `kind` still work: the Worker infers `piece` from a piece
 
 The ref is shown to the customer after they submit and is pre-filled into the "Also send on
 WhatsApp" message, so a WhatsApp chat can be matched to its lead by searching for `R-4F2A9C`.
+
+While the online shop is closed (Studio → Settings → Online shop launch, `launch.shopOpen`
+false) the Worker refuses reservations with `403 {"closed": true}`; the pages don't offer the
+bag then anyway. Launch-list sign-ups (`waitlist`) are how the pre-launch campaign is measured,
+so Karamkaro should keep their `utm_*` context: it is the only record of which channel
+(WhatsApp share, in-store QR, Instagram) brought each person.
 
 ### 3.2 Reservations are priced by the server
 

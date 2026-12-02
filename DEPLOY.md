@@ -88,6 +88,9 @@ and what Karamkaro needs to build next: **[ERP-INTEGRATION.md](ERP-INTEGRATION.m
 - **Wholesale enquiries** — saved as text; Karamkaro gets no business/GSTIN fields
 - **Leads inbox** — no kind, reference or Karamkaro status on new leads
 - **Send older leads to Karamkaro** — 404
+- **Launch list** — sign-ups are saved, but as plain enquiries without the `waitlist` kind, and
+  the old Worker accepts reservations sent straight to the API while the shop is closed (the
+  pages still hide the bag, so this only matters for someone calling the API directly)
 - **Stats** — 404
 - **Visit tracking** — silently discarded
 - **Saves** — fall back to KV, so up to ~60s before the site reflects them
@@ -104,12 +107,12 @@ stack is Cloudflare Workers + D1 + KV + R2, all on free tiers.
 
 ---
 
-## The site (redesigned Dec 2026)
+## The site (black & gold, Dec 2026)
 
-"Velvet and ivory": products sit on a light ground so the jewellery is what
-you see; the brand lives in deep velvet bands (hero, wholesale, footer).
-Bodoni Moda for display, Manrope for everything you read, arch-shaped frames.
-Festivals tint the hero with a soft glow instead of recolouring the site.
+Pitch black, liquid gold and glass. Cormorant Garamond for display, Jost for everything
+you read, Marcellus for the wordmark and the letters on the 3D sign. Colours, fonts and
+radii are tokens at the top of `home.css`. Festivals tint the hero glow and the 3D shop's
+fill light instead of recolouring the site.
 
 | Page | Files |
 |---|---|
@@ -119,29 +122,71 @@ Festivals tint the hero with a soft glow instead of recolouring the site.
 | Catalogue `/catalogue` (Instagram bio link) | `catalogue/index.html` |
 | Studio / Admin | `studio.html`, `admin.html` (still use `site.css`) |
 
-Every public page loads `home.css` (the design system) and `store.js` (bag,
-reservation and enquiry forms, header, footer). Colours, fonts, radius and the
-arch shape are tokens at the top of `home.css`, so a palette or type change is
-an edit there rather than a rebuild.
+Every public page loads `home.css` (the design system), `fx.js` (the motion layer) and
+`store.js` (bag, launch board, forms, header, footer).
 
-The bag is a reservation, not a checkout: nothing is charged online. The shop
-confirms on WhatsApp. Sale pieces, prices, stock and categories come from
-Studio's sale section.
+**Homepage order:** hero (3D shopfront, trust row) → launch board → collections → latest
+designs → ranges → wholesale → video → reviews → visit (the real shop photo, address,
+hours) → closing call to action. There is no announcement bar: Studio's announcement
+appears as the pill above the hero heading. The nav floats over the hero and turns to
+glass once the page scrolls.
 
-**Rollback:** `git revert` the redesign commit and push (deploy the matching
-Worker too, or keep the new one: it serves the old pages fine). `index-old.html`
-is the homepage from before October and still works.
+### Launch: the "launching soon" cover
+
+Studio → Settings → **Online shop launch**. Until *Shop is open* is ticked, the sale,
+product pages and bag sit behind a board with a countdown (if a date is set) and a
+launch-list form; sign-ups arrive in Leads as *Launch list* (kind `waitlist`), with the
+UTM source if they came from a tagged link. Retail enquiries, wholesale and the catalogue
+stay live. To check the shop before launch, add `?preview=shop` to the address (it lasts
+for the browser tab; `?preview=off` ends it). On launch day: tick the box and Save; no
+deploy needed.
+
+### The 3D shopfront
+
+`store3d/scene.js` is a three.js model of the real shop on Main Road, built from photos:
+the fluted cladding, lotus plaque, steel letters, LED screens and lit interior. It is
+bundled into `/store3d.js` (~145 KB gzipped), which `fx.js` loads only after the page has
+loaded, only on the full tier and only with a real GPU. Everyone else sees
+`store-3d.webp`, a still of the same model.
+
+- The pointer (or a finger on phones) moves the key light, and the gold satin behind the
+  hero follows the same light. Idle, it drifts by itself.
+- The shop's interior, downlights and screens follow the **real opening hours** in Studio
+  → Contact; when the shop is shut the screens show when it opens. The screens otherwise
+  show "ONLINE BOUTIQUE / OPENS 23 JANUARY" (from the launch date) or "NOW OPEN".
+- Changing the model: edit `store3d/scene.js`, then
+
+  ```
+  cd store3d && npm install && npm run build && npm run poster
+  cd .. && python3 stamp-css-version.py
+  ```
+
+  `npm run poster` needs Playwright with Chromium; it rewrites `store-3d.webp` so the
+  poster and the live model stay the same picture.
+- The sign letters use a subset of Marcellus (`store3d/marcellus-sign.json`, OFL; licence
+  in `store3d/OFL-Marcellus.txt`). It holds only the letters of KAMAL JEWELLERS: changing
+  the wording means regenerating it from the font.
+
+**Rollback:** `git revert` the redesign commits and push (the new Worker serves the old
+pages fine). `index-old.html` is the homepage from before October and still works.
 
 ## Performance (devices and smoothness)
 
-- **Two tiers.** A `<head>` script adds `html.lite` on weak phones (`deviceMemory <= 4`, `hardwareConcurrency <= 4`)
-  or Save-Data. Lite keeps the gold look but drops the endless shimmer, film grain, nav blur and half the sparks.
-  Test or force it with `?lite=1` (or `?lite=0` to force the full tier). Studio → Motion still controls Calm/Off.
-- **Scroll loop reads no layout.** `home.js` measures section positions once (`measure()`, re-run by a
-  ResizeObserver) and each frame only reads `scrollY` and writes custom properties. Keep it that way: a
-  `getBoundingClientRect()` / `offsetHeight` inside `frame()` costs a forced style recalc per frame.
-- **Write a scroll variable on the element that reads it** (`--lp` on the scene, `--lk` on `#cineLeak`, `--sy` on the
-  hero img), not on a big ancestor — a custom-property write restyles the whole subtree.
+- **Tiers.** A `<head>` script adds `html.lite` on phones with ≤4 GB memory or ≤4 cores,
+  or with Save-Data on. `fx.js` also adds it when the browser has **no real GPU** (Chrome
+  falls back to software WebGL on blocklisted GPUs, and then the blur and glass composite
+  in software too), and when the hero renders slower than ~21 fps. Lite keeps the gold
+  look but drops the WebGL satin, the 3D shop (the poster stays), backdrop blur and half
+  the sparkles. Reduced motion, or Studio → Motion: Off, stops all movement.
+- **Force a tier to test:** `?lite=1` / `?lite=0`; `?fx=gl` forces the WebGL satin and the
+  3D shop and skips the speed checks; `?fx=css` forces the CSS hero and the poster.
+- **Watchdogs:** after a warm-up, the satin and the 3D shop each take the median frame time
+  over 48 frames, or over whatever ~4 s gave when frames are that slow, and step down to lite
+  if it is too slow. Both render at ~30 fps and pause when off-screen or in a background tab.
+- **Measured here** (Chromium, Pixel 5 profile, CPU throttled 6×): the lite homepage holds
+  16.7 ms median frames idle and while scrolling. This container has no GPU, so the full
+  tier's real-device frame rate is **not** measured: check it on one mid-range Android and
+  one older iPhone before launch.
 - **Off-screen sections get `.off`** (IntersectionObserver), which pauses their infinite animations.
-- **Photos are the heaviest thing** (350–700 KB each; the reel is 7 MB). Studio now saves JPEGs at quality 0.82
-  instead of 0.9 (~35% smaller); existing photos are unchanged. Cloudflare image resizing is not enabled on the zone.
+- **Photos are the heaviest thing** (350–700 KB each; the reel is 7 MB). Studio saves JPEGs at
+  quality 0.82. Cloudflare image resizing is not enabled on the zone.
