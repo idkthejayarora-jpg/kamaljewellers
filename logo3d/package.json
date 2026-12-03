@@ -1,8 +1,9 @@
 {
-  "name": "kj-store3d",
+  "name": "kj-logo3d",
   "private": true,
-  "description": "Builds /store3d.js (the 3D shopfront on the homepage) from scene.js and three.js.",
+  "description": "Builds /logo3d.js (the 3D emblem in the homepage hero) and its poster stills from scene.js and three.js.",
   "scripts": {
+    "glyphs": "node mkfont.mjs",
     "build": "node build.mjs",
     "poster": "node poster.mjs"
   },

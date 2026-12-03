@@ -109,9 +109,10 @@ stack is Cloudflare Workers + D1 + KV + R2, all on free tiers.
 
 ## The site (black & gold, Dec 2026)
 
-Pitch black, liquid gold and glass. Cormorant Garamond for display, Jost for everything
-you read, Marcellus for the wordmark and the letters on the 3D sign. Colours, fonts and
-radii are tokens at the top of `home.css`. Festivals tint the hero glow and the 3D shop's
+Pitch black, liquid gold and glass. **Bodoni Moda** for display and the wordmark (a
+high-contrast Didone; its optical-size axis thickens the hairlines at small sizes) and
+**Manrope** for everything you read and tap. Colours, fonts and
+radii are tokens at the top of `home.css`. Festivals tint the hero glow and the emblem's
 fill light instead of recolouring the site.
 
 | Page | Files |
@@ -125,7 +126,7 @@ fill light instead of recolouring the site.
 Every public page loads `home.css` (the design system), `fx.js` (the motion layer) and
 `store.js` (bag, launch board, forms, header, footer).
 
-**Homepage order:** hero (3D shopfront, trust row) → launch board → collections → latest
+**Homepage order:** hero (3D emblem, trust row) → launch board → collections → latest
 designs → ranges → wholesale → video → reviews → visit (the real shop photo, address,
 hours) → closing call to action. There is no announcement bar: Studio's announcement
 appears as the pill above the hero heading. The nav floats over the hero and turns to
@@ -141,31 +142,42 @@ stay live. To check the shop before launch, add `?preview=shop` to the address (
 for the browser tab; `?preview=off` ends it). On launch day: tick the box and Save; no
 deploy needed.
 
-### The 3D shopfront
+### The 3D emblem
 
-`store3d/scene.js` is a three.js model of the real shop on Main Road, built from photos:
-the fluted cladding, lotus plaque, steel letters, LED screens and lit interior. It is
-bundled into `/store3d.js` (~145 KB gzipped), which `fx.js` loads only after the page has
-loaded, only on the full tier and only with a real GPU. Everyone else sees
-`store-3d.webp`, a still of the same model.
+The hero's right side is the KJ lotus as a gold medallion you can turn: drag it (or swipe
+sideways on a phone), let go to fling it, tap to flick it round. Left alone it turns slowly,
+lingering when a face looks at you. The back reads KAMAL JEWELLERS · SADAR BAZAR · DELHI.
+The pointer (or a finger) moves its key light, and the gold satin behind the hero follows
+the same light. The pill under it shows whether the shop is open (Studio → Contact hours).
 
-- The pointer (or a finger on phones) moves the key light, and the gold satin behind the
-  hero follows the same light. Idle, it drifts by itself.
-- The shop's interior, downlights and screens follow the **real opening hours** in Studio
-  → Contact; when the shop is shut the screens show when it opens. The screens otherwise
-  show "ONLINE BOUTIQUE / OPENS 23 JANUARY" (from the launch date) or "NOW OPEN".
-- Changing the model: edit `store3d/scene.js`, then
+It comes in three layers, so everyone gets something that turns:
+
+1. **The still** (`logo-3d.webp`, 600 px version for phones) is the first paint for everyone.
+2. **The CSS coin.** `fx.js` turns the still into a 3D-transformed coin: the front and back
+   stills (`logo-3d-back.webp`), a stack of gold discs for the rim and a sweeping sheen. No
+   WebGL, a few KB of script. Phones without a real GPU, Save-Data and reduced motion use it.
+3. **The WebGL medallion** (`/logo3d.js`, ~145 KB gzipped: three.js plus `logo3d/scene.js`).
+   Loaded only after the page has loaded and the browser is idle, only with a real GPU and no
+   Save-Data. It copies the coin's angle and speed until it has drawn, then takes over with a
+   short cross-fade, so the turn carries on without a jump. If its median frame is slower than
+   40 ms it hands back to the coin at the same angle. Capped at 60 fps; it pauses off-screen.
+
+- **Reduced motion** (or Studio → Motion: Off): it never turns by itself, only when you turn
+  it, and it comes to rest facing you. A tap does not flick it.
+- **Changing the emblem:** edit `logo3d/scene.js` (the lotus outlines are traced from
+  `logo.png` in its pixel coordinates; materials and lights are at the top), then
 
   ```
-  cd store3d && npm install && npm run build && npm run poster
+  cd logo3d && npm install && npm run build && npm run poster
   cd .. && python3 stamp-css-version.py
   ```
 
-  `npm run poster` needs Playwright with Chromium; it rewrites `store-3d.webp` so the
-  poster and the live model stay the same picture.
-- The sign letters use a subset of Marcellus (`store3d/marcellus-sign.json`, OFL; licence
-  in `store3d/OFL-Marcellus.txt`). It holds only the letters of KAMAL JEWELLERS: changing
-  the wording means regenerating it from the font.
+  `npm run poster` needs Playwright with Chromium; it rewrites the four `logo-3d*.webp`
+  stills so the first paint, the CSS coin and the live medallion stay the same picture.
+- **The letters** (the KJ and the back's text) are a subset of Bodoni Moda in
+  `logo3d/bodoni-glyphs.json` (SIL OFL 1.1, licence in `logo3d/OFL-BodoniModa.txt`). Changing
+  the wording means regenerating it: `npm i --no-save opentype.js @expo-google-fonts/bodoni-moda`
+  then `npm run glyphs`.
 
 **Rollback:** `git revert` the redesign commits and push (the new Worker serves the old
 pages fine). `index-old.html` is the homepage from before October and still works.
@@ -176,13 +188,14 @@ pages fine). `index-old.html` is the homepage from before October and still work
   or with Save-Data on. `fx.js` also adds it when the browser has **no real GPU** (Chrome
   falls back to software WebGL on blocklisted GPUs, and then the blur and glass composite
   in software too), and when the hero renders slower than ~21 fps. Lite keeps the gold
-  look but drops the WebGL satin, the 3D shop (the poster stays), backdrop blur and half
-  the sparkles. Reduced motion, or Studio → Motion: Off, stops all movement.
+  look but drops the WebGL satin, backdrop blur and half the sparkles. The emblem stays
+  WebGL on lite if the GPU is real (at most 1.5× pixel density); without one it is the CSS coin. Reduced motion, or Studio → Motion: Off, stops all movement.
 - **Force a tier to test:** `?lite=1` / `?lite=0`; `?fx=gl` forces the WebGL satin and the
-  3D shop and skips the speed checks; `?fx=css` forces the CSS hero and the poster.
-- **Watchdogs:** after a warm-up, the satin and the 3D shop each take the median frame time
-  over 48 frames, or over whatever ~4 s gave when frames are that slow, and step down to lite
-  if it is too slow. Both render at ~30 fps and pause when off-screen or in a background tab.
+  WebGL emblem and skips the speed checks; `?fx=css` forces the CSS hero and the CSS coin.
+- **Watchdogs:** after a warm-up, the satin and the emblem each take the median frame time
+  over 48 frames (the emblem 60), or over whatever ~4 s gave when frames are that slow, and step down to lite
+  if it is too slow. The satin renders at ~30 fps, the emblem at up to 60; both pause when
+  off-screen or in a background tab.
 - **Measured here** (Chromium, Pixel 5 profile, CPU throttled 6×): the lite homepage holds
   16.7 ms median frames idle and while scrolling. This container has no GPU, so the full
   tier's real-device frame rate is **not** measured: check it on one mid-range Android and

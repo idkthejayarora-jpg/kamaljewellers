@@ -30,9 +30,11 @@ ASSETS = [("site.css", "href", "site.css"), ("motion.js", "src", "motion.js"),
           ("content-defaults.js", "src", "content-defaults.js"),
           ("home.css", "href", "home.css"), ("home.js", "src", "home.js"),
           ("store.js", "src", "store.js"), ("logo.png", "src", "logo.png"),
-          # the motion layer, the 3D shopfront (fx.js loads it from data-store3d) and its poster
-          ("fx.js", "src", "fx.js"), ("store3d.js", "data-store3d", "store3d.js"),
-          ("store-3d.webp", "src", "store-3d.webp")]
+          # the motion layer and the 3D emblem (fx.js loads it from data-logo3d) with its stills;
+          # "*" stamps the name wherever it stands in an attribute, srcset lists included
+          ("fx.js", "src", "fx.js"), ("logo3d.js", "*", "logo3d.js"),
+          ("logo-3d.webp", "*", "logo-3d.webp"), ("logo-3d-600.webp", "*", "logo-3d-600.webp"),
+          ("logo-3d-back.webp", "*", "logo-3d-back.webp"), ("logo-3d-back-600.webp", "*", "logo-3d-back-600.webp")]
 PAGES = [root / "index.html", root / "shop.html", root / "studio.html",
          root / "product.html", root / "catalogue" / "index.html", root / "index-old.html", root / "admin.html"]
 
@@ -42,14 +44,27 @@ for name, _, _ in ASSETS:
 
 for name, attr, ref in ASSETS:
     digest = hashlib.sha256((root / name).read_bytes()).hexdigest()[:10]
-    # Matches href="site.css", "../site.css", and any existing ?v=... stamp
-    pattern = re.compile(rf'({attr}=")((?:\.\./)?{re.escape(ref)})(?:\?v=[^"]*)?(")')
+    if attr == "*":
+        # the name anywhere in an attribute value: after a quote, a space or a comma, before the same
+        pattern = re.compile(rf'([",\s])((?:\.\./)?{re.escape(ref)})(?:\?v=[0-9a-f]*)?(?=[",\s])')
+    else:
+        # Matches href="site.css", "../site.css", and any existing ?v=... stamp
+        pattern = re.compile(rf'({attr}=")((?:\.\./)?{re.escape(ref)})(?:\?v=[^"]*)?(")')
     changed = []
     for page in PAGES:
         if not page.exists():
             continue
         text = page.read_text()
-        stamped, n = pattern.subn(rf'\1\2?v={digest}\3', text)
+        if attr == "*":
+            # only inside tags (never comments or text): <img ... srcset="a.webp 600w, b.webp 1000w">
+            n = 0
+            def in_tag(m):
+                global n
+                out, k = pattern.subn(rf'\1\2?v={digest}', m.group(0)); n += k
+                return out
+            stamped = re.sub(r'<[a-zA-Z][^>]*>', in_tag, text)
+        else:
+            stamped, n = pattern.subn(rf'\1\2?v={digest}\3', text)
         if n and stamped != text:
             page.write_text(stamped)
             changed.append(f"{page.relative_to(root)} ({n} ref{'s' if n > 1 else ''})")

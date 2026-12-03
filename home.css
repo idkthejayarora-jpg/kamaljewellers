@@ -44,11 +44,12 @@
   --velvet:var(--onyx2); --velvet2:var(--void); --velvet3:var(--onyx3); --on-velvet:var(--cream); --on-velvet2:var(--cream2); --velvet-line:var(--hair2);
   --gold:var(--g3); --gold-ink:var(--g4); --gold-lt:var(--g4); --sale:var(--ruby);
   /* type */
-  /* Cormorant Garamond for the voice, Jost for everything you read and tap, Marcellus for the
-     name: its flared capitals echo the steel letters on the shop's own sign. */
-  --display:'Cormorant Garamond','Cormorant',Georgia,'Times New Roman',serif;
-  --ui:'Jost','Futura',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-  --brand:'Marcellus','Trajan Pro',Georgia,serif;
+  /* Bodoni Moda for the voice and the name: a high-contrast Didone, the face of fashion and fine
+     jewellery print. Its optical-size axis keeps hairlines sturdy at small sizes and lets them go
+     fine at headline size. Manrope for everything you read and tap: open, even, clear at 12px. */
+  --display:'Bodoni Moda','Bodoni 72','Didot',Georgia,'Times New Roman',serif;
+  --ui:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --brand:var(--display);
   --deva:'Tiro Devanagari Hindi',serif;
   /* shape, space, motion */
   --r:4px; --r2:20px; --arch:50% 50% var(--r) var(--r) / 30% 30% var(--r) var(--r);
@@ -187,32 +188,44 @@ body:not(.home):not(.ct) main{padding-top:calc(var(--nav-h) + 18px)}
 .hero[data-festival="harvest"]{--festival-glow:rgba(230,150,70,.14)}
 .hero[data-festival="evergreen"]{--festival-glow:rgba(70,170,120,.14)}
 .hero-in{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:clamp(20px,4vw,64px);padding-bottom:clamp(20px,3vw,40px)}
-.hero h1{margin:22px 0 20px;font:500 clamp(56px,8vw,136px)/.9 var(--display);letter-spacing:-.02em;text-shadow:0 2px 40px rgba(0,0,0,.6)}
+.hero h1{margin:22px 0 20px;font:500 clamp(46px,6.6vw,112px)/.94 var(--display);letter-spacing:-.025em;text-shadow:0 2px 40px rgba(0,0,0,.6)}
 .hero h1 em{display:block}
 .hero .lede{color:var(--cream2);font-size:clamp(17px,1.5vw,20px)}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
-/* the shopfront: fx.js mounts the live model on capable devices; everyone sees the same model as an image first */
-.hero-art{position:relative;justify-self:center;width:100%;max-width:560px;aspect-ratio:4/5;margin:0}
-.hero-art::before{content:'';position:absolute;left:4%;right:4%;bottom:4%;height:22%;background:radial-gradient(closest-side,rgba(255,196,110,.2),transparent);pointer-events:none}
-/* the street fades into the night: fully transparent at every edge of the box, so it never reads as a rectangle */
-.store-poster,.hero-art canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-mask:radial-gradient(50% 54% at 50% 48%,#000 58%,transparent 100%);mask:radial-gradient(50% 54% at 50% 48%,#000 58%,transparent 100%)}
-.hero-art canvas{opacity:0;transition:opacity 1.2s ease;touch-action:pan-y}
-.hero-art.live canvas{opacity:1}
-.hero-art.live .store-poster{opacity:0;transition:opacity .8s ease .9s}
-.hero-cap{position:absolute;left:50%;bottom:1%;z-index:2;display:inline-flex;align-items:center;gap:10px;transform:translateX(-50%);padding:8px 16px;border:1px solid var(--hair2);border-radius:999px;background:rgba(0,0,0,.72);font:500 13px var(--ui);color:var(--cream2);white-space:nowrap}
+/* the emblem: the KJ lotus as a gold medallion. Everyone gets the still first; fx.js makes it a CSS coin
+   you can turn, and mounts the WebGL medallion over it where the GPU can afford it (.live) */
+.hero-art{position:relative;justify-self:center;width:100%;max-width:520px;aspect-ratio:1;margin:0;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.hero-art.can-spin{cursor:grab}
+.hero-art.grabbing{cursor:grabbing}
+.hero-art::before{content:'';position:absolute;inset:2%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,120,.2),rgba(255,180,80,.07) 62%,transparent);pointer-events:none}
+.coin-face,.hero-art canvas{position:absolute;inset:0;width:100%;height:100%}
+.coin{position:absolute;inset:0}
+.coin-turn{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.coin-turn>*{position:absolute;inset:0;width:100%;height:100%;-webkit-backface-visibility:hidden;backface-visibility:hidden;pointer-events:none}
+/* the stills are framed as the WebGL camera frames the medallion: its rim is 90.8% of the box, 9.3% thick */
+.coin-face{transform:translateZ(calc(var(--w,400px) * .046))}
+.coin-back{transform:rotateY(180deg) translateZ(calc(var(--w,400px) * .046))}
+.coin-edge{inset:4.8%;width:auto;height:auto;border-radius:50%;-webkit-backface-visibility:visible;backface-visibility:visible;background:radial-gradient(closest-side,#5a3d10 80%,#c9963f 92%,#f6d38c 97%,#8a6220);transform:translateZ(calc(var(--w,400px) * .043 * var(--k)))}
+.coin-slab{left:calc(50% - var(--w,400px) * .046);width:calc(var(--w,400px) * .092);top:4.6%;height:90.8%;border-radius:999px;-webkit-backface-visibility:visible;backface-visibility:visible;background:linear-gradient(180deg,#fff0c4,#d9a94e 22%,#7c5719 52%,#e8c27a 80%,#6b4a17);transform:rotateY(90deg)}
+.coin-sheen{inset:9%;width:auto;height:auto;border-radius:50%;background:linear-gradient(112deg,transparent calc(var(--sx,50%) - 22%),rgba(255,244,214,.16) var(--sx,50%),transparent calc(var(--sx,50%) + 22%));transform:translateZ(calc(var(--w,400px) * .047))}
+.hero-art canvas{opacity:0;transition:opacity .45s ease;touch-action:pan-y;cursor:inherit;pointer-events:none}
+.hero-art.live canvas{opacity:1;pointer-events:auto}
+.hero-art.live .coin{opacity:0;transition:opacity .3s ease .4s}
+.hero-cap{position:absolute;left:50%;bottom:-2%;z-index:2;display:inline-flex;align-items:center;gap:10px;transform:translateX(-50%);padding:8px 16px;border:1px solid var(--hair2);border-radius:999px;background:rgba(0,0,0,.72);font:500 13px var(--ui);color:var(--cream2);white-space:nowrap;pointer-events:none}
 .hero-cap i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(98,198,144,.16),0 0 12px var(--ok)}
 .hero-cap.closed i{background:var(--cream3);box-shadow:none}
 .hero-cap .hint{display:none;padding-left:10px;border-left:1px solid var(--hair2);color:var(--g4)}
-.hero-art.live.can-light .hero-cap .hint{display:inline}
-.hero-art.live.can-light.lit .hero-cap .hint{display:none}
-/* with the shop lit in 3D, the satin steps back so the two lights don't compete */
+.hero-art.can-spin .hero-cap .hint{display:inline}
+.hero-art.spun .hero-cap .hint{display:none}
+/* with the medallion lit in 3D, the satin steps back so the two lights don't compete */
 .hero .fx{transition:opacity 1.2s ease}
-.hero.s3d .fx{opacity:.55}
+.hero.l3d .fx{opacity:.6}
 @media(max-width:760px){
   .hero{min-height:0;padding-top:calc(var(--nav-h) + 10px)}
   .hero::after{background:radial-gradient(80% 50% at 50% 25%,var(--festival-glow,transparent),transparent 70%),linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.6) 55%,#000 100%)}
   .hero-in{grid-template-columns:1fr;gap:6px}
-  .hero-art{order:-1;width:100%;max-width:380px;aspect-ratio:1/.95}
+  /* big enough to turn with a thumb, small enough that the heading and the buttons stay in the first screen */
+  .hero-art{order:-1;width:100%;max-width:min(280px,36svh);margin-bottom:12px}
   .hero h1{margin-top:16px}
 }
 

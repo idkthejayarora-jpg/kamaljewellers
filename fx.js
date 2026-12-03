@@ -9,19 +9,22 @@
      · Pauses every CSS loop inside [data-loop] while it is off-screen (.off).
      · A faint gold halo follows the cursor (desktop mouse, full tier only).
      · One light for the hero: the pointer (or a finger) moves it, and both the satin's shine and
-       the 3D shopfront's key light come from where it is. Idle, it drifts by itself.
-     · The 3D shopfront (store3d.js, built from store3d/) mounts into .hero-art[data-store3d] after
-       the page has loaded, full tier only. Everyone else keeps the poster image of the same model.
-       home.js tells it whether the real shop is open (KJFX.setShop): closed, its lights go down
-       and the screens show when it opens. The festival theme tints the fill light.
+       the emblem's key light come from where it is. Idle, it drifts by itself.
+     · The emblem (the KJ lotus as a gold medallion) in the hero: everyone first gets the still
+       (logo-3d.webp) turned into a CSS coin you can drag, swipe or tap round. On a device with a
+       real GPU and no Save-Data, the WebGL medallion (logo3d.js, built from logo3d/) loads once the
+       page is idle and takes over from wherever the coin was; if it renders too slowly, the CSS coin
+       comes back. The festival theme tints its light.
      · The floating nav turns to glass once the page scrolls (.nav.scrolled).
 
    Tiers (html classes, see home.css)
      full   default
      .lite  set by the head script (≤4 GB memory, ≤4 cores, Save-Data, ?lite=1), by
-            Studio → Motion: Calm, or here when the hero renders slower than ~22 fps
-     .rm    prefers-reduced-motion, or Studio → Motion: Off
-   ?fx=gl forces WebGL (skips the speed check), ?fx=css forces the CSS hero and the poster.
+            Studio → Motion: Calm, or here when the hero renders slower than ~22 fps.
+            The satin goes CSS; the emblem stays WebGL if the GPU is real (it is small and cheap).
+     .rm    prefers-reduced-motion, or Studio → Motion: Off: the coin never turns by itself,
+            only when you turn it, and it comes to rest facing you
+   ?fx=gl forces WebGL (skips the speed check), ?fx=css forces the CSS hero and the CSS coin.
    ========================================================================== */
 (function () {
 'use strict';
@@ -47,7 +50,7 @@ const SILK = `<svg class="silk" viewBox="0 0 1200 800" preserveAspectRatio="none
 const BLOBS = '<i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>';
 
 /* ---------- a real GPU? Chrome falls back to software WebGL when the GPU is blocklisted: that runs
-   the satin and the shop at a few frames a second, so software renderers get the CSS hero and the poster ---------- */
+   the satin and the emblem at a few frames a second, so software renderers get the CSS hero and the CSS coin ---------- */
 let gpu;
 function gpuOK() {
   if (gpu !== undefined) return gpu;
@@ -86,11 +89,9 @@ function lightAt(el) {
 }
 function trackLight(sec) {
   if (sec.dataset.lightOn) return; sec.dataset.lightOn = '1';
-  const art = sec.querySelector('.hero-art');
   const set = e => {
     light.cx = e.clientX; light.cy = e.clientY; light.active = true;
     clearTimeout(lightT); lightT = setTimeout(() => { light.active = false; }, e.pointerType === 'mouse' ? 4000 : 2400);
-    if (art && art.classList.contains('live')) art.classList.add('lit');
   };
   sec.addEventListener('pointermove', set, { passive: true });
   sec.addEventListener('pointerdown', set, { passive: true });
@@ -213,53 +214,151 @@ function hero(host) {
   if (D.readyState === 'complete') setTimeout(start, 120); else W.addEventListener('load', () => setTimeout(start, 120), { once: true });
 }
 
-/* ---------- the shopfront in 3D ---------- */
-const shop = { open: true, label: '', screens: null };
-function setShop(st) { Object.assign(shop, st || {}); }
+/* ---------- the emblem ---------- */
 const TINT = { lamp: '#FFB060', rose: '#FF9EC0', harvest: '#FFC070', evergreen: '#B8F0C8' };
-let heroScroll = 0;
-function store3d(art) {
-  if (art.dataset.s3On) return; art.dataset.s3On = '1';
-  const t = tier();
-  if (force === 'css' || t === 'rm' || (force !== 'gl' && (t === 'lite' || !gpuOK()))) return;
+const BASE = .55;                       // its own turn, rad/s, as the WebGL one
+
+/* The CSS coin: the front still and the back still on two faces of a 3D-transformed box, a stack of
+   gold discs for its rim, a slab for when it is edge-on, and a sheen that sweeps as it turns. It
+   answers to a drag (with a fling), a tap (a flick round) and, once settled, turns by itself. */
+function cssCoin(art) {
+  const face = art.querySelector('.coin-face');
+  const box = D.createElement('div'); box.className = 'coin'; box.setAttribute('aria-hidden', 'true');
+  const turn = D.createElement('div'); turn.className = 'coin-turn';
+  let html = '<i class="coin-slab"></i>';
+  for (let i = 0; i < 9; i++) html += `<i class="coin-edge" style="--k:${(i / 4 - 1).toFixed(2)}"></i>`;
+  turn.innerHTML = html + '<img class="coin-back" alt="" decoding="async"><i class="coin-sheen"></i>';
+  art.insertBefore(box, face); box.appendChild(turn); turn.insertBefore(face, turn.firstChild);
+  const back = turn.querySelector('.coin-back'), sheen = turn.querySelector('.coin-sheen');
+  const loadBack = () => { if (!back.getAttribute('src')) { if (art.dataset.backSet) { back.sizes = face.sizes; back.srcset = art.dataset.backSet; } back.src = art.dataset.back; } };
+  const s = { ry: 0, vel: 0, dir: 1, tilt: 0 };
+  let drag = null, raf = 0, last = 0, spin = false, on = true, vis = true;
+  const size = () => { const w = box.offsetWidth || 1; box.style.setProperty('--w', w + 'px'); box.style.perspective = (w * 2.35).toFixed(0) + 'px'; };
+  function paint() {
+    turn.style.transform = `rotateX(${s.tilt.toFixed(4)}rad) rotateY(${s.ry.toFixed(4)}rad)`;
+    const L = lightAt(art);
+    sheen.style.setProperty('--sx', (50 + Math.sin(s.ry) * 70 + (L.active ? Math.max(-1, Math.min(1, L.x)) * 18 : 0)).toFixed(1) + '%');
+  }
+  function frame(now) {
+    raf = 0; if (!on || !vis || D.hidden) { last = 0; return; }
+    const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now;
+    let rest = false;
+    if (!drag) {
+      if (spin) {
+        // its own turn lingers when a face looks at you and hurries through the edge
+        const auto = s.dir * BASE * (.3 + .7 * Math.abs(Math.sin(s.ry)));
+        s.vel += (auto - s.vel) * (1 - Math.exp(-dt * (Math.abs(s.vel) > BASE * 1.5 ? .9 : 2.2)));
+      } else if (Math.abs(s.vel) < 2) {
+        // not turning by itself: come to rest facing you (front or back), like a coin settling
+        const goal = Math.round(s.ry / Math.PI) * Math.PI;
+        s.vel += ((goal - s.ry) * 14 - s.vel * 6) * dt;
+        rest = Math.abs(goal - s.ry) < .002 && Math.abs(s.vel) < .01 && Math.abs(s.tilt) < .002;
+      } else s.vel *= Math.exp(-dt * 1.6);
+      s.ry += s.vel * dt;
+      s.tilt += -s.tilt * (1 - Math.exp(-dt * 2.5));
+    }
+    paint();
+    if (!rest || drag) raf = requestAnimationFrame(frame); else last = 0;
+  }
+  const kick = () => { if (!raf && on && vis) raf = requestAnimationFrame(frame); };
+  box.addEventListener('pointerdown', e => {
+    if (e.button > 0 || drag) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), t0: performance.now(), moved: false };
+    try { box.setPointerCapture(e.pointerId); } catch (x) {}
+    art.classList.add('grabbing', 'spun'); loadBack(); kick();
+  });
+  box.addEventListener('pointermove', e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const now = performance.now(), k = Math.PI / Math.max(240, box.offsetWidth) * 1.15;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y, dt = Math.max(8, now - drag.t) / 1000;
+    if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) > 6) drag.moved = true;
+    s.ry += dx * k; s.vel += (dx * k / dt - s.vel) * .55;
+    s.tilt = Math.max(-.5, Math.min(.5, s.tilt + dy * k * .5));
+    drag.x = e.clientX; drag.y = e.clientY; drag.t = now;
+  });
+  const up = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const tap = !drag.moved && performance.now() - drag.t0 < 350 && e.type === 'pointerup';
+    if (performance.now() - drag.t > 90) s.vel *= .2;
+    if (tap && tier() !== 'rm') s.vel = s.dir * 11;
+    if (Math.abs(s.vel) > .05) s.dir = Math.sign(s.vel);
+    drag = null; art.classList.remove('grabbing'); kick();
+  };
+  box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up); box.addEventListener('lostpointercapture', up);
+  if (W.IntersectionObserver) new IntersectionObserver(([en]) => { vis = en.isIntersecting; kick(); }).observe(art);
+  D.addEventListener('visibilitychange', kick);
+  if (W.ResizeObserver) new ResizeObserver(size).observe(box); size();
+  paint();
+  return {
+    state: () => ({ rot: s.ry, vel: s.vel, dir: s.dir, tilt: s.tilt }),
+    dragging: () => !!drag,
+    // the WebGL medallion took over
+    pause() { on = false; cancelAnimationFrame(raf); raf = 0; },
+    // this coin is the one: show its back, and (unless motion is reduced) let it turn by itself.
+    // from: where the WebGL one had got to, when it hands back
+    settle(from) {
+      if (from) { s.ry = from.rot; s.vel = from.vel; s.dir = from.dir || 1; s.tilt = from.tilt || 0; }
+      on = true; spin = tier() !== 'rm'; loadBack(); kick();
+    },
+  };
+}
+
+function emblem(art) {
+  if (art.dataset.emOn) return; art.dataset.emOn = '1';
   const sec = art.closest('.hero') || art.parentElement;
   trackLight(sec);
-  const hint = art.querySelector('.hint'); if (hint && !fine) hint.textContent = 'Touch to light it';
+  const hint = art.querySelector('.hint'); if (hint && !fine) hint.textContent = 'Swipe to spin';
+  art.classList.add('can-spin');
+  const coin = cssCoin(art);
+  const saveData = !!(navigator.connection && navigator.connection.saveData);
+  const gl = () => force === 'gl' || (force !== 'css' && tier() !== 'rm' && !saveData && gpuOK());
+  if (!gl()) { coin.settle(); return; }
   const begin = () => {
-    if (tier() === 'rm' || (tier() === 'lite' && force !== 'gl')) return;
-    const sc = D.createElement('script'); sc.src = art.dataset.store3d; sc.async = true;
+    if (!gl()) { coin.settle(); return; }
+    const sc = D.createElement('script'); sc.src = art.dataset.logo3d; sc.async = true;
+    sc.onerror = () => coin.settle();
     sc.onload = () => {
-      if (!W.KJStore3D || tier() === 'rm' || (tier() === 'lite' && force !== 'gl')) return;
-      const m = W.KJStore3D.mount(art, {
+      if (!W.KJLogo3D || !gl()) { coin.settle(); return; }
+      let m = null, handed = false;
+      const back = () => {
+        const st = handed && m && m.state ? m.state() : null;
+        handed = false; art.classList.remove('live'); sec.classList.remove('l3d'); coin.settle(st);
+      };
+      // the hand-over: the medallion copies the coin every frame until it is drawn and no finger is
+      // on the coin, then the coin stops and fades, so the turn carries on without a jump
+      const takeOver = () => {
+        if (coin.dragging()) { setTimeout(takeOver, 120); return; }
+        handed = true; art.classList.add('live'); sec.classList.add('l3d');
+        // both run the same turn, so the coin keeps pace under the fade, then stops
+        setTimeout(() => { if (handed) coin.pause(); }, 800);
+      };
+      m = W.KJLogo3D.mount(art, {
         light: () => lightAt(art),
-        shop: () => shop,
         tint: () => TINT[sec.dataset.festival] || '',
-        screenText: () => shop.screens || ['ONLINE BOUTIQUE', 'LAUNCHING SOON'],
-        scroll: () => heroScroll,
-        logo: 'logo.png',
-        maxDpr: 1.5,
+        follow: () => handed ? null : coin.state(),
+        maxDpr: tier() === 'full' ? 2 : 1.5,
+        fps: 60,                         // 120 Hz screens would otherwise draw it twice as often for nothing
         noWatch: force === 'gl',
-        onReady: () => { art.classList.add('live', 'can-light'); sec.classList.add('s3d'); },
-        onSlow: () => { art.classList.remove('live'); sec.classList.remove('s3d'); H.classList.add('lite'); heroes.forEach(h => h.stop()); }
+        onReady: takeOver,
+        onSlow: () => { back(); if (!force) H.classList.add('lite'); heroes.forEach(h => h.stop()); }
       });
-      heroes.push(m);
+      heroes.push({ stop() { if (m) { m.stop(); back(); } } });
     };
     D.head.appendChild(sc);
   };
-  // the model is ~145 KB gzipped: it waits until the page has loaded and the browser is idle
+  // the medallion is ~145 KB gzipped: it waits until the page has loaded and the browser is idle
   const idle = () => (W.requestIdleCallback ? W.requestIdleCallback(begin, { timeout: 2500 }) : setTimeout(begin, 600));
   if (D.readyState === 'complete') idle(); else W.addEventListener('load', idle, { once: true });
 }
 
-/* ---------- scroll: the floating nav turns to glass; the hero's light dims as it leaves ---------- */
+/* ---------- scroll: the floating nav turns to glass ---------- */
 function scrolling() {
-  const nav = D.getElementById('nav'), top = D.getElementById('top');
+  const nav = D.getElementById('nav');
   let raf = 0;
   const paint = () => {
     raf = 0;
     const y = W.scrollY || 0;
     if (nav) nav.classList.toggle('scrolled', y > 40);
-    if (top) heroScroll = Math.max(0, Math.min(1, y / (top.offsetHeight || 1)));
   };
   W.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(paint); }, { passive: true });
   paint();
@@ -287,7 +386,7 @@ function sparkle(el) {
 function decorate(root) {
   root = root || D;
   root.querySelectorAll('.fx[data-fx]').forEach(hero);
-  root.querySelectorAll('.hero-art[data-store3d]').forEach(store3d);
+  root.querySelectorAll('.hero-art[data-logo3d]').forEach(emblem);
   root.querySelectorAll('[data-r]:not([data-rw])').forEach(el => {
     el.dataset.rw = '1';
     const k = Number(el.dataset.r); if (k) el.style.setProperty('--d', k * 90 + 'ms');
@@ -325,5 +424,5 @@ function boot() {
 }
 if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', boot, { once: true }); else boot();
 
-W.KJFX = { decorate, setLevel, setShop, tier };
+W.KJFX = { decorate, setLevel, tier };
 })();

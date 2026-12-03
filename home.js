@@ -62,11 +62,10 @@ function paintLive() {
   const s = shopStatus(), hours = (C.contact.hours || '').trim();
   const el = $('#sLive'); el.hidden = !s;
   if (s) { el.classList.toggle('closed', !s.open); el.lastElementChild.textContent = s.label; }
-  // the model's shop lights, downlights and screens follow the real opening hours
+  // the caption under the emblem says whether the shop is open right now
   const cap = $('#heroCap');
   cap.classList.toggle('closed', !!s && !s.open);
   cap.children[1].textContent = s ? s.label : 'Main Road, Sadar Bazar';
-  if (window.KJFX) KJFX.setShop({ open: s ? s.open : true, label: s && !s.open ? s.label : '' });
   const when = s ? `<span class="${s.open ? '' : 'closed'}" style="display:flex;align-items:center"><i class="live-dot"></i>${esc(s.label)}</span>` : esc(hours ? 'Open ' + hours : 'Open daily');
   $('#trust').innerHTML = [
     [ICON.store, 'Retail &amp; wholesale'],
@@ -103,10 +102,9 @@ function renderPublicity() {
   if (igOk) $('#followIg').href = ig; else $('#followIg').remove();
   const pitch = KJ.shopOpen() ? 'Kamal Jewellers from Sadar Bazar now has an online boutique: ' : 'Kamal Jewellers from Sadar Bazar is opening an online boutique. Join the launch list: ';
   $('#followShare').href = 'https://wa.me/?text=' + encodeURIComponent(pitch + KJ.shareUrl('share'));
-  // the screens on the model of the shop, the hero and the closing call to action follow the launch state
+  // the hero and the closing call to action follow the launch state
   const opens = KJ.launchAt() && KJ.launchAt() > Date.now()
     ? new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' }).format(KJ.launchAt()) : '';
-  if (window.KJFX) KJFX.setShop({ screens: KJ.shopOpen() ? ['ONLINE BOUTIQUE', 'NOW OPEN'] : ['ONLINE BOUTIQUE', opens ? 'OPENS ' + opens.toUpperCase() : 'LAUNCHING SOON'] });
   if (KJ.shopOpen()) {
     $('#closeH').innerHTML = 'The boutique is <em class="shine">open.</em>';
     $('#closeText').textContent = 'Browse, reserve from your phone and confirm on WhatsApp. Nothing is charged online.';
