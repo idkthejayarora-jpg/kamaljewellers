@@ -158,7 +158,7 @@ The hero's right side is the KJ lotus as a gold medallion you can turn: drag it 
 sideways on a phone), let go to fling it, tap to flick it round. Left alone it turns slowly,
 lingering when a face looks at you. The back reads KAMAL JEWELLERS · SADAR BAZAR · DELHI.
 The pointer (or a finger) moves its key light, and the gold satin behind the hero follows
-the same light. The pill under it shows whether the shop is open (Studio → Contact hours).
+the same light. Nothing sits under it: the shop's hours are in the strip below the hero.
 
 It comes in three layers, so everyone gets something that turns:
 
@@ -188,6 +188,24 @@ It comes in three layers, so everyone gets something that turns:
   `logo3d/bodoni-glyphs.json` (SIL OFL 1.1, licence in `logo3d/OFL-BodoniModa.txt`). Changing
   the wording means regenerating it: `npm i --no-save opentype.js @expo-google-fonts/bodoni-moda`
   then `npm run glyphs`.
+
+### The hidden game
+
+Tap the emblem (or the logo in the nav) seven times, quickly, and a small game opens: *String a
+necklace*. Stones fall; you catch them in a jewellery box and each one flies up onto a necklace
+hanging from the top. The gold lotus is worth 5, tarnish costs a life; 40 seconds, 3 lives, and a
+streak of catches doubles then triples the points. At the end the necklace comes down to the
+middle with a name for it (A simple chain, Party wear, Festive haar, Kundan set, Bridal set).
+
+- From the third quick tap a whisper under the emblem counts down ("4 more…"). A drag, or a
+  pause of a second between taps, starts the count again, so turning the emblem never opens it.
+- `game.js` (~9 KB gzipped) is loaded only then; nobody else downloads it. Canvas 2D, every
+  stone drawn in code. While it is open the hero's WebGL and CSS loops are held (fx.js listens
+  for the `kj:game` event), so the game gets the whole GPU and the speed checks never see its frames.
+- Close with ×, Escape or the phone's back button (it doesn't leave the site). Only the best
+  score is kept, in the visitor's own browser.
+- **Studio → Stats** shows it as taps: `game:open` when it opens, and `game:<necklace name>` when a
+  round ends, so you can see how many people find it and how far they get.
 
 **Rollback:** `git revert` the redesign commits and push (the new Worker serves the old
 pages fine). `index-old.html` is the homepage from before October and still works.

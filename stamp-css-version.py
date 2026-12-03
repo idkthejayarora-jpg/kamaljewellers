@@ -32,7 +32,7 @@ ASSETS = [("site.css", "href", "site.css"), ("motion.js", "src", "motion.js"),
           ("store.js", "src", "store.js"), ("logo.png", "src", "logo.png"),
           # the motion layer and the 3D emblem (fx.js loads it from data-logo3d) with its stills;
           # "*" stamps the name wherever it stands in an attribute, srcset lists included
-          ("fx.js", "src", "fx.js"), ("logo3d.js", "*", "logo3d.js"),
+          ("fx.js", "src", "fx.js"), ("logo3d.js", "*", "logo3d.js"), ("game.js", "*", "game.js"),
           ("logo-3d.webp", "*", "logo-3d.webp"), ("logo-3d-600.webp", "*", "logo-3d-600.webp"),
           ("logo-3d-back.webp", "*", "logo-3d-back.webp"), ("logo-3d-back-600.webp", "*", "logo-3d-back-600.webp")]
 PAGES = [root / "index.html", root / "shop.html", root / "studio.html",

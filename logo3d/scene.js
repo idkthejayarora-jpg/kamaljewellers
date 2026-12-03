@@ -464,7 +464,7 @@ export function mount(host, opts = {}) {
   const samples = []; let judged = false;
   const minGap = opts.fps ? 1000 / opts.fps - 2 : 0;
   function frame(now) {
-    raf = 0; if (dead || !visible || document.hidden) return;
+    raf = 0; if (dead || !visible || document.hidden || (opts.hold && opts.hold())) return;
     raf = requestAnimationFrame(frame);
     if (minGap && last && now - last < minGap) return;
     const dt = last ? Math.min(.1, (now - last) / 1000) : .016;
@@ -500,7 +500,7 @@ export function mount(host, opts = {}) {
   }
   function go() {
     if (opts.still || !built) return;
-    if (!raf && !dead && visible && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); }
+    if (!raf && !dead && visible && !document.hidden && !(opts.hold && opts.hold())) { last = 0; raf = requestAnimationFrame(frame); }
   }
   function stop() {
     if (dead) return;
@@ -532,7 +532,8 @@ export function mount(host, opts = {}) {
   }
   work();
   return {
-    stop, canvas: cv,
+    // opts.hold() true: draw nothing (the page's game is open over it); wake() once it is false again
+    stop, canvas: cv, wake: go,
     angle: () => s.rot,
     state: () => ({ rot: s.rot, vel: s.vel, dir: s.dir, tilt: s.tilt }),
     // for a keyboard or a button: give it a turn

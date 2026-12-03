@@ -230,12 +230,9 @@ body:not(.home):not(.ct) main{padding-top:calc(var(--nav-h) + 18px)}
 .hero-art canvas{opacity:0;transition:opacity .45s ease;touch-action:pan-y;cursor:inherit;pointer-events:none}
 .hero-art.live canvas{opacity:1;pointer-events:auto}
 .hero-art.live .coin{opacity:0;transition:opacity .3s ease .4s}
-.hero-cap{position:absolute;left:50%;bottom:-2%;z-index:2;display:inline-flex;align-items:center;gap:10px;transform:translateX(-50%);padding:8px 16px;border:1px solid var(--hair2);border-radius:999px;background:rgba(0,0,0,.72);font:500 13px var(--ui);color:var(--cream2);white-space:nowrap;pointer-events:none}
-.hero-cap i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(98,198,144,.16),0 0 12px var(--ok)}
-.hero-cap.closed i{background:var(--cream3);box-shadow:none}
-.hero-cap .hint{display:none;padding-left:10px;border-left:1px solid var(--hair2);color:var(--g4)}
-.hero-art.can-spin .hero-cap .hint{display:inline}
-.hero-art.spun .hero-cap .hint{display:none}
+/* the hidden game's countdown (fx.js → egg): a whisper under the emblem from the third quick tap */
+.egg-note{position:absolute;left:50%;bottom:-1%;z-index:2;transform:translate(-50%,6px);font:italic 500 15px/1 var(--display);letter-spacing:.02em;color:var(--g4);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+.egg-note.on{opacity:1;transform:translate(-50%,0)}
 /* with the medallion lit in 3D, the satin steps back so the two lights don't compete */
 .hero .fx{transition:opacity 1.2s ease}
 .hero.l3d .fx{opacity:.6}

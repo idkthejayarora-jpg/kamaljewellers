@@ -175,7 +175,7 @@ function glHero(host) {
   let warm = 0;
   function draw(now) {
     raf = 0;
-    if (dead || !visible || D.hidden) return;
+    if (dead || !visible || D.hidden || held) return;
     raf = requestAnimationFrame(draw);
     if (now - last < 30) return;                 // ~30 fps: the satin moves slowly; the battery thanks us
     if (last && check) check(now, now - last);
@@ -187,7 +187,8 @@ function glHero(host) {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (!warm++) { host.classList.add('gl'); setTimeout(() => { if (!dead) host.classList.add('glx'); }, 2000); }
   }
-  const go = () => { if (!raf && !dead && visible && !D.hidden) { last = 0; raf = requestAnimationFrame(draw); } };
+  const go = () => { if (!raf && !dead && visible && !D.hidden && !held) { last = 0; raf = requestAnimationFrame(draw); } };
+  wakes.push(go);
   function stop() {
     dead = true; cancelAnimationFrame(raf); raf = 0;
     host.classList.remove('gl', 'glx'); if (ro) ro.disconnect();
@@ -202,6 +203,10 @@ function glHero(host) {
 }
 
 const heroes = [];
+// the hidden game (game.js) holds the hero's loops while it is open: nothing behind it spends the GPU,
+// and the speed checks don't mistake the game's frames for a slow phone
+let held = false; const wakes = [];
+W.addEventListener('kj:game', e => { held = !!e.detail; if (!held) wakes.forEach(f => f()); });
 function hero(host) {
   if (host.dataset.fxOn) return; host.dataset.fxOn = '1';
   if (host.parentElement) trackLight(host.parentElement);
@@ -240,7 +245,7 @@ function cssCoin(art) {
     sheen.style.setProperty('--sx', (50 + Math.sin(s.ry) * 70 + (L.active ? Math.max(-1, Math.min(1, L.x)) * 18 : 0)).toFixed(1) + '%');
   }
   function frame(now) {
-    raf = 0; if (!on || !vis || D.hidden) { last = 0; return; }
+    raf = 0; if (!on || !vis || held || D.hidden) { last = 0; return; }
     const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now;
     let rest = false;
     if (!drag) {
@@ -261,6 +266,7 @@ function cssCoin(art) {
     if (!rest || drag) raf = requestAnimationFrame(frame); else last = 0;
   }
   const kick = () => { if (!raf && on && vis) raf = requestAnimationFrame(frame); };
+  wakes.push(kick);
   box.addEventListener('pointerdown', e => {
     if (e.button > 0 || drag) return;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), t0: performance.now(), moved: false };
@@ -307,7 +313,6 @@ function emblem(art) {
   if (art.dataset.emOn) return; art.dataset.emOn = '1';
   const sec = art.closest('.hero') || art.parentElement;
   trackLight(sec);
-  const hint = art.querySelector('.hint'); if (hint && !fine) hint.textContent = 'Swipe to spin';
   art.classList.add('can-spin');
   const coin = cssCoin(art);
   const saveData = !!(navigator.connection && navigator.connection.saveData);
@@ -336,6 +341,7 @@ function emblem(art) {
         light: () => lightAt(art),
         tint: () => TINT[sec.dataset.festival] || '',
         follow: () => handed ? null : coin.state(),
+        hold: () => held,
         maxDpr: tier() === 'full' ? 2 : 1.5,
         fps: 60,                         // 120 Hz screens would otherwise draw it twice as often for nothing
         noWatch: force === 'gl',
@@ -343,12 +349,52 @@ function emblem(art) {
         onSlow: () => { back(); if (!force) H.classList.add('lite'); heroes.forEach(h => h.stop()); }
       });
       heroes.push({ stop() { if (m) { m.stop(); back(); } } });
+      wakes.push(() => { if (m && m.wake) m.wake(); });
     };
     D.head.appendChild(sc);
   };
   // the medallion is ~145 KB gzipped: it waits until the page has loaded and the browser is idle
   const idle = () => (W.requestIdleCallback ? W.requestIdleCallback(begin, { timeout: 2500 }) : setTimeout(begin, 600));
   if (D.readyState === 'complete') idle(); else W.addEventListener('load', idle, { once: true });
+}
+
+/* ---------- the hidden game: tap the emblem (or the nav logo) seven times, quickly ----------
+   From the third tap a whisper under the emblem counts down; game.js loads then, so it is ready by
+   the seventh. A drag, or a pause of a second, starts the count again. */
+const TAPS = 7;
+function egg(art) {
+  const src = art.dataset.game;
+  if (!src || art.dataset.eggOn) return; art.dataset.eggOn = '1';
+  let n = 0, last = 0, down = null, note = null, fade = 0, loading = null;
+  const load = () => loading || (loading = new Promise((ok, no) => {
+    if (W.KJGame) { ok(); return; }
+    const sc = D.createElement('script'); sc.src = src; sc.async = true;
+    sc.onload = ok; sc.onerror = () => { loading = null; sc.remove(); no(); };
+    D.head.appendChild(sc);
+  }));
+  const say = t => {
+    if (!note) { note = D.createElement('span'); note.className = 'egg-note'; note.setAttribute('aria-hidden', 'true'); art.appendChild(note); }
+    note.textContent = t; note.classList.toggle('on', !!t);
+    clearTimeout(fade); if (t) fade = setTimeout(() => note.classList.remove('on'), 1200);
+  };
+  const tap = () => {
+    const now = performance.now();
+    n = now - last < 1000 ? n + 1 : 1; last = now;
+    if (n >= TAPS) { n = 0; say(''); load().then(() => W.KJGame && W.KJGame.open(), () => {}); }
+    else if (n >= 3) { load().catch(() => {}); say(TAPS - n === 1 ? 'One more\u2026' : (TAPS - n) + ' more\u2026'); }
+  };
+  // capture: the coin and the WebGL canvas both hold the pointer while it is down
+  const watch = el => {
+    el.addEventListener('pointerdown', e => { if (e.isPrimary) down = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
+    el.addEventListener('pointerup', e => {
+      const d = down; down = null;
+      if (!d || !e.isPrimary) return;
+      if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 12 || performance.now() - d.t > 450) { n = 0; return; }
+      tap();
+    }, true);
+  };
+  watch(art);
+  const brand = D.querySelector('.nav .brand'); if (brand) watch(brand);
 }
 
 /* ---------- scroll: the floating nav turns to glass ---------- */
@@ -387,6 +433,7 @@ function decorate(root) {
   root = root || D;
   root.querySelectorAll('.fx[data-fx]').forEach(hero);
   root.querySelectorAll('.hero-art[data-logo3d]').forEach(emblem);
+  root.querySelectorAll('.hero-art[data-game]').forEach(egg);
   root.querySelectorAll('[data-r]:not([data-rw])').forEach(el => {
     el.dataset.rw = '1';
     const k = Number(el.dataset.r); if (k) el.style.setProperty('--d', k * 90 + 'ms');

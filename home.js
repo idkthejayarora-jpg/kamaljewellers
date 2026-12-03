@@ -77,10 +77,6 @@ function paintLive() {
   const s = shopStatus(), hours = (C.contact.hours || '').trim();
   const el = $('#sLive'); el.hidden = !s;
   if (s) { el.classList.toggle('closed', !s.open); el.lastElementChild.textContent = s.label; }
-  // the caption under the emblem says whether the shop is open right now
-  const cap = $('#heroCap');
-  cap.classList.toggle('closed', !!s && !s.open);
-  cap.children[1].textContent = s ? s.label : 'Main Road, Sadar Bazar';
   const when = s ? `<span class="${s.open ? '' : 'closed'}" style="display:flex;align-items:center"><i class="live-dot"></i>${esc(s.label)}</span>` : esc(hours ? 'Open ' + hours : 'Open daily');
   const at = KJ.launchAt(), online = KJ.shopOpen() ? 'Reserve online, nothing charged'
     : at && at > Date.now() ? 'Boutique opens ' + new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' }).format(at)
