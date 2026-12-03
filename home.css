@@ -230,6 +230,10 @@ body:not(.home):not(.ct) main{padding-top:calc(var(--nav-h) + 18px)}
 .hero-art canvas{opacity:0;transition:opacity .45s ease;touch-action:pan-y;cursor:inherit;pointer-events:none}
 .hero-art.live canvas{opacity:1;pointer-events:auto}
 .hero-art.live .coin{opacity:0;transition:opacity .3s ease .4s}
+/* sunlight (fx.js → sunlight): over the satin and the emblem, under the words */
+.hero-light{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 2.2s ease}
+.hero-light.on{opacity:1}
+.hero-copy{position:relative;z-index:2}
 /* the hidden game's countdown (fx.js → egg): a whisper under the emblem from the third quick tap */
 .egg-note{position:absolute;left:50%;bottom:-1%;z-index:2;transform:translate(-50%,6px);font:italic 500 15px/1 var(--display);letter-spacing:.02em;color:var(--g4);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
 .egg-note.on{opacity:1;transform:translate(-50%,0)}

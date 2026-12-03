@@ -189,6 +189,27 @@ It comes in three layers, so everyone gets something that turns:
   the wording means regenerating it: `npm i --no-save opentype.js @expo-google-fonts/bodoni-moda`
   then `npm run glyphs`.
 
+### Sunlight over the hero
+
+A beam of sunlight comes in from the top right and crosses the emblem, with dust drifting through it.
+The dust shows only where the light catches it, each speck fades in and out, and now and then one turns
+and glints; the nearest specks are soft out-of-focus discs. The emblem's rim flares where it faces the
+light as the coin turns (or toward the pointer while it is about). The satin also has a sheen that slides
+along it every ~22 seconds. This replaced the ✦ twinkles that used to sit over the hero.
+
+- **It reacts.** Moving the cursor or a finger through it stirs the dust like a hand through sunlight
+  and leans the beam a little toward it; a tap scatters the dust in a sparkle; scrolling pushes it;
+  tilting an Android phone leans the beam (iPhones would need a permission prompt for that, so they skip it).
+- **One Canvas 2D layer** (`.hero-light`, made by `sunlight()` in `fx.js` for `<section class="hero" data-sun>`),
+  over the satin and the emblem, under the words, and nothing is drawn behind the floating nav's words.
+  Remove `data-sun` from the hero to turn it off.
+- **Cost.** It runs only with a real GPU: ~240 specks at 60 fps on the full tier, ~110 at 30 fps on
+  lite. Its script is ~11 ms a second on a Pixel 5 profile (43 ms at 4× CPU throttle). It has its
+  own speed check and steps down: fewer specks first, then a still frame.
+- **A still frame** (the beam and the dust, no movement) with reduced motion, without a real GPU,
+  with Studio → Motion: Calm or Off, or if the emblem finds the device slow. It sleeps off-screen,
+  in a background tab, and while the game is open.
+
 ### The hidden game
 
 Tap the emblem (or the logo in the nav) seven times, quickly, and a small game opens: *String a
@@ -216,7 +237,8 @@ pages fine). `index-old.html` is the homepage from before October and still work
   or with Save-Data on. `fx.js` also adds it when the browser has **no real GPU** (Chrome
   falls back to software WebGL on blocklisted GPUs, and then the blur and glass composite
   in software too), and when the hero renders slower than ~21 fps. Lite keeps the gold
-  look but drops the WebGL satin, backdrop blur and half the sparkles. The emblem stays
+  look but drops the WebGL satin, backdrop blur and half the sparkles, and the hero's sunlight
+  draws fewer specks at 30 fps. The emblem stays
   WebGL on lite if the GPU is real (at most 1.5× pixel density); without one it is the CSS coin. Reduced motion, or Studio → Motion: Off, stops all movement.
 - **Force a tier to test:** `?lite=1` / `?lite=0`; `?fx=gl` forces the WebGL satin and the
   WebGL emblem and skips the speed checks; `?fx=css` forces the CSS hero and the CSS coin.

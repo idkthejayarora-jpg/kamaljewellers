@@ -2,8 +2,12 @@
    KJFX · the black & gold motion layer for the public pages (Studio never loads it)
 
    What it does
-     · Hero: a ribbon of molten gold satin drawn in WebGL, on devices that can afford it.
-       Everyone else gets the CSS version in home.css (.blob / .silk: transform-only loops).
+     · Hero: a ribbon of molten gold satin drawn in WebGL, on devices that can afford it, with a sheen
+       that slides along it. Everyone else gets the CSS version in home.css (.blob / .silk: transform-only loops).
+     · Sunlight over the hero ([data-sun]): a beam from the top right with dust drifting through it, lit
+       where the light catches it; the emblem's rim flares as it turns. The pointer or a finger stirs the
+       dust, a tap scatters it, scrolling pushes it. One still frame with reduced motion, without a real
+       GPU, on Studio → Motion: Calm/Off, or if it runs slow.
      · Reveals [data-r] as they scroll in (data-r="2" staggers by 2 × 90ms).
      · Fills [data-sparkle="N"] with N twinkles (half on .lite, none on .rm).
      · Pauses every CSS loop inside [data-loop] while it is off-screen (.off).
@@ -127,6 +131,9 @@ void main(){
   float s=pow(max(dot(nr,normalize(L+vec3(0.,0.,1.))),0.),38.);
   vec3 col=mix(vec3(.13,.085,.025),vec3(.95,.72,.32),d*d);
   col+=vec3(1.,.85,.56)*s*1.15;
+  // a sheen sliding down the sash every 22 s, brightest on the folds, like light run along silk
+  float u=p.x*.89+p.y*.45, sw=fract(t*.045)*3.2-1.6;
+  col+=vec3(1.,.9,.7)*exp(-pow((u-sw)*7.,2.))*(.4+s*2.)*.6;
   col*=band;
   col+=vec3(1.,.87,.56)*thin*(.35+.65*s);
   // embers: a little gold dust in the dark
@@ -315,6 +322,7 @@ function emblem(art) {
   trackLight(sec);
   art.classList.add('can-spin');
   const coin = cssCoin(art);
+  art.kjSpin = () => coin.state();       // where the coin is turned to: sunlight() flares its rim from it
   const saveData = !!(navigator.connection && navigator.connection.saveData);
   const gl = () => force === 'gl' || (force !== 'css' && tier() !== 'rm' && !saveData && gpuOK());
   if (!gl()) { coin.settle(); return; }
@@ -328,12 +336,14 @@ function emblem(art) {
       const back = () => {
         const st = handed && m && m.state ? m.state() : null;
         handed = false; art.classList.remove('live'); sec.classList.remove('l3d'); coin.settle(st);
+        art.kjSpin = () => coin.state();
       };
       // the hand-over: the medallion copies the coin every frame until it is drawn and no finger is
       // on the coin, then the coin stops and fades, so the turn carries on without a jump
       const takeOver = () => {
         if (coin.dragging()) { setTimeout(takeOver, 120); return; }
         handed = true; art.classList.add('live'); sec.classList.add('l3d');
+        if (m && m.state) art.kjSpin = () => m.state();
         // both run the same turn, so the coin keeps pace under the fade, then stops
         setTimeout(() => { if (handed) coin.pause(); }, 800);
       };
@@ -356,6 +366,303 @@ function emblem(art) {
   // the medallion is ~145 KB gzipped: it waits until the page has loaded and the browser is idle
   const idle = () => (W.requestIdleCallback ? W.requestIdleCallback(begin, { timeout: 2500 }) : setTimeout(begin, 600));
   if (D.readyState === 'complete') idle(); else W.addEventListener('load', idle, { once: true });
+}
+
+/* ---------- sunlight: a beam from the top right, and dust drifting through it ----------
+   One Canvas 2D layer over the satin and the emblem, under the words. The sun is far away, so its rays
+   run side by side: a soft band with brighter shafts and darker gaps, drawn once in the beam's own frame
+   and laid across the hero twice, each copy breathing and leaning toward the pointer on its own, which
+   makes the shafts shimmer. Dust drifts through it, shows only where the light catches it, fades in and
+   out, and now and then a speck turns and glints; the nearest specks are soft out-of-focus discs. The
+   emblem's rim flares where it faces the light as the coin turns. A finger or the pointer stirs the dust
+   like a hand through sunlight, a tap scatters it, scrolling pushes it, and tilting an Android phone leans
+   the beam (no permission prompt there; iPhones skip the tilt). Reduced motion, or no real GPU: one still
+   frame. Fewer specks at 30 fps on .lite; held while the game is open; asleep off-screen. */
+const TAU = Math.PI * 2;
+const mulberry = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const gauss = r => (r() + r() + r() - 1.5) / .5;     // roughly normal, within ±3
+function sunlight(sec) {
+  if (sec.dataset.sunOn) return; sec.dataset.sunOn = '1';
+  let still = tier() === 'rm' || (!force && !gpuOK());
+  const cv = D.createElement('canvas'); cv.className = 'hero-light'; cv.setAttribute('aria-hidden', 'true');
+  const g = cv.getContext('2d'); if (!g) return;
+  const fxEl = sec.querySelector('.fx'); sec.insertBefore(cv, fxEl ? fxEl.nextSibling : sec.firstChild);
+  const art = sec.querySelector('.hero-art');
+  const SUN = '255,226,170';
+  let lite = tier() !== 'full', w = 0, h = 0, dpr = 1;
+  // the beam: a pivot far up it (off-screen), its direction, half-width, and where it enters and leaves
+  let P = { x: 0, y: 0 }, axis = 0, Wb = 1, aIn = 0, aOut = 1, texA = null, texB = null;
+  let motes = [], lean = 0, gust = 0;
+
+  const sprite = (s, paint) => { const c = D.createElement('canvas'); c.width = c.height = s; paint(c.getContext('2d'), s / 2); return c; };
+  const DOT = sprite(32, (b, r) => {
+    const gr = b.createRadialGradient(r, r, 0, r, r, r);
+    gr.addColorStop(0, 'rgba(255,250,236,1)'); gr.addColorStop(.22, 'rgba(255,232,186,.8)'); gr.addColorStop(.55, 'rgba(255,210,140,.16)'); gr.addColorStop(1, 'rgba(255,210,140,0)');
+    b.fillStyle = gr; b.fillRect(0, 0, 2 * r, 2 * r);
+  });
+  // out of focus: an even disc, a little brighter at its rim, as a lens draws a near speck
+  const BOKEH = sprite(64, (b, r) => {
+    const gr = b.createRadialGradient(r, r, 0, r, r, r);
+    gr.addColorStop(0, 'rgba(255,228,180,.42)'); gr.addColorStop(.74, 'rgba(255,228,180,.48)'); gr.addColorStop(.88, 'rgba(255,240,210,.72)'); gr.addColorStop(1, 'rgba(255,240,210,0)');
+    b.fillStyle = gr; b.beginPath(); b.arc(r, r, r, 0, TAU); b.fill();
+  });
+  // a glint: a hot core and two thin rays, the level one longer
+  const STAR = sprite(128, (b, r) => {
+    b.globalCompositeOperation = 'lighter';
+    const core = b.createRadialGradient(r, r, 0, r, r, r * .32);
+    core.addColorStop(0, 'rgba(255,255,250,1)'); core.addColorStop(.28, 'rgba(255,240,206,.6)'); core.addColorStop(1, 'rgba(255,218,156,0)');
+    b.fillStyle = core; b.fillRect(0, 0, 2 * r, 2 * r);
+    const ray = (level, len, thick, a) => {
+      const gr = level ? b.createLinearGradient(r - len, 0, r + len, 0) : b.createLinearGradient(0, r - len, 0, r + len);
+      gr.addColorStop(0, 'rgba(255,228,176,0)'); gr.addColorStop(.5, `rgba(255,252,240,${a})`); gr.addColorStop(1, 'rgba(255,228,176,0)');
+      b.fillStyle = gr;
+      if (level) b.fillRect(r - len, r - thick / 2, 2 * len, thick); else b.fillRect(r - thick / 2, r - len, thick, 2 * len);
+    };
+    ray(true, r, 2.4, .95); ray(true, r * .5, 7, .35); ray(false, r * .55, 2, .8);
+  });
+  // where the light comes in: a warm haze
+  const GLOW = sprite(128, (b, r) => {
+    const gr = b.createRadialGradient(r, r, 0, r, r, r);
+    gr.addColorStop(0, `rgba(${SUN},.5)`); gr.addColorStop(.35, `rgba(${SUN},.18)`); gr.addColorStop(1, `rgba(${SUN},0)`);
+    b.fillStyle = gr; b.fillRect(0, 0, 2 * r, 2 * r);
+  });
+
+  /* the beam, in its own frame: x runs down the beam (a few hundred pixels, stretched: nothing in it changes
+     along its length but the fade), y across it at full size so the shafts stay crisp */
+  function beamTex(seed) {
+    const TW = 256, TH = Math.ceil(Wb * 3), m = TH / 2, c = D.createElement('canvas');
+    c.width = TW; c.height = TH;
+    const b = c.getContext('2d'), rnd = mulberry(seed);
+    const band = (y, half, a, profile) => {               // a soft stripe across the beam
+      const gr = b.createLinearGradient(0, y - half, 0, y + half);
+      profile.forEach(([s, k]) => gr.addColorStop(s, `rgba(${SUN},${a * k})`));
+      b.fillStyle = gr; b.fillRect(0, y - half, TW, 2 * half);
+    };
+    const SOFT = [[0, 0], [.2, .1], [.35, .45], [.5, 1], [.65, .45], [.8, .1], [1, 0]];
+    b.globalCompositeOperation = 'lighter';
+    band(m, Wb * 1.4, .13, SOFT);                        // the body of the light
+    band(m, Wb * .55, .07, SOFT);                        // its brighter heart
+    for (let i = 0; i < 26; i++) {                       // shafts
+      const y = m + gauss(rnd) * Wb * .38, half = 1 + rnd() * rnd() * 16;
+      band(y, half, (.03 + rnd() * .09) * Math.exp(-(((y - m) / (Wb * .75)) ** 2)), SOFT);
+    }
+    b.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < 9; i++) {                        // and the gaps between them
+      const y = m + gauss(rnd) * Wb * .4, half = 3 + rnd() * 14;
+      band(y, half, .25 + rnd() * .35, SOFT);
+    }
+    // bright where it comes in, thinning as it goes, gone by the far side
+    b.globalCompositeOperation = 'destination-in';
+    const len = aOut - aIn + 160, fade = b.createLinearGradient(0, 0, TW, 0);
+    fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(80 / len, 'rgba(0,0,0,1)');
+    fade.addColorStop(.5, 'rgba(0,0,0,.5)'); fade.addColorStop(.82, 'rgba(0,0,0,.2)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+    b.fillStyle = fade; b.fillRect(0, 0, TW, TH);
+    return c;
+  }
+  // a point in the beam's frame: how far down it, and how far across
+  const frameOf = (x, y, rot) => { const dx = x - P.x, dy = y - P.y, c = Math.cos(axis + rot), s = Math.sin(axis + rot); return [dx * c + dy * s, dy * c - dx * s]; };
+  // how much light falls on a point (matches the drawn beam closely enough)
+  const lit = (x, y, rot) => {
+    const [a, c] = frameOf(x, y, rot), k = (a - aIn) / (aOut - aIn);
+    if (k > 1) return 0;
+    return Math.exp(-((c / (Wb * .62)) ** 2)) * (k < 0 ? 1 : (1 - k) * (.45 + .55 * (1 - k)));
+  };
+
+  function spawn(p, fresh) {
+    const k = Math.random();
+    p.z = k < .6 ? Math.random() * .4 : k < .91 ? .4 + Math.random() * .4 : .8 + Math.random() * .2;
+    p.r = p.z < .4 ? .5 + Math.random() * .8 : p.z < .8 ? 1.1 + Math.random() * 1.3 : 7 + Math.random() * 15;
+    p.sp = p.z < .4 ? .45 : p.z < .8 ? 1 : 1.7;
+    p.x = Math.random() * w; p.y = Math.random() * h;
+    if (Math.random() < .62) {                           // most where the light can find them
+      const a = aIn + Math.random() ** 1.4 * (aOut - aIn) * .9, c = gauss(Math.random) * Wb * .5;
+      const cs = Math.cos(axis), sn = Math.sin(axis), x = P.x + a * cs - c * sn, y = P.y + a * sn + c * cs;
+      if (x > -20 && x < w + 20 && y > -20 && y < h + 20) { p.x = x; p.y = y; }
+    }
+    p.vx = 0; p.vy = 0; p.ph = Math.random() * TAU; p.rate = .25 + Math.random() * .6; p.flash = 0;
+    p.glints = p.z >= .4 && p.z < .8;
+    p.life = 7 + Math.random() * 13; p.age = fresh ? Math.random() * p.life : 0;
+    return p;
+  }
+  let lw = 0, lh = 0, E = { x: 0, y: 0 }, navBot = 0;
+  function layout() {
+    const r = sec.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    w = r.width; h = r.height;
+    dpr = Math.min(W.devicePixelRatio || 1, lite ? 1 : 1.5);
+    // the nav floats over the hero (fixed, clear at the top of the page): no specks behind its words
+    const nav = D.querySelector('.nav'), nr = nav && getComputedStyle(nav).position === 'fixed' && nav.getBoundingClientRect();
+    navBot = nr && nr.height ? nr.bottom : 0;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    // through the emblem, from high on the right: steeper on a phone, where the emblem sits up top
+    let tx = w * .62, ty = h * .45;
+    if (art) { const a = art.getBoundingClientRect(); if (a.width) { tx = a.left - r.left + a.width * .42; ty = a.top - r.top + a.height * .52; } }
+    const diag = Math.hypot(w, h);
+    axis = w > h ? 2.2 : 2.02;
+    P = { x: tx - Math.cos(axis) * diag * 1.6, y: ty - Math.sin(axis) * diag * 1.6 };
+    Wb = Math.max(100, Math.min(300, Math.min(w, h) * (w > h ? .27 : .4)));
+    const ends = [[0, 0], [w, 0], [0, h], [w, h]].map(([x, y]) => frameOf(x, y, 0)[0]);
+    aIn = Math.min(...ends); aOut = Math.max(...ends);
+    E = { x: P.x + Math.cos(axis) * (aIn + Wb * .3), y: P.y + Math.sin(axis) * (aIn + Wb * .3) };
+    texA = beamTex(7); texB = lite ? null : beamTex(29);
+    const n = Math.round(Math.max(70, Math.min(240, w * h / 2600)) * (lite ? .45 : 1));
+    if (lw) motes.forEach(p => { p.x *= w / lw; p.y *= h / lh; });
+    while (motes.length < n) motes.push(spawn({}, true));
+    if (motes.length > n) motes.length = n;
+    motes.sort((a, b) => a.z - b.z);
+    lw = w; lh = h;
+  }
+
+  /* the hand in the light */
+  const ptr = { x: -1e4, y: -1e4, vx: 0, vy: 0, t: 0, on: 0 };
+  const moveTo = (cx, cy) => {
+    if (still) return;
+    const r = sec.getBoundingClientRect(), x = cx - r.left, y = cy - r.top, now = performance.now();
+    if (ptr.t && now - ptr.t < 120 && now > ptr.t) {
+      const k = 1000 / Math.max(8, now - ptr.t);
+      ptr.vx += ((x - ptr.x) * k - ptr.vx) * .5; ptr.vy += ((y - ptr.y) * k - ptr.vy) * .5;
+    }
+    ptr.x = x; ptr.y = y; ptr.t = now; ptr.on = 1; wake();
+  };
+  const reachR = () => Math.max(90, Math.min(200, Math.min(w, h) * .3));
+  function scatter() {
+    const R = reachR() * 1.25;
+    for (const p of motes) {
+      const dx = p.x - ptr.x, dy = p.y - ptr.y, d = Math.hypot(dx, dy) || 1;
+      if (d > R) continue;
+      const f = (1 - d / R) ** 2;
+      p.vx += dx / d * 340 * f * p.sp; p.vy += dy / d * 340 * f * p.sp;
+      if (p.z < .8) p.flash = Math.max(p.flash, f * 1.2);
+    }
+  }
+  const tilt = { x: 0, y: 0, b0: null };
+  if (!still) {
+    // touch: touchmove keeps coming while the page scrolls; pointer events stop at the first scroll
+    sec.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') moveTo(e.clientX, e.clientY); }, { passive: true });
+    sec.addEventListener('touchmove', e => { const t = e.touches[0]; if (t) moveTo(t.clientX, t.clientY); }, { passive: true });
+    sec.addEventListener('pointerdown', e => { if (still) return; ptr.t = 0; moveTo(e.clientX, e.clientY); scatter(); }, { passive: true });
+    let lastY = W.scrollY;
+    W.addEventListener('scroll', () => { const y = W.scrollY; if (visible) gust += y - lastY; lastY = y; }, { passive: true });
+    if (!fine && W.DeviceOrientationEvent && typeof W.DeviceOrientationEvent.requestPermission !== 'function') {
+      W.addEventListener('deviceorientation', e => {
+        if (e.gamma == null || e.beta == null || !visible) return;
+        if (tilt.b0 == null) tilt.b0 = e.beta;
+        tilt.b0 += (e.beta - tilt.b0) * .004;           // drifts back to however the phone is held
+        tilt.x += (Math.max(-1, Math.min(1, e.gamma / 25)) - tilt.x) * .08;
+        tilt.y += (Math.max(-1, Math.min(1, (e.beta - tilt.b0) / 25)) - tilt.y) * .08;
+      }, { passive: true });
+    }
+  }
+
+  /* the emblem's rim: 32 points round the bevel, lit where they face halfway between the light and us */
+  const RIM = .44, Lv = { x: .5, y: .65, z: .6 };
+  function rim(rot, sr) {
+    if (!art || !art.kjSpin) return;
+    const st = art.kjSpin(); if (!st) return;
+    const a = art.getBoundingClientRect(); if (!a.width) return;
+    const cx = a.left - sr.left + a.width / 2, cy = a.top - sr.top + a.height / 2, R = a.width * RIM;
+    // from the sun, or toward the pointer while it is about (as the coin's own light does)
+    const L = lightAt(art), ux = Math.cos(axis + rot), uy = Math.sin(axis + rot);
+    const want = L.active ? { x: Math.max(-1.6, Math.min(1.6, L.x)) * .7, y: Math.max(-1.6, Math.min(1.6, L.y)) * .7, z: .75 } : { x: -ux * .8 + tilt.x * .3, y: uy * .8, z: .6 };
+    Lv.x += (want.x - Lv.x) * .12; Lv.y += (want.y - Lv.y) * .12; Lv.z += (want.z - Lv.z) * .12;
+    const ll = Math.hypot(Lv.x, Lv.y, Lv.z), hx = Lv.x / ll, hy = Lv.y / ll, hz = Lv.z / ll + 1, hl = Math.hypot(hx, hy, hz);
+    const t = st.rot || 0, ct = Math.cos(t), stt = Math.sin(t), face = ct >= 0 ? 1 : -1;
+    let s1 = 0, s2 = 0, i1 = -1, i2 = -1;
+    for (let i = 0; i < 32; i++) {
+      const th = i / 32 * TAU, c = Math.cos(th), s = Math.sin(th);
+      const nx = .62 * c * ct + .78 * stt * face, ny = .62 * s, nz = -.62 * c * stt + .78 * ct * face;
+      const v = Math.max(0, (nx * hx + ny * hy + nz * hz) / hl) ** 40;
+      if (v > s1) { if (i1 >= 0 && Math.abs(i - i1) > 3) { s2 = s1; i2 = i1; } s1 = v; i1 = i; }
+      else if (v > s2 && Math.abs(i - i1) > 3) { s2 = v; i2 = i; }
+    }
+    for (const [v, i] of [[s1, i1], [s2 * .7, i2]]) {
+      if (i < 0 || v < .12) continue;
+      const th = i / 32 * TAU, x = cx + R * Math.cos(th) * ct, y = cy - R * Math.sin(th);
+      const size = R * (.28 + .5 * v) * (1 + .3 * ptr.on);
+      g.globalAlpha = Math.min(1, v * (.85 + .3 * ptr.on));
+      g.drawImage(STAR, x - size, y - size, size * 2, size * 2);
+    }
+  }
+
+  let raf = 0, last = 0, visible = true, warm = 0;
+  const t0 = performance.now();
+  // too slow: fewer specks at 30 fps first, then one still frame
+  const check = force !== 'gl' && !still ? watch(40, () => { if (lite) freeze(); else { lite = true; layout(); } }) : null;
+  function frame(now) {
+    raf = 0;
+    if (!visible || D.hidden || held) { last = 0; return; }
+    if (!still) raf = requestAnimationFrame(frame);
+    if (lite && last && now - last < 30) return;
+    if (last && check) check(now, now - last);
+    const dt = still ? 0 : last ? Math.min(.05, (now - last) / 1000) : .016; last = now;
+    if (!lite && tier() !== 'full') { lite = true; layout(); }
+    if (!w) { layout(); if (!w) return; }
+    const t = (now - t0) / 1000, sr = sec.getBoundingClientRect();
+    // the beam leans toward the hand (and the phone's tilt), and breathes; rot is radians about the far pivot
+    ptr.on = Math.max(0, ptr.on - dt * .45);
+    const decay = Math.exp(-dt * 5); ptr.vx *= decay; ptr.vy *= decay;
+    const want = ptr.on ? (ptr.x / w - .6) * -.05 * Math.min(1, ptr.on * 2) : 0;
+    lean += (want + tilt.x * .025 - lean) * (1 - Math.exp(-dt * 2));
+    const rotA = lean + .006 * Math.sin(t * .07), rotB = lean - .005 * Math.sin(t * .05 + 1);
+    const B = .85 + .25 * ptr.on;
+    // the dust
+    const R = reachR(), R2 = R * R, stir = Math.abs(ptr.vx) + Math.abs(ptr.vy) > 6, damp = Math.exp(-dt * 1.5);
+    const pull = Math.min(1, dt * 6), push = gust * .3; gust = 0;
+    for (const p of motes) {
+      p.age += dt; if (p.age > p.life) spawn(p);
+      const fx = 7 * Math.sin(p.y * .011 + t * .21 + p.ph) + 4 * Math.sin((p.x + p.y) * .006 - t * .13);
+      const fy = -5 + 5 * Math.cos(p.x * .009 - t * .17 + p.ph * .5);
+      if (stir) {
+        const dx = p.x - ptr.x, dy = p.y - ptr.y, d2 = dx * dx + dy * dy;
+        if (d2 < R2) {
+          const d = Math.sqrt(d2) || 1, f = (1 - d / R) ** 2 * (.5 + p.z * .7);
+          p.vx += (ptr.vx * .7 - p.vx) * f * pull + dx / d * 90 * f * dt;
+          p.vy += (ptr.vy * .7 - p.vy) * f * pull + dy / d * 90 * f * dt;
+        }
+      }
+      p.vx = Math.max(-900, Math.min(900, p.vx * damp + tilt.x * 26 * p.sp * dt));
+      p.vy = Math.max(-900, Math.min(900, p.vy * damp + tilt.y * 18 * p.sp * dt));
+      p.x += (fx * p.sp + p.vx) * dt; p.y += (fy * p.sp + p.vy) * dt - push * p.z;
+      if (p.x < -40) p.x += w + 80; else if (p.x > w + 40) p.x -= w + 80;
+      if (p.y < -40) p.y += h + 80; else if (p.y > h + 40) p.y -= h + 80;
+      p.flash = Math.max(0, p.flash - dt * 1.4);
+    }
+    // draw
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    g.globalCompositeOperation = 'lighter';
+    const beam = (tex, rot, a) => {
+      if (!tex) return;
+      g.save(); g.translate(P.x, P.y); g.rotate(axis + rot); g.globalAlpha = a;
+      g.drawImage(tex, aIn - 80, -Wb * 1.5, aOut - aIn + 160, Wb * 3); g.restore();
+    };
+    beam(texA, rotA, (.7 + .3 * Math.sin(t * .23)) * B * (texB ? .6 : 1));
+    beam(texB, rotB, (.7 + .3 * Math.sin(t * .17 + 2.1)) * B * .6);
+    const gs = Math.min(w, h) * .75, navB = navBot - sr.top; g.globalAlpha = .55 * B;
+    g.drawImage(GLOW, E.x - gs, E.y - gs, gs * 2, gs * 2);
+    for (const p of motes) {
+      const L = lit(p.x, p.y, rotA), env = Math.max(0, Math.min(1, p.age / 1.8, (p.life - p.age) / 1.8, (p.y - navB) / 70));
+      let a = p.z >= .8 ? .012 + L * .2 : (p.z < .4 ? .04 : .05) + L * (p.z < .4 ? .6 : 1);
+      let gl = p.flash;
+      if (p.glints) { const s = Math.sin(t * p.rate + p.ph); if (s > .94) gl = Math.max(gl, ((s - .94) / .06) ** 2 * L * 1.3); }
+      gl *= env; a = Math.min(1, a * env + gl * .7);
+      if (a < .012) continue;
+      g.globalAlpha = a;
+      const s = p.z >= .8 ? p.r * 2 : p.r * 5;
+      g.drawImage(p.z >= .8 ? BOKEH : DOT, p.x - s / 2, p.y - s / 2, s, s);
+      if (gl > .12) { const ss = (6 + p.r * 5) * Math.min(1, gl); g.globalAlpha = Math.min(1, gl); g.drawImage(STAR, p.x - ss, p.y - ss, ss * 2, ss * 2); }
+    }
+    if (!still) rim(rotA, sr);
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    if (!warm++) cv.classList.add('on');
+  }
+  const wake = () => { if (!raf && visible && !D.hidden && !held) { last = 0; raf = requestAnimationFrame(frame); } };
+  const io = W.IntersectionObserver ? new IntersectionObserver(([en]) => { visible = en.isIntersecting; wake(); }) : null; if (io) io.observe(sec);
+  let rT = 0;
+  const ro = W.ResizeObserver ? new ResizeObserver(() => { clearTimeout(rT); rT = setTimeout(() => { layout(); if (still) wake(); }, 120); }) : null; if (ro) ro.observe(sec);
+  // Studio's calm/off, or the emblem finding the device slow: keep the light, stop the motion
+  const freeze = () => { if (still) return; still = true; cancelAnimationFrame(raf); raf = 0; wake(); };
+  heroes.push({ stop: freeze }); wakes.push(wake);
+  layout(); wake();
 }
 
 /* ---------- the hidden game: tap the emblem (or the nav logo) seven times, quickly ----------
@@ -434,6 +741,7 @@ function decorate(root) {
   root.querySelectorAll('.fx[data-fx]').forEach(hero);
   root.querySelectorAll('.hero-art[data-logo3d]').forEach(emblem);
   root.querySelectorAll('.hero-art[data-game]').forEach(egg);
+  root.querySelectorAll('.hero[data-sun]').forEach(sunlight);
   root.querySelectorAll('[data-r]:not([data-rw])').forEach(el => {
     el.dataset.rw = '1';
     const k = Number(el.dataset.r); if (k) el.style.setProperty('--d', k * 90 + 'ms');
