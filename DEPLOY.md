@@ -109,9 +109,12 @@ stack is Cloudflare Workers + D1 + KV + R2, all on free tiers.
 
 ## The site (black & gold, Dec 2026)
 
-Pitch black, liquid gold and glass. **Bodoni Moda** for display and the wordmark (a
-high-contrast Didone; its optical-size axis thickens the hairlines at small sizes) and
-**Manrope** for everything you read and tap. Colours, fonts and
+Pitch black, liquid gold and glass. The gold is a light champagne gold (`--g1`…`--g5`,
+`--liquid`, `--satin` in `home.css`; the medallion's own golds are at the top of
+`logo3d/scene.js`). **Bodoni Moda** for display and the wordmark (a high-contrast Didone; its
+optical-size axis thickens the hairlines at small sizes), **Manrope** for everything you read
+and tap, and **Pinyon Script** (a copperplate) for one word only: the occasion in the hero title.
+Colours, fonts and
 radii are tokens at the top of `home.css`. Festivals tint the hero glow and the emblem's
 fill light instead of recolouring the site.
 
@@ -125,6 +128,13 @@ fill light instead of recolouring the site.
 
 Every public page loads `home.css` (the design system), `fx.js` (the motion layer) and
 `store.js` (bag, launch board, forms, header, footer).
+
+**The hero:** Studio's announcement (a pill, only when one is switched on) → a kicker line
+(the festival and its date, or the address) → the title in two voices, JEWELLERY FOR in spaced
+Bodoni capitals and the occasion in gold script → a small ornament → the line about the
+pieces → buttons. Festivals fill the kicker, the occasion and the line from `festivals.js`; a
+long occasion (Guru Nanak Jayanti) shrinks to fit its column rather than wrapping. Beneath it,
+the trust row: the shop, online, today's hours, the address, each with a label.
 
 **Homepage order:** hero (3D emblem, trust row) → launch board → collections → latest
 designs → ranges → wholesale → video → reviews → visit (the real shop photo, address,

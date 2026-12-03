@@ -39,8 +39,8 @@ const tier = () => (H.classList.contains('rm') || reduced ? 'rm' : H.classList.c
 /* ---------- the CSS hero (also the backdrop while WebGL warms up) ---------- */
 const SILK = `<svg class="silk" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true">
   <defs><linearGradient id="kjSilk" x1="0" y1="1" x2="1" y2="0">
-    <stop offset="0" stop-color="#5A3E0E" stop-opacity="0"/><stop offset=".3" stop-color="#B8892F"/><stop offset=".48" stop-color="#FFF1C6"/>
-    <stop offset=".62" stop-color="#C99D45"/><stop offset=".85" stop-color="#8C6620"/><stop offset="1" stop-color="#5A3E0E" stop-opacity="0"/></linearGradient></defs>
+    <stop offset="0" stop-color="#7A5A1E" stop-opacity="0"/><stop offset=".3" stop-color="#E2C073"/><stop offset=".48" stop-color="#FFF6DA"/>
+    <stop offset=".62" stop-color="#DDB766"/><stop offset=".85" stop-color="#A98035"/><stop offset="1" stop-color="#7A5A1E" stop-opacity="0"/></linearGradient></defs>
   <g fill="none" stroke="url(#kjSilk)" stroke-linecap="round">
     <path d="M-80 760 C 260 560 520 700 820 430 S 1160 120 1300 60" stroke-width="190" opacity=".16"/>
     <path d="M-80 730 C 260 530 520 670 820 400 S 1160 90 1300 30" stroke-width="80" opacity=".3"/>
@@ -125,13 +125,13 @@ void main(){
   vec3 L=normalize(vec3(-.35+M.x*.5,.55+M.y*.35,.75));
   float d=max(dot(nr,L),0.);
   float s=pow(max(dot(nr,normalize(L+vec3(0.,0.,1.))),0.),38.);
-  vec3 col=mix(vec3(.10,.055,.012),vec3(.78,.53,.17),d*d);
-  col+=vec3(1.,.9,.66)*s*1.35;
+  vec3 col=mix(vec3(.13,.085,.025),vec3(.95,.72,.32),d*d);
+  col+=vec3(1.,.85,.56)*s*1.15;
   col*=band;
-  col+=vec3(.95,.78,.42)*thin*(.35+.65*s);
+  col+=vec3(1.,.87,.56)*thin*(.35+.65*s);
   // embers: a little gold dust in the dark
   float e=h(floor(gl_FragCoord.xy*.5)+floor(t*.6));
-  col+=vec3(.9,.7,.35)*step(.9985,e)*(1.-band)*.6;
+  col+=vec3(1.,.84,.52)*step(.9985,e)*(1.-band)*.6;
   // keep the gold away from the words: the left of a wide hero, the bottom of a tall one
   vec2 uv=gl_FragCoord.xy/R;
   float keep=R.x>R.y*1.1 ? smoothstep(.12,.7,uv.x) : smoothstep(.22,.85,uv.y);
@@ -390,7 +390,8 @@ function decorate(root) {
   root.querySelectorAll('[data-r]:not([data-rw])').forEach(el => {
     el.dataset.rw = '1';
     const k = Number(el.dataset.r); if (k) el.style.setProperty('--d', k * 90 + 'ms');
-    if (rIO) rIO.observe(el); else el.classList.add('in');
+    // the hero is the first screen: it comes in on load, staggered, without waiting to be scrolled to
+    if (!rIO || el.closest('.hero')) requestAnimationFrame(() => el.classList.add('in')); else rIO.observe(el);
   });
   root.querySelectorAll('[data-sparkle]:not([data-sw])').forEach(el => { el.dataset.sw = '1'; sparkle(el); });
   root.querySelectorAll('[data-loop]:not([data-lw])').forEach(el => { el.dataset.lw = '1'; if (lIO) lIO.observe(el); });

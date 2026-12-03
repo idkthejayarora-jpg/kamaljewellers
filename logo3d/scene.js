@@ -36,11 +36,12 @@ function rng(seed) { return () => { seed = (seed * 16807) % 2147483647; return (
 function golds() {
   const g = (hex, rough, extra = {}) => new MeshStandardMaterial({ color: new Color(hex), metalness: 1, roughness: rough, ...extra });
   return {
-    bright: g('#FFE3A6', .13),            // the crown petal, bulb, KJ
-    gold: g('#FBD690', .17),
-    deep: g('#F2C77A', .24),              // outer petals and wings: a touch warmer, a touch softer
-    dust: g('#FFE6B0', .16),
-    bezel: g('#FCDC9A', .11),
+    // a pale, bright gold (closer to 22 ct than to brass): yellow in the body, near-white where it catches the light
+    bright: g('#FFEDC6', .12),            // the crown petal, bulb, KJ
+    gold: g('#FFE4AC', .16),
+    deep: g('#FBDA9C', .22),              // outer petals and wings: a touch warmer, a touch softer
+    dust: g('#FFF0CC', .15),
+    bezel: g('#FFE8B8', .1),
   };
 }
 
@@ -67,17 +68,17 @@ function studio() {
   s.add(new Mesh(new SphereGeometry(20, 32, 16), new ShaderMaterial({
     side: BackSide,
     vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader: 'varying vec3 p;void main(){float t=p.y*.5+.5;gl_FragColor=vec4(mix(vec3(.006,.004,.002),vec3(.09,.065,.035),smoothstep(.35,1.,t)),1.);}',
+    fragmentShader: 'varying vec3 p;void main(){float t=p.y*.5+.5;gl_FragColor=vec4(mix(vec3(.012,.009,.005),vec3(.17,.135,.085),smoothstep(.3,1.,t)),1.);}',
   })));
   const box = (w, h, x, y, z, k, hex = '#FFF4E0') => {
     const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(hex).multiplyScalar(k), side: DoubleSide }));
     m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m);
   };
-  box(14, 9, 0, 1.5, 14, .9, '#FFF0D8');      // a broad, soft panel behind the camera: what flat gold faces see
+  box(14, 9, 0, 1.5, 14, 1.45, '#FFF3E0');      // a broad, soft panel behind the camera: what flat gold faces see
   box(9, 2.2, 0, 9, 5, 7);                    // overhead strip, a little in front
   box(1.8, 11, -9, 1.5, 4, 5.5);              // tall softbox, left
-  box(1.5, 9, 9.5, -.5, 3, 3, '#FFD69A');     // warm strip, right
-  box(6, 1.2, 0, -8, 6, 1.1, '#FFC878');      // low bounce card
+  box(1.5, 9, 9.5, -.5, 3, 3.4, '#FFE2B0');     // warm strip, right
+  box(6, 1.2, 0, -8, 6, 1.7, '#FFDCA4');      // low bounce card
   box(5, 5, 1, 3, -10, 2.2);                  // behind: lights the bezel's far edge
   return s;
 }
@@ -275,7 +276,7 @@ function medallion(M) {
     // (edge-on, black lacquer would otherwise flare white)
     const face = new CylinderGeometry(RIM - a + .01, RIM - a + .01, FACE * 2, 160, 1); face.rotateX(Math.PI / 2);
     M.enamel = new MeshPhysicalMaterial({ color: new Color('#16110B'), metalness: .85, roughness: .38, normalMap: sunburst(), normalScale: new Vector2(.32, .32),
-      clearcoat: .4, clearcoatRoughness: .1, envMap: M.env, envMapIntensity: .4 });
+      clearcoat: .4, clearcoatRoughness: .1, envMap: M.env, envMapIntensity: .3 });
     coin.add(new Mesh(face, M.enamel));
     // the inner step where the bezel meets the enamel: one bright line
     const step = new TorusGeometry(RIM - a + .004, .007, 8, 180);
@@ -355,7 +356,7 @@ export function mount(host, opts = {}) {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: opts.still ? 'high-performance' : 'low-power', preserveDrawingBuffer: !!opts.still });
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = NeutralToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.3;
   renderer.outputColorSpace = SRGBColorSpace;
   const cv = renderer.domElement; cv.setAttribute('aria-hidden', 'true'); cv.className = 'logo3d';
 
@@ -378,7 +379,7 @@ export function mount(host, opts = {}) {
   if (dustHalo) scene.add(dustHalo);
 
   const key = new DirectionalLight('#FFF0D2', 2.4); scene.add(key);
-  const rim = new DirectionalLight('#FFD08A', 1.2); rim.position.set(-2, -1, -4); scene.add(rim);
+  const rim = new DirectionalLight('#FFE0A8', 1.3); rim.position.set(-2, -1, -4); scene.add(rim);
 
   const camera = new PerspectiveCamera(24, 1, .1, 40);
 

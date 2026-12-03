@@ -29,7 +29,7 @@ const addressLine = () => String(C.contact.addressHtml || '').split(/<br\s*\/?>/
 
 /* ---------- hero, SEO, trust strip, footer ---------- */
 function renderBasics() {
-  const h = { eyebrow: 'Sadar Bazar, Delhi', title: 'Jewellery for', titleEm: 'every occasion.',
+  const h = { eyebrow: 'Sadar Bazar · Delhi', title: 'Jewellery for', titleEm: 'every occasion.',
               sub: 'Handcrafted artificial jewellery for celebrations and everyday wear — for you, and for your shop.' };
   const c = C.contact, seo = C.seo || {};
   if (seo.title) { document.title = seo.title; $('#ogTitle').content = seo.title; }
@@ -46,17 +46,32 @@ function renderBasics() {
     const [date, name, theme, picks] = active;
     $('#top').dataset.festival = theme;
     const label = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(date));
-    Object.assign(h, { eyebrow: 'Festival jewellery · ' + label, title: 'Jewellery for', titleEm: name + '.', sub: 'Discover ' + picks.toLowerCase() + ' for the celebration.' });
+    Object.assign(h, { eyebrow: 'Festive collection · ' + label, title: 'Jewellery for', titleEm: name + '.', sub: 'Discover ' + picks.toLowerCase() + ' for the celebration.' });
   }
   $('#hT1').textContent = h.title; $('#hT2').textContent = h.titleEm; $('#hSub').textContent = h.sub;
-  // the hero pill carries Studio's announcement when there is one, the festival or the address otherwise
-  const a = C.announcement || {};
-  $('#hPill').innerHTML = a.enabled && a.text ? (a.link ? `<a href="${esc(a.link)}">${esc(a.text)}</a>` : esc(a.text)) : esc(h.eyebrow);
+  $('#hKick').textContent = h.eyebrow;
+  // the pill above it carries Studio's announcement, when there is one
+  const a = C.announcement || {}, pill = $('#hPill');
+  pill.hidden = !(a.enabled && a.text);
+  if (!pill.hidden) pill.innerHTML = a.link ? `<a href="${esc(a.link)}">${esc(a.text)}</a>` : esc(a.text);
+  fitTitle();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
+  let fr = 0; addEventListener('resize', () => { cancelAnimationFrame(fr); fr = requestAnimationFrame(fitTitle); });
   // the real photo of the shop sits with the address; the hero shows the model of it
   const store = (C.storeImages || []).map(imgUrl).filter(Boolean);
   if (store[0]) $('#visitImg').src = abs(store[0]);
 
   paintLive(); setInterval(paintLive, 60000);
+}
+// The occasion is set large in script. A long one (Guru Nanak Jayanti, every occasion) shrinks to its
+// column rather than wrapping into two giant lines; past 55% it is allowed to wrap instead.
+function fitTitle() {
+  const em = $('#hT2'); if (!em) return;
+  em.style.setProperty('--fit', '1'); em.style.whiteSpace = 'nowrap';
+  const avail = em.parentElement.clientWidth, need = em.scrollWidth;
+  const k = need > avail + 1 ? Math.max(.55, avail / need) : 1;
+  em.style.setProperty('--fit', k.toFixed(3));
+  if (k === .55) em.style.whiteSpace = '';
 }
 function paintLive() {
   const s = shopStatus(), hours = (C.contact.hours || '').trim();
@@ -67,12 +82,15 @@ function paintLive() {
   cap.classList.toggle('closed', !!s && !s.open);
   cap.children[1].textContent = s ? s.label : 'Main Road, Sadar Bazar';
   const when = s ? `<span class="${s.open ? '' : 'closed'}" style="display:flex;align-items:center"><i class="live-dot"></i>${esc(s.label)}</span>` : esc(hours ? 'Open ' + hours : 'Open daily');
+  const at = KJ.launchAt(), online = KJ.shopOpen() ? 'Reserve online, nothing charged'
+    : at && at > Date.now() ? 'Boutique opens ' + new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', timeZone: 'Asia/Kolkata' }).format(at)
+    : 'Boutique launching soon';
   $('#trust').innerHTML = [
-    [ICON.store, 'Retail &amp; wholesale'],
-    [ICON.bag, KJ.shopOpen() ? 'Reserve online, nothing charged' : 'Online boutique · launching soon'],
-    [ICON.clock, when],
-    [ICON.pin, esc(addressLine() || 'Sadar Bazar, Delhi')],
-  ].map(([i, t]) => `<li>${i}${t}</li>`).join('');
+    [ICON.store, 'The shop', 'Retail &amp; wholesale'],
+    [ICON.bag, 'Online', online],
+    [ICON.clock, 'Today', when],
+    [ICON.pin, 'Find us', esc(addressLine() || 'Sadar Bazar, Delhi')],
+  ].map(([i, k, t]) => `<li>${i}<span><small>${k}</small>${t}</span></li>`).join('');
 }
 
 /* ---------- launch: the board over a glimpse of what's coming (until Studio opens the shop) ---------- */

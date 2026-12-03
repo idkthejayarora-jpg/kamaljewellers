@@ -20,11 +20,11 @@
 <link rel="apple-touch-icon" href="logo.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500&family=Manrope:wght@400..700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500&family=Manrope:wght@400..700&family=Tiro+Devanagari+Hindi&family=Pinyon+Script&display=swap" rel="stylesheet" />
 <script>window.__kc=fetch('/api/content?_='+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
 try{var n=navigator,c=n.connection,q=location.search.match(/[?&]lite=([01])/),l=q?q[1]==='1':((n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4)||(c&&c.saveData));if(l)document.documentElement.classList.add('lite')}catch(e){}
 var H=document.documentElement;H.classList.add('js-r');setTimeout(function(){if(!window.KJFX)H.classList.remove('js-r')},3000);</script>
-<link rel="stylesheet" href="home.css?v=55fa6d1504" />
+<link rel="stylesheet" href="home.css?v=959ebfe95c" />
 </head>
 <body class="home">
 
@@ -65,8 +65,17 @@ var H=document.documentElement;H.classList.add('js-r');setTimeout(function(){if(
   <span class="sparkles" data-sparkle="14" aria-hidden="true"></span>
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <p class="hero-pill" id="hPill" data-r>Sadar Bazar, Delhi</p>
+      <!-- Studio's announcement, when there is one -->
+      <p class="hero-pill" id="hPill" data-r hidden></p>
+      <p class="hero-kick" id="hKick" data-r>Sadar Bazar · Delhi</p>
+      <!-- the title in two voices: engraved capitals, then the occasion in gold copperplate (Pinyon Script) -->
       <h1 id="hTitle" data-r="1"><span id="hT1">Jewellery for</span> <em id="hT2" class="shine">every occasion.</em></h1>
+      <svg class="hero-orn" data-r="2" viewBox="0 0 220 12" width="220" height="12" aria-hidden="true">
+        <defs><linearGradient id="hOrn" gradientUnits="userSpaceOnUse" x1="33" y1="0" x2="220" y2="0"><stop offset="0" stop-color="#F0D592"/><stop offset="1" stop-color="#F0D592" stop-opacity="0"/></linearGradient></defs>
+        <path d="M6 1.5 11.5 6 6 10.5 .5 6z" fill="#F0D592"/><path d="M6 3.6 8.4 6 6 8.4 3.6 6z" fill="#FFF6DA"/>
+        <circle cx="19" cy="6" r="1.5" fill="#F0D592"/><circle cx="26" cy="6" r="1.1" fill="#D4AE5E"/>
+        <path d="M33 6H220" stroke="url(#hOrn)" stroke-width="1"/>
+      </svg>
       <p class="lede" id="hSub" data-r="2">Handcrafted artificial jewellery for celebrations and everyday wear — for you, and for your shop.</p>
       <div class="cta" data-r="3">
         <a class="btn gold" id="heroMain" href="#launch" data-track="hero-launch">Join the launch list</a>
@@ -75,8 +84,8 @@ var H=document.documentElement;H.classList.add('js-r');setTimeout(function(){if(
     </div>
     <!-- The emblem: the KJ lotus as a gold medallion (logo3d/ → logo3d.js, mounted by fx.js where the GPU can afford it).
          Everyone gets the still first; fx.js turns it into a CSS coin you can spin, with the back still on its reverse. -->
-    <figure class="hero-art" id="emblem" data-logo3d="logo3d.js?v=92af21fe69" data-back="logo-3d-back.webp?v=c7de493e8b" data-back-set="logo-3d-back-600.webp?v=95dab0794a 600w, logo-3d-back.webp?v=c7de493e8b 1000w" data-r="2">
-      <img class="coin-face" src="logo-3d.webp?v=3bea46c046" srcset="logo-3d-600.webp?v=ec7ff3ca41 600w, logo-3d.webp?v=3bea46c046 1000w" sizes="(max-width: 760px) 280px, 520px" alt="The Kamal Jewellers emblem: a gold lotus over the letters KJ, on a black and gold medallion" width="1000" height="1000" fetchpriority="high" decoding="async" />
+    <figure class="hero-art" id="emblem" data-logo3d="logo3d.js?v=2c08fd2d83" data-back="logo-3d-back.webp?v=ba385bf5a8" data-back-set="logo-3d-back-600.webp?v=8afe3f485b 600w, logo-3d-back.webp?v=ba385bf5a8 1000w" data-r="2">
+      <img class="coin-face" src="logo-3d.webp?v=cf1d81f058" srcset="logo-3d-600.webp?v=a386208dca 600w, logo-3d.webp?v=cf1d81f058 1000w" sizes="(max-width: 760px) 280px, 520px" alt="The Kamal Jewellers emblem: a gold lotus over the letters KJ, on a black and gold medallion" width="1000" height="1000" fetchpriority="high" decoding="async" />
       <figcaption class="hero-cap" id="heroCap"><i></i><span>Main Road, Sadar Bazar</span><span class="hint" aria-hidden="true">Drag to spin</span></figcaption>
     </figure>
   </div>
@@ -257,8 +266,8 @@ var H=document.documentElement;H.classList.add('js-r');setTimeout(function(){if(
 <script src="track.js" defer></script>
 <script src="motion.js?v=ea343d47ac"></script>
 <script src="festivals.js?v=8d0eed5385"></script>
-<script src="fx.js?v=f7845eb4db"></script>
+<script src="fx.js?v=61b6164245"></script>
 <script src="store.js?v=393315c9db"></script>
-<script src="home.js?v=e7439e1d4d"></script>
+<script src="home.js?v=2fa18b878b"></script>
 </body>
 </html>
