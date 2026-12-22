@@ -13,7 +13,7 @@ trade and shop pages, and a Studio where the owner edits all of it.
 | `index.html` | `/` | `site/home` | [Homepage](site/home/README.md): the 3D lotus and the photo templates |
 | `catalogue/index.html` | `/catalogue` | `site/catalogue` | [Catalogue](site/catalogue/README.md): samples, three questions, WhatsApp or Instagram |
 | `trade.html`, `shop.html`, `product.html` | `/trade`, `/shop`, `/product` | `site/trade` | [Trade and shop](site/trade/README.md) |
-| `studio.html` | `/studio` | `site/studio` | [Studio](site/studio/README.md): the owner's editor |
+| `studio.html` | `/studio` | `site/studio` | [Studio](site/studio/README.md): the owner's editor, one file per section |
 
 | Folder | What's inside |
 |---|---|

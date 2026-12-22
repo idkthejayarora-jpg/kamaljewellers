@@ -1,0 +1,74 @@
+/* Studio. Leads, Stats, Taste, and the Instagram boxes. */
+/* ---- Leads inbox ---- */
+.leads-badge{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;margin-left:.4rem;padding:0 .3rem;border-radius:10px;background:#d84a4a;color:#fff;font-size:.6rem;font-weight:600}
+.leads-loading{font-size:.8rem;color:rgba(243,234,215,.5);text-align:center;padding:2rem 0}
+.lead-card{border:1px solid rgba(216,178,94,.22);border-radius:12px;background:rgba(255,255,255,.05);padding:.9rem 1rem;margin-bottom:.75rem}
+.lead-card.done{opacity:.45}
+.lead-top{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+.lead-name{font-family:'Cormorant Garamond';font-size:1.15rem;color:var(--cream)}
+.lead-date{font-size:.6rem;color:rgba(243,234,215,.4);letter-spacing:.06em;margin-left:auto}
+.lead-int{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:.25rem 0 .4rem}
+.lead-msg{font-size:.76rem;color:rgba(243,234,215,.66);line-height:1.5;margin-bottom:.6rem;word-break:break-word}
+.lead-msg{white-space:pre-line}
+.lead-msg:empty{display:none}
+.lead-acts{display:flex;gap:.5rem;flex-wrap:wrap}
+.lead-meta{display:flex;gap:.4rem;flex-wrap:wrap;margin:.35rem 0 .1rem}
+.lead-meta:empty{display:none}
+.lead-kind,.lead-ref,.lead-erp,.lead-src{font-size:.6rem;letter-spacing:.06em;padding:.18rem .5rem;border-radius:20px;border:1px solid rgba(216,178,94,.3);color:rgba(243,234,215,.8)}
+.lead-kind.k-reservation{background:rgba(216,178,94,.18);color:var(--gold-bright);border-color:rgba(216,178,94,.55)}
+.lead-kind.k-waitlist{background:rgba(216,178,94,.1);border-color:rgba(216,178,94,.4);color:var(--gold-bright)}
+.lead-kind.k-wholesale{background:rgba(120,170,255,.12);border-color:rgba(120,170,255,.4);color:#a9c6ff}
+.lead-ref{font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}
+.lead-src{border-style:dashed;color:rgba(243,234,215,.62)}
+.lead-tally{margin:0 0 .9rem;padding:.7rem .9rem;border:1px solid rgba(216,178,94,.3);border-radius:12px;background:rgba(216,178,94,.06);font-size:.78rem;line-height:1.6;color:rgba(243,234,215,.85)}
+.lead-tally b{color:var(--gold-bright)}
+.lead-tally span{display:inline-block;margin-right:.9rem;white-space:nowrap}
+.lead-erp.e-ok{border-color:rgba(37,211,102,.4);color:#5fd68f}
+.lead-erp.e-warn{border-color:rgba(240,180,80,.45);color:#f0b450}
+.lead-erp.e-bad{border-color:rgba(240,120,120,.45);color:#f07878}
+.lead-erp.e-mute{color:rgba(243,234,215,.45)}
+.lead-lines{list-style:none;margin:.3rem 0 .55rem;padding:.5rem .65rem;border-radius:8px;background:rgba(0,0,0,.18);font-size:.74rem;color:rgba(243,234,215,.82)}
+.lead-lines li{display:flex;justify-content:space-between;gap:.75rem;padding:.18rem 0}
+.lead-lines small{color:rgba(243,234,215,.45)}
+.lead-lines .tot{border-top:1px solid rgba(216,178,94,.2);margin-top:.25rem;padding-top:.4rem;color:var(--gold-bright)}
+.lead-biz{font-size:.74rem;color:rgba(243,234,215,.78);line-height:1.55;margin:.2rem 0 .5rem}
+.lead-acts a,.lead-acts button{display:inline-flex;align-items:center;gap:.35rem;padding:.42rem .8rem;border-radius:20px;font-family:'Jost';font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;cursor:pointer;border:1px solid rgba(216,178,94,.3);background:rgba(255,255,255,.05);color:var(--cream);transition:background .2s}
+.lead-acts a:hover,.lead-acts button:hover{background:rgba(255,255,255,.12)}
+.lead-acts .lead-call{border-color:rgba(216,178,94,.5);color:var(--gold-bright)}
+.lead-acts .lead-wa{border-color:rgba(37,211,102,.4);color:#25d366}
+.lead-acts .lead-done-btn{margin-left:auto}
+.lead-acts .lead-del{border-color:rgba(240,120,120,.35);color:#f07878}
+.leads-empty{text-align:center;padding:2.4rem 1rem;color:rgba(243,234,215,.45);font-size:.8rem;line-height:1.7}
+
+/* ---- Stats ---- */
+.st-wrap{max-width:900px;margin:0 auto}
+.st-range{display:flex;gap:.4rem;justify-content:center;margin-bottom:1.4rem}
+.st-range button{background:rgba(255,255,255,.05);border:1px solid rgba(216,178,94,.25);color:var(--cream);
+  border-radius:20px;padding:.4rem .95rem;font-family:'Jost';font-size:.6rem;letter-spacing:.12em;
+  text-transform:uppercase;cursor:pointer;transition:background .2s,border-color .2s}
+.st-range button.on{background:rgba(216,178,94,.18);border-color:rgba(216,178,94,.6);color:var(--gold-bright)}
+.st-msg{text-align:center;color:rgba(243,234,215,.45);font-size:.8rem;padding:2rem 0;line-height:1.7}
+.st-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.7rem;margin-bottom:1.4rem}
+.st-kpi{border:1px solid rgba(216,178,94,.22);border-radius:12px;background:rgba(255,255,255,.05);padding:.9rem 1rem;text-align:center}
+.st-kpi b{display:block;font-family:'Cormorant Garamond';font-size:1.9rem;font-weight:500;color:var(--gold-bright);line-height:1}
+.st-kpi span{display:block;font-size:.52rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(243,234,215,.5);margin-top:.35rem}
+.st-card{border:1px solid rgba(216,178,94,.22);border-radius:12px;background:rgba(255,255,255,.04);padding:1rem 1.1rem;margin-bottom:.9rem}
+.st-card h4{font-family:'Cormorant Garamond';font-size:1.15rem;font-weight:500;color:var(--gold-bright);margin:0 0 .8rem}
+.st-card svg{display:block;width:100%;height:auto;overflow:visible}
+.ig-h{font-size:1.1rem;font-weight:600;color:var(--gold-bright);margin:1.8rem 0 .3rem}
+.ig-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 52px;gap:.8rem;align-items:center;padding:.45rem 0;border-bottom:1px solid rgba(216,178,94,.14)}.ig-row label{margin:0!important}.ig-row small{opacity:.65;font-weight:400}.ig-row a{color:var(--gold-bright);font-size:.9rem}
+@media(max-width:600px){.ig-row{grid-template-columns:minmax(0,1fr) 52px}.ig-row label{grid-column:1/-1}}
+.ts-pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:.8rem}.ts-pics img,.ts-pics i{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;background:rgba(255,255,255,.08)}.ts-pics b{display:block;margin-top:.35rem;color:var(--gold-bright);font-size:.95rem}.ts-pics small{display:block;color:rgba(243,234,215,.7);font-size:.8rem;line-height:1.35;overflow-wrap:anywhere}
+.ts-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.9rem}.ts-note{font-size:.85rem;color:rgba(243,234,215,.65);line-height:1.5;margin:0 0 .8rem}
+.st-bars{display:flex;flex-direction:column;gap:.5rem}
+.st-bar{display:grid;grid-template-columns:1fr auto;gap:.6rem;align-items:center;font-size:.75rem}
+.st-axis{fill:rgba(243,234,215,.45);font-family:var(--ui-font)}
+.st-bar .lbl{color:rgba(243,234,215,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-bar .n{color:var(--gold);font-size:.72rem;flex-shrink:0}
+.st-bar .track{grid-column:1/-1;height:5px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}
+/* display:block matters — a bare <span> is inline, so height/width are ignored
+   and the bar renders as an empty track. The .track above escapes this only
+   because grid items get blockified automatically. */
+.st-bar .fill{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold-deep),var(--gold-bright))}
+.st-empty{color:rgba(243,234,215,.4);font-size:.75rem;padding:.4rem 0}
+@media(max-width:700px){.st-kpi b{font-size:1.55rem}}

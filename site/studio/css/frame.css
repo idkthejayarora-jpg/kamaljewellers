@@ -1,0 +1,38 @@
+/* Studio. The top bar, and words you can edit in place. */
+/* ============================================================
+   STUDIO — editor chrome layered over the real site styling
+   ============================================================ */
+body{cursor:auto!important}
+.cursor,.cursor-dot{display:none!important}
+/* Everything visible immediately — no scroll-reveal in the editor */
+.reveal,.feature{opacity:1!important;transform:none!important}
+/* Hero gets a warm static backdrop in the studio (no WebGL) */
+#studioHero{position:relative}
+#studioHero::before{content:'';position:absolute;inset:0;z-index:0;
+  background:radial-gradient(ellipse 70% 60% at 50% 38%,#3a2a0e,#140d05 60%,#0a0807)}
+#studioHero .hero{z-index:2}
+
+/* ---- Top editor bar — single row ---- */
+.ebar{position:fixed;top:0;left:0;width:100%;z-index:400;display:flex;align-items:center;gap:.5rem;
+  padding:.6rem clamp(.7rem,2.5vw,1.2rem);background:rgba(10,8,7,.94);backdrop-filter:blur(16px) saturate(150%);
+  -webkit-backdrop-filter:blur(16px) saturate(150%);border-bottom:1px solid rgba(216,178,94,.18)}
+.ebar .ebrand{font-family:'Cormorant Garamond';font-size:1.1rem;color:var(--gold-bright);letter-spacing:.06em;display:flex;align-items:center;gap:.4rem;flex-shrink:0}
+.ebar .ebrand img{width:26px;height:26px;border-radius:50%}
+.ebar .spacer{margin-left:auto}
+.ebar .build{font-size:.62rem;color:rgba(243,234,215,.35);white-space:nowrap;flex-shrink:0}
+.ebar .state{font-size:.62rem;color:var(--gold);white-space:nowrap}
+.ebtn{padding:.46rem .85rem;border:1px solid var(--gold-deep);border-radius:30px;background:linear-gradient(150deg,var(--gold),var(--gold-deep));color:#1a1206;font-family:'Jost';font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;font-weight:500;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.ebtn.ghost{background:transparent;color:var(--gold);border-color:rgba(216,178,94,.3)}
+.ebtn:disabled{opacity:.5}
+/* segmented device toggle */
+.seg{display:inline-flex;border:1px solid rgba(216,178,94,.3);border-radius:30px;overflow:hidden;flex-shrink:0}
+.seg button{padding:.44rem .8rem;background:transparent;border:none;color:var(--cream);font-family:'Jost';font-size:.56rem;letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+.seg button.on{background:rgba(244,215,132,.2);color:var(--gold-bright)}
+body{padding-top:52px}
+
+/* ---- Inline editable affordance ---- */
+[data-ed]{outline:1px dashed transparent;outline-offset:5px;border-radius:3px;transition:outline-color .2s,background .2s}
+[data-ed]:hover{outline-color:rgba(244,215,132,.55);cursor:text}
+[data-ed]:focus{outline:1px solid var(--gold-bright);background:rgba(244,215,132,.07)}
+.ed-hint{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:360;background:rgba(20,15,9,.92);border:1px solid var(--gold-deep);color:var(--gold-bright);font-size:.72rem;letter-spacing:.04em;padding:.6rem 1.1rem;border-radius:30px;pointer-events:none;opacity:0;transition:opacity .3s}
+.ed-hint.show{opacity:1}
