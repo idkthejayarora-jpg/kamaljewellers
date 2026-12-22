@@ -471,6 +471,7 @@ function openCollection(id){
   panels.appendChild(sec);
   bindText(sec.querySelector('#cTag'),  c,'tag');
   bindText(sec.querySelector('#cName'), c,'name',{hint:'Collection name — shown on the tile and as the heading'});
+  { let was=c.name; sec.querySelector('#cName').addEventListener('blur',()=>{ varietyRenamed(was,c.name); was=c.name; }); }
   bindText(sec.querySelector('#cLede'), c,'lede',{multiline:true});
   sec.querySelector('#backBtn').addEventListener('click',closeCollection);
 

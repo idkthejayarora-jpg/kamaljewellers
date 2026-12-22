@@ -32,4 +32,8 @@ async function checkSession(){
   try{ await api('/content'); enterStudio(); }
   catch(e){ if(/401|unauthorized/i.test(e.message)){ TOKEN=null; sessionStorage.removeItem('kj_token'); } }
 }
-checkSession();
+/* Nobody logs in to half a Studio: if a file didn't arrive, say so instead of opening without that section.
+   The login button starts switched off in the page and is switched on here. */
+const PARTS=[()=>renderHomeEditor,()=>renderChrome,()=>renderGrid,()=>renderReviews,()=>renderSale,()=>renderVideoEditor,()=>renderLinkTree,()=>renderStore,()=>renderMotionEditor,()=>renderStats,()=>renderTaste,()=>renderDrawer,()=>renderLeads,()=>pickPhoto,()=>KJTypes.join,()=>KJMotion.parseHours,()=>DEFAULTS.brand.open];
+if(PARTS.every(f=>{ try{ return !!f(); }catch{ return false; } })){ $('#loginBtn').disabled=false; $('#loginMsg').textContent=''; checkSession(); }
+else $('#loginMsg').textContent='The Studio didn’t load completely. Check your connection and reload the page.';

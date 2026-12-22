@@ -4,6 +4,14 @@ $('#jumpLinksBtn').addEventListener('click',()=>{
 });
 
 /* ── Link-in-bio page editor ───────────────────────────────── */
+// A variety's Instagram page is kept under its name, so it moves along when the name changes, unless another
+// variety still goes by the old one
+const varietyKey=n=>KJTypes.plain(n)||String(n).toLowerCase();
+async function varietyRenamed(was,now){
+  const I=C.linkTree&&C.linkTree.insta, a=varietyKey(was), b=varietyKey(now); if(a===b||!window.KJTypes) return;
+  if(I&&I[a]&&!I[b]&&!KJTypes.join(C,await feedOnce()).all.some(t=>t.key===a)){ I[b]=I[a]; delete I[a]; markDirty(); }
+  renderInsta();
+}
 // one box per variety, whichever place the variety comes from
 async function renderInsta(){
   const box=$('#igList'); if(!box||!window.KJTypes) return; const F=await feedOnce(), L=C.linkTree, all=KJTypes.join(C,F).all; if(!L.insta||typeof L.insta!=='object') L.insta={};
@@ -47,7 +55,7 @@ function renderLinkTree(){
         <button class="lt-down" title="Move down"${idx===links.length-1?' disabled':''}>↓</button>
         <button class="lt-del" title="Delete">✕</button>
       </div>`;
-    row.querySelector('.lt-label-inp').addEventListener('input',e=>{ lnk.label=e.target.value; markDirty(); });
+    { const inp=row.querySelector('.lt-label-inp'); let was=lnk.label||''; inp.addEventListener('input',e=>{ lnk.label=e.target.value; markDirty(); }); inp.addEventListener('change',()=>{ varietyRenamed(was,lnk.label); was=lnk.label; }); }
     row.querySelector('.lt-url-inp').addEventListener('input',e=>{ lnk.url=e.target.value.trim(); markDirty(); });
     row.querySelector('.lt-up').addEventListener('click',()=>{ if(idx>0){ [links[idx-1],links[idx]]=[links[idx],links[idx-1]]; markDirty(); renderLinkTree(); } });
     row.querySelector('.lt-down').addEventListener('click',()=>{ if(idx<links.length-1){ [links[idx+1],links[idx]]=[links[idx],links[idx+1]]; markDirty(); renderLinkTree(); } });
