@@ -23,7 +23,7 @@ function gpu() {
 }
 let film = null, bell = null, cine = gpu();
 if (cine) H.classList.add('cine');       // before first paint: the film section takes its full length
-function flat() { cine = false; if (film) film.stop(); if (bell) bell.stop(); film = bell = null; H.classList.remove('cine', 'live'); $('.hang').classList.remove('live'); ['#say', '#hindi', '#gloss'].forEach(s => { $(s).style.opacity = ''; $(s).style.transform = ''; }); }
+function flat() { cine = false; if (film) film.stop(); if (bell) bell.stop(); film = bell = null; H.classList.remove('cine', 'live'); $('.hang').classList.remove('live'); ['#say', '#wear'].forEach(s => { $(s).style.opacity = ''; $(s).style.transform = ''; }); }
 function start() {
   if (!cine) return;
   const s = document.createElement('script'); s.src = me.dataset.film;
@@ -55,7 +55,7 @@ function onScroll() {
     const p = progress(), a = 1 - ramp(p, .03, .17), b = ramp(p, .5, .66);
     if (film) film.set(p);
     $('#say').style.opacity = a; $('#say').style.transform = `translateY(${(1 - a) * -40}px)`;
-    $('#hindi').style.opacity = b; $('#hindi').style.transform = `translateY(${(1 - b) * 50}px)`; $('#gloss').style.opacity = ramp(p, .7, .84);
+    $('#wear').style.opacity = b; $('#wear').style.transform = `translateY(${(1 - b) * 50}px)`;
   }
   const box = out.getBoundingClientRect();
   if (box.top < innerHeight && box.bottom > 0) {
@@ -105,26 +105,26 @@ const around = (n, r, cx, cy, fn, a0 = 0, a1 = 360) => Array.from({ length: n },
 const row = (n, x0, x1, y, r, f) => Array.from({ length: n }, (_, i) => c(+(x0 + (x1 - x0) * i / (n - 1)).toFixed(1), y, r, f, 2.5)).join('');
 const drop = (x, y, a, w, h, f) => `<path transform="translate(${x} ${y}) rotate(${a})" d="M0 ${-h}C${w} ${-h * .3} ${w} ${h * .5} 0 ${h * .6}C${-w} ${h * .5} ${-w} ${-h * .3} 0 ${-h}Z" fill="${f}" stroke="${K}" stroke-width="3"/>`;
 const WORDS = [
-  ['झुमका', 'Jhumka', 'The bell earring. A dome, a rim of beads, and enough weight at the bottom that it never quite stops moving.',
+  ['Jhumka', 'Bell-shaped earring with beads along the bottom. It should swing when you turn your head.',
     around(10, 24, 100, 34, (x, y) => c(x, y, 5, W, 2.5)) + c(100, 34, 19, G) + c(100, 34, 9, P) + d('M100 60v14', 'none', 4) + d('M42 136C42 96 70 76 100 76s58 20 58 60z', G) + d('M64 130c0-22 8-34 16-40M136 130c0-22-8-34-16-40M100 130V88', 'none') + drop(100, 116, 0, 9, 18, P) + drop(72, 119, -10, 7, 14, E) + drop(128, 119, 10, 7, 14, E) + d('M36 136h128v12H36z', P) + row(9, 42, 158, 160, 7, W) + c(100, 180, 9, G)],
-  ['कुंदन', 'Kundan', 'Stones held by thin foils of refined gold, pressed in around them by hand. Artificial kundan borrows the look, with glass and plated metal.',
+  ['Kundan', 'Stones set by hand in thin gold foil. In artificial kundan it’s glass and plated metal.',
     around(8, 58, 100, 100, (x, y, a) => drop(x, y, a + 90, 19, 30, G)) + around(8, 58, 100, 100, (x, y, a) => drop(x, y, a + 90, 11, 20, W)) + c(100, 100, 32, G) + d('M100 78l19 11v22l-19 11-19-11V89z', W) + d('M100 78v44M81 89l38 22M119 89l-38 22', 'none', 2)],
-  ['मीनाकारी', 'Meenakari', 'Colour fused onto metal as enamel. It is often on the back of a piece, where only the person wearing it knows it’s there.',
+  ['Meenakari', 'Coloured enamel on metal. Turn the piece over. Sometimes the back is nicer than the front.',
     d('M136 20c-8 24 36 42 36 90 0 40-32 68-72 68s-70-28-70-66c0-42 40-56 68-60 18-4 34-14 38-32z', G, 4) + around(8, 40, 100, 116, (x, y, a) => drop(x, y, a + 90, 11, 21, Math.round(a / 45) % 2 ? E : P)) + around(8, 15, 100, 116, (x, y) => c(x, y, 5, W, 2)) + c(100, 116, 8, P, 2) + drop(140, 60, 20, 7, 15, E)],
-  ['पोल्की', 'Polki', 'Diamond, sliced and polished but left close to the shape it was found in. What we make is a lookalike, and we’ll say so.',
+  ['Polki', 'Uncut diamond, kept close to the shape it was found in. Ours is made to look like it. It isn’t diamond.',
     d('M58 44l44-18 40 14 26 38-10 48-38 42-50 2-38-36-2-50z', G, 4) + d('M66 56l36-16 32 12 20 30-8 38-30 34-40 2-30-30-2-40z', W) + d('M66 56l34 26 34-30M100 82l54 0M100 82l-12 40-42 4M88 122l-12 34M88 122l58-2M100 82l-56 4', 'none', 2)],
-  ['चाँदबाली', 'Chandbali', 'The moon earring. A crescent, usually with a row of pearls along the lower edge.',
+  ['Chandbali', 'Named after the moon. A crescent, usually with pearls hanging off the bottom.',
     d('M100 14v24', 'none', 4) + c(100, 16, 9, G) + d('M40 66a62 62 0 1 0 120 0a44 44 0 1 1-120 0z', G, 4) + around(9, 53, 100, 92, (x, y) => c(x, y, 5, P, 2), 22, 158) + around(11, 72, 100, 90, (x, y) => c(x, y, 7, W, 2.5), 6, 174) + drop(100, 74, 0, 18, 32, E) + drop(100, 76, 0, 8, 15, W)],
-  ['हाथफूल', 'Haathphool', 'Hand flower. Rings on the fingers, a bracelet on the wrist, and a flower on the back of the hand holding them together.',
+  ['Haathphool', 'Sits on the back of your hand, chained to your rings and a bracelet. Eat first, then put it on.',
     [30, 66, 100, 134, 170].map((x, i) => d(`M100 100L${x} ${[62, 34, 26, 34, 62][i]}`, 'none', 3) + c(x, [56, 28, 20, 28, 56][i], 11, i % 2 ? P : G)).join('') + d('M100 100L52 168M100 100l48 68M100 100v72', 'none', 3) + around(8, 20, 100, 98, (x, y, a) => drop(x, y, a + 90, 9, 17, P)) + c(100, 98, 11, G) + d('M36 160c40 18 88 18 128 0v18c-40 18-88 18-128 0z', G) + [62, 100, 138].map(x => c(x, x === 100 ? 182 : 178, 5, E, 2)).join('')],
-  ['माँग टीका', 'Maang tikka', 'Maang is the parting in your hair. The tikka is the pendant that hangs from it and lands on your forehead.',
+  ['Maang tikka', 'Hooks into your parting and sits on the forehead. Get someone else to pin it. You’ll never get it straight yourself.',
     Array.from({ length: 8 }, (_, i) => c(100, 10 + i * 11, 5, i % 2 ? W : G, 2.5)).join('') + d('M100 92c28 0 46 20 46 42s-20 38-46 38-46-16-46-38 18-42 46-42z', G, 4) + drop(100, 136, 0, 17, 30, P) + around(5, 32, 100, 132, (x, y) => c(x, y, 6, E, 2), 20, 160) + [70, 85, 100, 115, 130].map((x, i) => c(x, [172, 180, 184, 180, 172][i], 7, W, 2.5)).join('')],
 ];
-$('#dl').innerHTML = WORDS.map(([hi, en, say, art]) => `<div><dt lang="hi">${hi}</dt><svg viewBox="0 0 200 200" aria-hidden="true">${art}</svg><dd><b>${en}</b>${say}</dd></div>`).join('');
+$('#dl').innerHTML = WORDS.map(([name, say, art]) => `<div><dt>${name}</dt><svg viewBox="0 0 200 200" aria-hidden="true">${art}</svg><dd>${say}</dd></div>`).join('');
 
 /* ---------- the poster ---------- */
 const INKS = [['Pearl', '#F6E9E4', bronze], ['Champagne', '#EFDAB2', bronze], ['Gold', '#D6A555', bronze], ['Rose', '#E9C3B9', bronze], ['Terracotta', '#9C4A28', white], ['Bronze', '#3B2110', white]];
-const IDEAS = ['the office, on a Monday', 'a wedding where I knew nobody', 'college', 'the terrace on Karva Chauth', 'buy tomatoes'];
+const IDEAS = ['I’m not telling you which shop.', 'You cut my earring out.', 'Yes, I’m coming by metro. Why?', 'Can I just keep this one?'];
 const cv = $('#sheet'), g = cv.getContext('2d'), went = $('#went'), said = $('#said');
 let ink = 0, photo = null; const flower = new Image(); flower.onload = () => draw(); flower.src = 'film/bloom.webp';
 $('#inks').innerHTML = INKS.map(([n, bg], i) => `<label title="${n}"><input type="radio" name="ink" id="ink${i}" value="${i}" aria-label="${n}"${i ? '' : ' checked'} /><span style="background:${bg}"></span></label>`).join('');
@@ -137,7 +137,7 @@ function lotusMark(x, y, s, f) {
 }
 function draw() {
   const [, bg, fg] = INKS[ink], W = 1080, HH = 1350, M = 72;
-  const place = went.value.trim().replace(/[.\s]+$/, '') || '…', line = `Mine went to ${place}.`;
+  const line = `“${went.value.trim() || '…'}”`;
   g.fillStyle = bg; g.fillRect(0, 0, W, HH); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
   const room = photo ? 400 : 640; let size = photo ? 124 : 176, L;
   do { size -= 4; g.font = `${size}px "Rozha One", Georgia, serif`; L = wrap(line, W - 2 * M); } while (size > 44 && (L.length * size * .96 > room || L.some(l => g.measureText(l).width > W - 2 * M)));
@@ -152,12 +152,14 @@ function draw() {
   lotusMark(M, HH - 128, 72, fg);
   g.font = '42px "Rozha One", Georgia, serif'; g.fillText('Kamal Jewellers', M + 92, HH - 92);
   g.font = '500 29px "Anek Latin", sans-serif'; g.fillText('Sadar Bazar, Delhi', M + 92, HH - 54);
-  g.textAlign = 'right'; g.font = '42px "Rozha One", Georgia, serif'; g.fillText('Not for the locker.', W - M, HH - 72);
-  cv.setAttribute('aria-label', `Your poster: ${line} Not for the locker. Kamal Jewellers, Sadar Bazar, Delhi.`);
+  g.textAlign = 'right'; g.font = '33px "Rozha One", Georgia, serif'; g.fillText('The bank has enough jewellery.', W - M, HH - 74);
+  cv.setAttribute('aria-label', `Your poster: ${line} The bank has enough jewellery. Kamal Jewellers, Sadar Bazar, Delhi.`);
 }
 Promise.all([document.fonts.load('40px "Rozha One"'), document.fonts.load('500 29px "Anek Latin"')]).then(draw, draw);
-went.addEventListener('input', draw);
-$('#ideas').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { went.value = b.textContent; draw(); } });
+// someone may still type in Hindi: the Devanagari half of the font loads only when it is first used
+const typed = () => { draw(); document.fonts.load('40px "Rozha One"', went.value || ' ').then(draw, () => {}); };
+went.addEventListener('input', typed);
+$('#ideas').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { went.value = b.textContent; typed(); } });
 $('#inks').addEventListener('change', e => { ink = +e.target.value; draw(); });
 $('#pic').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
@@ -165,15 +167,15 @@ $('#pic').addEventListener('change', async e => {
   try { await im.decode(); photo = im; $('#picl').textContent = 'Change the photo'; said.textContent = ''; draw(); }
   catch (x) { said.textContent = 'That photo could not be opened. Try a JPG or PNG.'; }
 });
-const file = () => new Promise((ok, no) => cv.toBlob(b => (b ? ok(new File([b], 'not-for-the-locker.png', { type: 'image/png' })) : no(new Error('no image'))), 'image/png'));
+const file = () => new Promise((ok, no) => cv.toBlob(b => (b ? ok(new File([b], 'kamal-jewellers.png', { type: 'image/png' })) : no(new Error('no image'))), 'image/png'));
 $('#maker').addEventListener('submit', async e => {
   e.preventDefault();
-  try { const a = document.createElement('a'), u = URL.createObjectURL(await file()); a.href = u; a.download = 'not-for-the-locker.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9000);
-    said.textContent = 'Saved. Tag us when you post it.'; track('poster:save'); } catch (x) { said.textContent = 'Could not save the poster. Try a smaller photo.'; }
+  try { const a = document.createElement('a'), u = URL.createObjectURL(await file()); a.href = u; a.download = 'kamal-jewellers.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9000);
+    said.textContent = 'Saved. Tag us if you post it.'; track('poster:save'); } catch (x) { said.textContent = 'Could not save the poster. Try a smaller photo.'; }
 });
 try { if (navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.png', { type: 'image/png' })] })) $('#share').hidden = false; } catch (e) {}
 $('#share').addEventListener('click', async () => {
-  try { await navigator.share({ files: [await file()], text: 'Not for the locker. kamaljewellers.shop' }); track('poster:share'); }
+  try { await navigator.share({ files: [await file()], text: 'The bank has enough jewellery. kamaljewellers.shop' }); track('poster:share'); }
   catch (x) { if (x.name !== 'AbortError') said.textContent = 'Sharing did not work here. Save the poster instead.'; }
 });
 

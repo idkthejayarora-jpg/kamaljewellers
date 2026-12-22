@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Not for the locker: the homepage's 3D, in three.js.
+   The bank has enough jewellery: the homepage's 3D, in three.js.
 
    locker(canvas)  A wall of bank lockers. Number 132 (the shop's address) stands open; behind it
                    a lotus in white porcelain, veined and set in gold. set(p) runs the film, p 0 → 1: the
@@ -190,7 +190,7 @@ function leaf(n) {
   const rand = rng(31), g = new PlaneGeometry(1, 1, 2, 2), a = g.attributes.position; for (let i = 0; i < a.count; i++) { a.setZ(i, (rand() - .5) * .5); a.setX(i, a.getX(i) * (.6 + rand() * .7)); } g.computeVertexNormals();
   const m = new InstancedMesh(g, new MeshStandardMaterial({ color: '#F4C672', metalness: 1, roughness: .24, side: DoubleSide, envMapIntensity: 1.5 }), n), o = new Object3D(); m.frustumCulled = false;
   const bits = Array.from({ length: n }, () => ({ a: rand() * 6.283, y: rand() * 2 - 1, r: .5 + rand(), s: .008 + Math.pow(rand(), 4) * .05, w: rand() * 6.283, v: .3 + rand() }));
-  return { m, move(k, t) { bits.forEach((b, i) => { const r = b.r * lerp(.75, 2.3, k), a2 = b.a + t * .05 * b.v; o.position.set(Math.cos(a2) * r, b.y * lerp(.7, 1.7, k) + Math.sin(t * .4 * b.v + b.w) * .06, Math.sin(a2) * r); o.rotation.set(b.w + t * b.v * .7, b.w * 2 + t * .5 * b.v, 0); o.scale.setScalar(b.s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.instanceMatrix.needsUpdate = true; } };
+  return { m, move(k, t) { bits.forEach((b, i) => { const r = b.r * lerp(.75, 2.3, k), a2 = b.a + t * .05 * b.v; o.position.set(Math.cos(a2) * r, b.y * lerp(.7, b.y > 0 ? .85 : 1.7, k) + Math.sin(t * .4 * b.v + b.w) * .06, Math.sin(a2) * r); o.rotation.set(b.w + t * b.v * .7, b.w * 2 + t * .5 * b.v, 0); o.scale.setScalar(b.s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.instanceMatrix.needsUpdate = true; } };
 }
 
 /* ---------- the wall of lockers ---------- */

@@ -10,7 +10,7 @@ for editing text, managing photos and reading enquiries.
 >
 > **Leads → Karamkaro:** see **[ERP-INTEGRATION.md](ERP-INTEGRATION.md)**.
 
-- **Homepage:** `index.html`, `brand.css`, `brand.js`, `film.js`. The brand site, "Not for the locker."
+- **Homepage:** `index.html`, `brand.css`, `brand.js`, `film.js`. The brand site, "The bank has enough jewellery."
   It sells nothing: no prices, bag or lead forms. See "The brand site" in DEPLOY.md.
 - **Trade page:** `trade.html`. The previous homepage, with the launch list, collections and wholesale form.
 - **Admin panel:** `admin.html` — password login, content editor, photo upload with

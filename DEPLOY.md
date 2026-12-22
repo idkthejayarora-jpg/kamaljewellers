@@ -109,8 +109,9 @@ stack is Cloudflare Workers + D1 + KV + R2, all on free tiers.
 
 ## The brand site (homepage)
 
-`/` is a publicity site built on one line, **Not for the locker**: fine jewellery lives in a bank
-locker, artificial jewellery goes out. It has no prices, bag, popup or lead form. The homepage it
+`/` is a publicity site built on one line, **The bank has enough jewellery**:
+fine jewellery sits in a locker, artificial jewellery gets worn. The copy is English only, in lines a person
+would actually say; keep new ones in that voice. It has no prices, bag, popup or lead form. The homepage it
 replaced is now `/trade.html`, linked in the footer as "For shops and wholesale", so launch-list and
 wholesale leads still reach Karamkaro. Shop, product and catalogue pages link there.
 
