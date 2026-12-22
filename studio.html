@@ -432,6 +432,11 @@ body{padding-top:52px}
 .st-card{border:1px solid rgba(216,178,94,.22);border-radius:12px;background:rgba(255,255,255,.04);padding:1rem 1.1rem;margin-bottom:.9rem}
 .st-card h4{font-family:'Cormorant Garamond';font-size:1.15rem;font-weight:500;color:var(--gold-bright);margin:0 0 .8rem}
 .st-card svg{display:block;width:100%;height:auto;overflow:visible}
+.ig-h{font-size:1.1rem;font-weight:600;color:var(--gold-bright);margin:1.8rem 0 .3rem}
+.ig-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 52px;gap:.8rem;align-items:center;padding:.45rem 0;border-bottom:1px solid rgba(216,178,94,.14)}.ig-row label{margin:0!important}.ig-row small{opacity:.65;font-weight:400}.ig-row a{color:var(--gold-bright);font-size:.9rem}
+@media(max-width:600px){.ig-row{grid-template-columns:minmax(0,1fr) 52px}.ig-row label{grid-column:1/-1}}
+.ts-pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:.8rem}.ts-pics img,.ts-pics i{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px;background:rgba(255,255,255,.08)}.ts-pics b{display:block;margin-top:.35rem;color:var(--gold-bright);font-size:.95rem}.ts-pics small{display:block;color:rgba(243,234,215,.7);font-size:.8rem;line-height:1.35;overflow-wrap:anywhere}
+.ts-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.9rem}.ts-note{font-size:.85rem;color:rgba(243,234,215,.65);line-height:1.5;margin:0 0 .8rem}
 .st-bars{display:flex;flex-direction:column;gap:.5rem}
 .st-bar{display:grid;grid-template-columns:1fr auto;gap:.6rem;align-items:center;font-size:.75rem}
 .st-axis{fill:rgba(243,234,215,.45);font-family:var(--ui-font)}
@@ -714,7 +719,7 @@ body.is-dirty #saveBtn{animation:savePulse 2.2s ease-out infinite}
   <span class="state" id="state"></span>
   <!-- Stamped by stamp-css-version.py on every build. If this doesn't match
        the newest deploy, you're looking at a cached page — reload. -->
-  <span class="build" id="buildStamp" title="Build this page was loaded from — reload if it looks old">build 22 Dec 07:06</span>
+  <span class="build" id="buildStamp" title="Build this page was loaded from — reload if it looks old">build 22 Dec 07:19</span>
   <a class="ebtn ghost" href="index.html" target="_blank">View site</a>
   <button class="ebtn" id="saveBtn">Save</button>
 </div>
@@ -736,6 +741,7 @@ body.is-dirty #saveBtn{animation:savePulse 2.2s ease-out infinite}
   <button type="button" data-jump="motionEdit"><svg aria-hidden="true"><use href="#i-wave"/></svg><span class="lbl">Motion</span></button>
   <div class="rail-grp">Insights</div>
   <button type="button" id="jumpStatsBtn" data-jump="statsEdit"><svg aria-hidden="true"><use href="#i-chart"/></svg><span class="lbl">Stats</span></button>
+  <button type="button" data-jump="tasteEdit"><svg aria-hidden="true"><use href="#i-star"/></svg><span class="lbl">Taste</span></button>
   <button type="button" id="leadsBtn"><svg aria-hidden="true"><use href="#i-inbox"/></svg><span class="lbl">Leads</span><span class="leads-badge" id="leadsBadge" style="display:none"></span></button>
   <div class="rail-foot">
     <button type="button" id="settingsBtn"><svg aria-hidden="true"><use href="#i-sliders"/></svg><span class="lbl">Settings</span></button>
@@ -883,7 +889,12 @@ body.is-dirty #saveBtn{animation:savePulse 2.2s ease-out infinite}
     <div class="vs-form" style="margin-bottom:1.4rem">
       <div class="fld"><label for="ltTitle">Heading</label><input type="text" id="ltTitle"></div>
       <div class="fld"><label for="ltSub">Line under it</label><input type="text" id="ltSub"></div>
-      <p class="vs-note">Each row below is a type of jewellery. Give it <b>three or more photos</b> and people browse them on the page, save the ones they like and send them to you on WhatsApp. With fewer photos, tapping it opens the link instead. With no photos and no link, it becomes a button that asks you for photos on WhatsApp. Your Collections and Karamkaro designs join in by themselves, and the same names are shown once.</p>
+      <div class="fld"><label for="ltSamples">Sample photos shown for each variety (2 to 12)</label><input type="number" id="ltSamples" min="2" max="12" step="1" inputmode="numeric"></div>
+      <h4 class="ig-h">Instagram page for each variety</h4>
+      <p class="vs-note">Type the page name, like @kamal.bridal, or paste its link. After people have tapped what they like, they are sent to that variety’s page. An empty box uses your main Instagram link from Settings.</p>
+      <div id="igList"></div>
+      <h4 class="ig-h">Varieties and their photos</h4>
+      <p class="vs-note">Your Collections and Karamkaro designs are varieties already. Add more here, or add photos to one by using the same name. Visitors see a few photos of each, in a different order each time, so put in as many as you like. A variety with no photos and no page asks people to message you for pictures.</p>
     </div>
     <div id="linkTreeList"></div>
     <div style="text-align:center;margin:1.5rem 0">
@@ -943,6 +954,11 @@ body.is-dirty #saveBtn{animation:savePulse 2.2s ease-out infinite}
   </section>
 
   <!-- STATS -->
+  <section class="sale-sec-edit" id="tasteEdit">
+    <div class="head"><h3>Taste</h3><div class="eyebrow">What people like in the catalogue, over the last 30 days. Nobody’s name or number is in here.</div></div>
+    <div id="tasteBody"></div>
+  </section>
+
   <section class="sale-sec-edit" id="statsEdit">
     <div class="head">
       <h3>Stats</h3>
@@ -1029,7 +1045,8 @@ body.is-dirty #saveBtn{animation:savePulse 2.2s ease-out infinite}
 
 <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
 <script src="config.js"></script>
-<script src="content-defaults.js?v=aa3fdc28dc"></script>
+<script src="varieties.js?v=7913abb6dc"></script>
+<script src="content-defaults.js?v=ef50e8bb4c"></script>
 <script src="motion.js?v=ea343d47ac"></script>
 <script>
 /* ============================================================
@@ -1152,6 +1169,7 @@ async function enterStudio(){
   renderAll();
   refreshLeadsBadge();
   renderStats();   // one network call on entry, not on every re-render
+  renderTaste();
 }
 
 /* ── Save ───────────────────────────────────────────────────── */
@@ -2015,6 +2033,10 @@ function prettyLabel(l){
   }
   if(l.startsWith('catalogue:')) return l.slice(10);
   if(l.startsWith('menu:'))      return l.slice(5)+' (menu)';
+  { const [k,a='']=l.split(':'), v=()=>{ const t=window.KJTypes&&KJTypes.join(C,null).all.find(t=>t.id===a); return t?t.name:a; };   // the catalogue's taste notes; the full picture is in Taste
+    if(k==='shown') return 'Samples shown: '+v(); if(k==='like') return 'Liked: '+v(); if(k==='unlike') return 'Like taken back: '+v();
+    if(k==='exit') return ({whatsapp:'To WhatsApp',instagram:'To Instagram',wholesale:'To the wholesale form',number:'Left a number'}[a]||'Left for '+a);
+    if(k==='taste'){ const [q,s]=a.split('='), n=SAID[q]; return n?n[0]+': '+(n[1][s]||s):l; } }
   if(l==='video:youtube')  return 'YouTube video';
   if(l==='video:reel')     return 'Instagram reel';
   if(l==='whatsapp')       return 'WhatsApp button';
@@ -2060,6 +2082,25 @@ function lineChart(daily){
   </svg>`;
 }
 
+/* ── Taste: likes in the catalogue, from the Worker's /api/taste ─ */
+const SAID={who:['Who it is for',{me:'Themselves',gift:'A gift',shop:'Their shop'}],occasion:['Occasion',{'own-wedding':'Their own wedding','family-wedding':'A family wedding',wedding:'A wedding gift',birthday:'Birthday or anniversary',festival:'A festival',party:'A party or function',everyday:'Everyday wear',none:'No occasion'}],when:['When they need it',{week:'This week',month:'This month',later:'Later',looking:'Just looking'}]};
+const ENOUGH=20;      // fewer showings than this and a like rate means nothing yet
+async function renderTaste(){
+  const body=$('#tasteBody'); if(!body) return; body.innerHTML='<p class="st-msg">Loading…</p>'; let s;
+  try{ s=await api('/taste?days=30'); }
+  catch(e){ body.innerHTML=/404/.test(e.message)?'<div class="st-msg" style="max-width:560px;margin:0 auto;text-align:left"><p><b>One step left.</b> People’s likes are already being counted. To see them here, update the Worker once:</p><ol style="margin:.8rem 0 0 1.1rem;line-height:1.9"><li>Cloudflare dashboard → <b>Workers &amp; Pages</b> → your worker</li><li><b>Edit code</b> → select all → paste in <code>worker.js</code> → <b>Deploy</b></li></ol></div>':'<p class="st-msg">Couldn’t load this.<br>'+esc(e.message)+'</p>'; return; }
+  const P=s.people||{}, all=window.KJTypes?KJTypes.join(C,await feedOnce()).all:[], T=id=>all.find(t=>t.id===id), name=id=>(T(id)||{name:id}).name;
+  if(!P.saw){ body.innerHTML='<p class="st-msg">Nobody has gone through the samples yet.<br>This fills up as people open a variety in the catalogue.</p>'; return; }
+  const rated=s.designs.filter(d=>d.shown>=ENOUGH).sort((a,b)=>b.liked/b.shown-a.liked/a.shown).slice(0,12), early=!rated.length, top=early?s.designs.filter(d=>d.liked).slice(0,12):rated;
+  const bars=(o,names)=>barList(Object.entries(o||{}).map(([k,n])=>({k,n})).sort((a,b)=>b.n-a.n),'k','n',k=>names[k]||k), pct=(a,b)=>Math.round(a/Math.max(1,b)*100)+'%';
+  body.innerHTML=`
+    <div class="st-kpis"><div class="st-kpi"><b>${P.saw}</b><span>Looked at samples</span></div><div class="st-kpi"><b>${P.liked}</b><span>Liked something</span></div><div class="st-kpi"><b>${P.whatsapp}</b><span>Went to WhatsApp</span></div><div class="st-kpi"><b>${P.instagram}</b><span>Went to Instagram</span></div><div class="st-kpi"><b>${P.number}</b><span>Left a number</span></div><div class="st-kpi"><b>${P.wholesale}</b><span>Wholesale</span></div></div>
+    <div class="st-card"><h4>${early?'Liked so far':'Most liked designs'}</h4><p class="ts-note">${early?`Too early to rank: no design has been shown to ${ENOUGH} people yet. Treat these as a first hint.`:`Out of everyone who was shown the design. Only designs shown to ${ENOUGH} people or more are ranked.`}</p>
+      <div class="ts-pics">${top.map(d=>{ const t=T(d.type), x=t&&t.pieces.find(y=>y.id===d.id); return `<div>${x?`<img src="${esc(x.photo)}" alt="" loading="lazy">`:'<i></i>'}<b>${early?d.liked+(d.liked===1?' like':' likes'):pct(d.liked,d.shown)}</b><small>${esc(name(d.type))}${x&&(x.title||x.ref)?'<br>'+esc(x.title||x.ref):''}<br>${d.liked} of ${d.shown}</small></div>`; }).join('')||'<p class="ts-note">No likes yet.</p>'}</div></div>
+    <div class="ts-two"><div class="st-card"><h4>Varieties people like</h4>${barList(s.types.filter(t=>t.liked).slice(0,10),'type','liked',(id,o)=>name(id)+' ('+pct(o.liked,o.shown)+' of those who looked)')}</div>
+    ${Object.entries(SAID).map(([k,[h,n]])=>`<div class="st-card"><h4>${h}</h4>${bars(s.answers[k],n)}</div>`).join('')}
+    <div class="st-card"><h4>By city</h4>${barList(s.cities,'city','n',(c,o)=>c+' · '+name(o.type))}</div></div>`;
+}
 async function renderStats(){
   const body=$('#statsBody'); if(!body) return;
   body.innerHTML='<p class="st-msg">Loading…</p>';
@@ -2282,11 +2323,24 @@ function renderCatBoxEditor(){
   bindInput('cbUrl',     cb,'url');
 }
 
+// one box per variety, whichever place the variety comes from
+let hpFeed=null; const feedOnce=()=>hpFeed||(hpFeed=api('/feed').catch(()=>null));
+async function renderInsta(){
+  const box=$('#igList'); if(!box||!window.KJTypes) return; const F=await feedOnce(), L=C.linkTree, all=KJTypes.join(C,F).all; if(!L.insta||typeof L.insta!=='object') L.insta={};
+  if(box.contains(document.activeElement)) return;
+  box.innerHTML=''; all.forEach((t,i)=>{
+    const row=el('div','ig-row'), l=el('label',null,esc(t.name)+' <small>'+t.pieces.length+(t.pieces.length===1?' photo':' photos')+'</small>'), inp=el('input'), a=el('a',null,'Open'); inp.type='text'; inp.id='ig'+i; l.htmlFor=inp.id; inp.value=L.insta[t.key]||''; inp.placeholder=(!L.insta[t.key]&&KJTypes.handle(t.insta))||'@page.name'; inp.autocapitalize='off'; inp.spellcheck=false; a.target='_blank'; a.rel='noopener';
+    const show=()=>{ const u=KJTypes.insta(inp.value), bad=inp.value.trim()&&!u; a.style.visibility=u?'visible':'hidden'; if(u) a.href=u; inp.setAttribute('aria-invalid',bad?'true':'false'); inp.style.borderColor=bad?'#f0a878':''; };
+    inp.addEventListener('input',()=>{ const v=inp.value.trim(); if(v) L.insta[t.key]=v; else delete L.insta[t.key]; markDirty(); show(); }); show(); row.append(l,inp,a); box.append(row);
+  });
+  if(!all.length) box.innerHTML='<p class="vs-note">Add a variety below first.</p>';
+}
 function renderLinkTree(){
   const list=$('#linkTreeList'); if(!list) return;
   if(!C.linkTree) C.linkTree={links:[]};
   const links=C.linkTree.links=C.linkTree.links||[];
-  bindInput('ltTitle',C.linkTree,'title'); bindInput('ltSub',C.linkTree,'sub');
+  if(C.linkTree.sub==='Pick a type to see the designs. Save the ones you like and send them to us together.') C.linkTree.sub=DEFAULTS.linkTree.sub;   // an earlier default that a save had kept
+  bindInput('ltTitle',C.linkTree,'title'); bindInput('ltSub',C.linkTree,'sub'); bindInput('ltSamples',C.linkTree,'samples'); renderInsta();
   list.innerHTML='';
   if(!links.length){
     list.innerHTML='<p style="text-align:center;color:rgba(243,234,215,.35);font-size:.75rem;padding:1.8rem 0">Nothing here yet. Press + Add a type to start.</p>';

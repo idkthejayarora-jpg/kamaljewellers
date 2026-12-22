@@ -205,7 +205,9 @@ window.KAMAL_DEFAULTS = {
   // elsewhere. catalogue.js joins these with the collections below and Karamkaro's designs when names match.
   linkTree:{
     title:"What are you looking for?",
-    sub:"Pick a type to see the designs. Save the ones you like and send them to us together.",
+    sub:"Pick a variety and tap the samples you like. We’ll take it from there.",
+    samples:6,        // how many photos of a variety a visitor is shown at first
+    insta:{},         // each variety's own Instagram page, by its plain name (varieties.js)
     links:[
       {id:"lt-collections", label:"Explore All Collections", url:"https://kamaljewellers.shop", images:[]},
       {id:"lt-catalogue",   label:"Full Catalogue",           url:"https://linktr.ee/kamaljewellers_instagram", images:[]},
