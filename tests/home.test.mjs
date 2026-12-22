@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const read = f => readFile(new URL(f, import.meta.url), 'utf8');
-const [page, defaults, studio] = await Promise.all(['./index.html', './content-defaults.js', './studio.html'].map(read));
+const [page, defaults, studio] = await Promise.all(['../index.html', '../site/shared/content-defaults.js', '../studio.html'].map(read));
 const window = {}; new Function('window', defaults)(window);
 const brand = window.KAMAL_DEFAULTS.brand, at = path => path.split('.').reduce((v, k) => (v == null ? v : v[k]), brand);
 
@@ -23,7 +23,7 @@ for (const p of paths.filter(p => !/\d/.test(p))) {
 }
 
 // the Worker: whatever goes wrong, the homepage still goes out
-const worker = (await import('data:text/javascript;base64,' + Buffer.from(await read('./worker.js')).toString('base64'))).default;
+const worker = (await import('data:text/javascript;base64,' + Buffer.from(await read('../worker/worker.js')).toString('base64'))).default;
 const html = () => new Response('<title data-t="google.title">Old</title>', { headers: { 'content-type': 'text/html; charset=utf-8', etag: '"1"' } });
 const env = json => ({ KV: { get: async () => json }, DB: { prepare: () => ({ first: async () => { throw new Error('no table'); } }) } });
 const err = console.error; console.error = () => {};

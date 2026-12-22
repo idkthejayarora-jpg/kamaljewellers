@@ -1,5 +1,5 @@
 // node motion.test.js — checks the "open now" parser against the real hours string.
-const {parseHours,statusAt}=require('./motion.js');
+const {parseHours,statusAt}=require('../site/shared/motion.js');
 const assert=require('assert');
 const h=parseHours('Mon – Sat · 11 AM – 8 PM');
 assert.deepStrictEqual(h,{days:[1,2,3,4,5,6],open:660,close:1200});

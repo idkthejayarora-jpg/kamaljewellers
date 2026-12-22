@@ -1,6 +1,6 @@
 /* ============================================================
    KAMAL JEWELLERS — default content (single source of truth)
-   Loaded by BOTH index.html (the site) and admin.html (editor).
+   Loaded by studio.html (the editor). The pages carry the same words themselves.
    The admin panel saves overrides to Supabase; the site merges
    those over these defaults. To change the live site, use the
    admin panel — not this file.

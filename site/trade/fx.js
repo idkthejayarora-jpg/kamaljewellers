@@ -3,7 +3,7 @@
 
    What it does
      · Hero: a ribbon of molten gold satin drawn in WebGL, on devices that can afford it.
-       Everyone else gets the CSS version in home.css (.blob / .silk: transform-only loops).
+       Everyone else gets the CSS version in trade.css (.blob / .silk: transform-only loops).
      · Reveals [data-r] as they scroll in (data-r="2" staggers by 2 × 90ms).
      · Fills [data-sparkle="N"] with N twinkles (half on .lite, none on .rm).
      · Pauses every CSS loop inside [data-loop] while it is off-screen (.off).
@@ -17,7 +17,7 @@
        comes back. The festival theme tints its light.
      · The floating nav turns to glass once the page scrolls (.nav.scrolled).
 
-   Tiers (html classes, see home.css)
+   Tiers (html classes, see trade.css)
      full   default
      .lite  set by the head script (≤4 GB memory, ≤4 cores, Save-Data, ?lite=1), by
             Studio → Motion: Calm, or here when the hero renders slower than ~22 fps.

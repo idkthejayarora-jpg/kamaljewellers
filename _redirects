@@ -1,0 +1,36 @@
+# Files moved into folders in December 2026. Their old addresses still work: WhatsApp, Google and
+# open tabs remember them. Pages never move; add a line here whenever a file that was public does.
+/film/*  /site/home/film/:splat  301
+/art.js  /site/shared/art.js  301
+/brand.css  /site/home/brand.css  301
+/brand.js  /site/home/brand.js  301
+/catalogue.css  /site/catalogue/catalogue.css  301
+/catalogue.js  /site/catalogue/catalogue.js  301
+/config.js  /site/shared/config.js  301
+/content-defaults.js  /site/shared/content-defaults.js  301
+/emblem.svg  /site/images/emblem.svg  301
+/festivals.js  /site/trade/festivals.js  301
+/film.js  /site/home/film.js  301
+/fx.js  /site/trade/fx.js  301
+/home.css  /site/trade/trade.css  301
+/home.js  /site/trade/trade.js  301
+/icon.svg  /site/images/icon.svg  301
+/logo-3d-600.webp  /site/trade/logo-3d-600.webp  301
+/logo-3d-back-600.webp  /site/trade/logo-3d-back-600.webp  301
+/logo-3d-back.webp  /site/trade/logo-3d-back.webp  301
+/logo-3d.webp  /site/trade/logo-3d.webp  301
+/logo.png  /site/images/logo.png  301
+/logo.svg  /site/images/logo.svg  301
+/logo3d.js  /site/trade/logo3d.js  301
+/look.js  /site/home/look.js  301
+/motion.js  /site/shared/motion.js  301
+/site.css  /site/studio/site.css  301
+/store.js  /site/trade/store.js  301
+/storefront.jpg  /site/images/storefront.jpg  301
+/tile-style.js  /site/studio/tile-style.js  301
+/track.js  /site/shared/track.js  301
+/varieties.js  /site/shared/varieties.js  301
+/admin  /old/admin.html  301
+/admin.html  /old/admin.html  301
+/index-old  /old/index-old.html  301
+/index-old.html  /old/index-old.html  301

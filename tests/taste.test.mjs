@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 const read = f => readFile(new URL(f, import.meta.url), 'utf8');
-const window = {}; new Function('window', await read('./varieties.js'))(window); const { join, insta, handle } = window.KJTypes;
+const window = {}; new Function('window', await read('../site/shared/varieties.js'))(window); const { join, insta, handle } = window.KJTypes;
 
 const C = { linkTree: { insta: { bridal: '@kamal.bridal', ring: 'instagram.com/kamal_rings/' }, links: [
   { label: 'Bridal Collection', url: 'https://wa.me/c/91', images: ['/a.jpg', '/b.jpg'] }, { label: 'Jhumkas', url: 'https://www.instagram.com/kamal.jhumka', images: [] },
@@ -16,7 +16,7 @@ assert.equal(by('Bridal Collection').insta, 'https://www.instagram.com/kamal.bri
 assert.notEqual(by('Done').id, 'done', 'the catalogue keeps #done for itself'); assert.deepEqual(extra.map(e => e[0]), ['WhatsApp Us', 'Full Catalogue']);
 assert.equal(insta('kamal.bridal'), 'https://www.instagram.com/kamal.bridal'); assert.equal(insta('not a page!'), ''); assert.equal(insta(''), ''); assert.equal(handle('https://www.instagram.com/kamal.bridal/?hl=en'), '@kamal.bridal'); assert.equal(handle('https://www.instagram.com/stories/highlights/1/'), '');
 
-const worker = (await import('data:text/javascript;base64,' + Buffer.from(await read('./worker.js')).toString('base64'))).default;
+const worker = (await import('data:text/javascript;base64,' + Buffer.from(await read('../worker/worker.js')).toString('base64'))).default;
 const ev = (session, label, city = 'Delhi') => ({ session, label, city }), rows = [
   ev('a', null), ev('a', 'shown:bridal:P1,P2'), ev('a', 'like:bridal:P1'), ev('a', 'unlike:bridal:P1'), ev('a', 'like:bridal:P1'), ev('a', 'like:bridal:P1'), ev('a', 'taste:who=me'), ev('a', 'taste:who=gift'), ev('a', 'taste:when=week'), ev('a', 'exit:whatsapp:bridal'), ev('a', 'exit:whatsapp:bridal'),
   ev('b', 'shown:bridal:P1,P3', 'Jaipur'), ev('b', 'like:bridal:P3', 'Jaipur'), ev('b', 'unlike:bridal:P3', 'Jaipur'), ev('b', 'exit:instagram:bridal', 'Jaipur'), ev('c', null), ev('d', 'taste:hack=<b>')];
