@@ -447,6 +447,30 @@ body{padding-top:52px}
 
 /* ---- Videos + catalogue-box editors ---- */
 .vs-form{max-width:900px;margin:0 auto}
+/* Homepage lines: form beside a live phone-sized preview */
+.sale-sec-edit.hp{max-width:1180px}
+.hp-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:2.4rem}
+.hp-view{display:none}
+@media(min-width:1180px){.hp-cols{grid-template-columns:minmax(0,1fr) 390px}.hp-view{display:block;position:sticky;top:76px;align-self:start}}
+.hp-view iframe{width:390px;height:min(76vh,780px);border:1px solid rgba(216,178,94,.34);border-radius:18px;background:#F6E9E4;display:block}
+.hp-grp{border-top:1px solid rgba(216,178,94,.2);padding:1.3rem 0 .7rem}
+.hp-grp h4,.hp-grp summary{font-size:1.15rem;font-weight:600;color:var(--gold-bright);margin:0 0 .9rem}
+.hp-grp summary{cursor:pointer}
+.hp-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:.6rem;align-items:start;margin-bottom:.6rem}
+.hp-row.name{grid-template-columns:minmax(0,.7fr) minmax(0,1.7fr)}
+.hp-row .mv{display:flex;gap:.3rem}
+.hp-row .mv button{width:40px;height:44px;border:1px solid rgba(216,178,94,.3);border-radius:8px;background:transparent;color:var(--gold-bright);font-size:1rem;cursor:pointer}
+.hp-row .mv button:disabled{opacity:.3;cursor:default}
+.hp-row textarea{min-height:46px}
+@media(max-width:700px){.hp-row,.hp-row.name{grid-template-columns:minmax(0,1fr);border-left:2px solid rgba(216,178,94,.25);padding-left:.8rem;margin-bottom:1.1rem}}
+.gp{background:#fff;color:#4d5156;border-radius:12px;padding:1.1rem 1.2rem;margin:0 0 1.4rem;font:400 14px/1.55 Arial,sans-serif;max-width:640px;overflow-wrap:anywhere}
+.gp *{font-family:Arial,sans-serif!important}
+.gp-site{display:flex;gap:.7rem;align-items:center;color:#202124}.gp-site img{width:28px;height:28px;border-radius:50%;object-fit:contain;background:#f1f3f4}
+.gp-site small{display:block;font-size:12px;line-height:1.3;color:#4d5156}
+.gp b{display:block;font-weight:400;font-size:20px;line-height:1.3;color:#1a0dab;margin:.5rem 0 .2rem}.gp p{margin:0}
+.gp.wa{max-width:360px;padding:0 0 .8rem;overflow:hidden;margin-top:2.2rem;background:#f0f2f5}.gp.wa img{width:100%;display:block}
+.gp.wa b,.gp.wa p,.gp.wa small{padding:0 .9rem}.gp.wa b{color:#111b21;font-size:15px;font-weight:600}.gp.wa p{font-size:13px}.gp.wa small{color:#667781}
+.hp-count{float:right;letter-spacing:0;text-transform:none;opacity:.8}.hp-count.over{color:#f0a878;opacity:1}
 .vs-two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
 @media(max-width:700px){.vs-two{grid-template-columns:1fr}}
 .vs-col{border:1px solid rgba(216,178,94,.22);border-radius:12px;background:rgba(255,255,255,.04);padding:1rem}
@@ -668,6 +692,7 @@ body.is-dirty #saveBtn{animation:savePulse 2.2s ease-out infinite}
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
   <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/></symbol>
@@ -689,15 +714,18 @@ body.is-dirty #saveBtn{animation:savePulse 2.2s ease-out infinite}
   <span class="state" id="state"></span>
   <!-- Stamped by stamp-css-version.py on every build. If this doesn't match
        the newest deploy, you're looking at a cached page — reload. -->
-  <span class="build" id="buildStamp" title="Build this page was loaded from — reload if it looks old">build 03 Dec 07:21</span>
+  <span class="build" id="buildStamp" title="Build this page was loaded from — reload if it looks old">build 22 Dec 06:08</span>
   <a class="ebtn ghost" href="index.html" target="_blank">View site</a>
   <button class="ebtn" id="saveBtn">Save</button>
 </div>
 
 <!-- ===== SECTION RAIL ===== -->
 <nav class="rail" id="rail" aria-label="Studio sections">
-  <div class="rail-grp">Site</div>
-  <button type="button" data-jump="studioHero"><svg aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Hero</span></button>
+  <div class="rail-grp">Homepage</div>
+  <button type="button" data-jump="homeEdit"><svg aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Homepage lines</span></button>
+  <button type="button" data-jump="googleEdit"><svg aria-hidden="true"><use href="#i-search"/></svg><span class="lbl">Google preview</span></button>
+  <div class="rail-grp">Trade, shop, catalogue</div>
+  <button type="button" data-jump="studioHero"><svg aria-hidden="true"><use href="#i-box"/></svg><span class="lbl">Trade page top</span></button>
   <button type="button" data-jump="collections"><svg aria-hidden="true"><use href="#i-grid"/></svg><span class="lbl">Collections</span></button>
   <button type="button" id="jumpSaleBtn" data-jump="saleSecEdit"><svg aria-hidden="true"><use href="#i-tag"/></svg><span class="lbl">Flash sale</span></button>
   <button type="button" id="jumpVideoBtn" data-jump="videoEdit"><svg aria-hidden="true"><use href="#i-play"/></svg><span class="lbl">Videos</span></button>
@@ -716,6 +744,34 @@ body.is-dirty #saveBtn{animation:savePulse 2.2s ease-out infinite}
 </nav>
 
 <div class="ed-hint" id="edHint"></div>
+
+<!-- ===== HOMEPAGE: every line of index.html (content.brand) ===== -->
+<section class="sale-sec-edit hp" id="homeEdit">
+  <div class="head">
+    <h3>Homepage</h3>
+    <div class="eyebrow">Every line on kamaljewellers.shop. Leave a line empty to hide it. Press Save to put your changes live.</div>
+  </div>
+  <div class="hp-cols">
+    <div class="vs-form" id="hpForm"></div>
+    <div class="hp-view">
+      <iframe id="hpFrame" title="Preview of the homepage" loading="lazy"></iframe>
+      <p class="vs-note">Preview with your unsaved changes, without the 3D.</p>
+    </div>
+  </div>
+</section>
+<section class="sale-sec-edit" id="googleEdit">
+  <div class="head">
+    <h3>Google preview</h3>
+    <div class="eyebrow">What people see when kamaljewellers.shop comes up in a search, or is sent on WhatsApp</div>
+  </div>
+  <div class="vs-form">
+    <div class="gp" aria-hidden="true"><div class="gp-site"><img src="logo.png?v=6c46df24f6" alt=""><span>Kamal Jewellers<small>https://kamaljewellers.shop</small></span></div><b id="gpTitle"></b><p id="gpText"></p></div>
+    <div id="gpForm"></div>
+    <p class="vs-note">Google picks up a change the next time it visits, usually within days. To ask for it sooner, open <a href="https://search.google.com/search-console" target="_blank" rel="noopener">Search Console</a>, paste the homepage address and choose Request indexing. Google sometimes writes its own title or description instead of using yours.</p>
+    <div class="gp wa" aria-hidden="true"><img src="film/share.jpg" alt=""><b id="waTitle"></b><p id="waText"></p><small>kamaljewellers.shop</small></div>
+    <div id="waForm"></div>
+  </div>
+</section>
 
 <!-- ===== SITE REPLICA (rendered by JS) ===== -->
 <div id="studioHero">
@@ -968,7 +1024,7 @@ body.is-dirty #saveBtn{animation:savePulse 2.2s ease-out infinite}
 
 <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
 <script src="config.js"></script>
-<script src="content-defaults.js?v=3cbf30e61d"></script>
+<script src="content-defaults.js?v=ef22c59dde"></script>
 <script src="motion.js?v=ea343d47ac"></script>
 <script>
 /* ============================================================
@@ -2059,6 +2115,85 @@ $('#stRange')?.addEventListener('click',e=>{
   renderStats();
 });
 
+/* ── Homepage lines + Google preview ────────────────────────── */
+// C.brand holds every line of index.html; each key is a data-t slot there (see content-defaults.js).
+const BRAND0=JSON.stringify(DEFAULTS.brand||{});   // a copy: until the first save C.brand is the defaults object itself, and typing changes it
+let hpReady=false, hpAt='';
+function hpSend(at){
+  const f=$('#hpFrame'); if(!hpReady||!f.contentWindow) return;
+  f.contentWindow.postMessage({kjBrand:JSON.parse(JSON.stringify(C.brand)), at:at||''}, location.origin);
+}
+addEventListener('message',e=>{ if(e.origin===location.origin && e.source===$('#hpFrame').contentWindow && e.data==='kj-ready'){ hpReady=true; hpSend(hpAt); } });
+// One field. opts: area (rows), max (soft length, counted), at (part of the page to show in the preview)
+function hpField(label,obj,key,opts={}){
+  const f=el('div','fld'), l=el('label',null,esc(label)), i=el(opts.area?'textarea':'input');
+  const id='hp'+(hpField.n=(hpField.n||0)+1); i.id=id; l.htmlFor=id;
+  if(opts.area) i.rows=opts.area; else i.type='text';
+  i.value=obj[key]==null?'':obj[key];
+  const count=opts.max?el('span','hp-count'):null; if(count) l.appendChild(count);
+  const tally=()=>{ if(count){ const n=i.value.trim().length; count.textContent=n+' of about '+opts.max+' letters'; count.classList.toggle('over',n>opts.max); } };
+  i.addEventListener('input',()=>{ obj[key]=i.value.replace(/\s+$/,''); markDirty(); tally(); (opts.then||hpSend)(); });
+  if(opts.at) i.addEventListener('focus',()=>{ if(hpAt!==opts.at){ hpAt=opts.at; hpSend(hpAt); } });
+  tally(); f.append(l,i); return f;
+}
+function renderHomeEditor(){
+  const B=C.brand, D=JSON.parse(BRAND0), form=$('#hpForm'); if(!B||!form) return;
+  form.innerHTML='';
+  const group=(title,at,...fields)=>{ const g=el('div','hp-grp'); g.append(el('h4',null,title),...fields); form.append(g); return g; };
+  const F=(label,obj,key,at,area)=>hpField(label,obj,key,{at,area});
+  group('Opening', '', F('Big line (Enter starts a new row)',B.open,'line','#film',3), F('Small line under it',B.open,'sub','#film'), F('Line over the open lotus',B.wear,'line','#wear'));
+  group('Yes, it’s artificial', '', F('Heading',B.yes,'line','#yes'), F('First paragraph',B.yes,'p1','#yes',3), F('Second paragraph',B.yes,'p2','#yes',4));
+
+  // the overheard lines: any number, in any order
+  const said=group('Overheard',''), rows=el('div'); said.append(rows);
+  const drawSaid=()=>{
+    rows.innerHTML='';
+    B.said.forEach((x,i)=>{
+      const row=el('div','hp-row'), mv=el('div','mv');
+      const b=(t,label,off,fn)=>{ const k=el('button',null,t); k.type='button'; k.setAttribute('aria-label',label); k.disabled=off; k.onclick=()=>{ fn(); markDirty(); drawSaid(); hpSend('#out'); }; mv.append(k); };
+      b('↑','Move line '+(i+1)+' up',i===0,()=>B.said.splice(i-1,0,B.said.splice(i,1)[0]));
+      b('↓','Move line '+(i+1)+' down',i===B.said.length-1,()=>B.said.splice(i+1,0,B.said.splice(i,1)[0]));
+      b('✕','Remove line '+(i+1),false,()=>B.said.splice(i,1));
+      row.append(F('Line '+(i+1),x,'q','#places li:nth-child('+(i+1)+')'), F('Who, or where',x,'who','#places li:nth-child('+(i+1)+')'), mv); rows.append(row);
+    });
+  };
+  drawSaid();
+  const add=el('button','mini-ed','+ Add a line'); add.type='button'; add.onclick=()=>{ B.said.push({q:'',who:''}); markDirty(); drawSaid(); rows.lastChild.querySelector('input').focus(); }; said.append(add);
+
+  const names=group('Jewellery names','',F('Heading',B.names,'line','#words'),F('Line beside it',B.names,'sub','#words',2));
+  B.names.list.forEach((x,i)=>{ const row=el('div','hp-row name'); row.append(F('Name '+(i+1),x,'n','#dl > div:nth-child('+(i+1)+')'),F('What it is',x,'t','#dl > div:nth-child('+(i+1)+')',2)); names.append(row); });
+  names.append(el('p','vs-note','Each name keeps its own drawing, so change the words but keep the piece in the same place. Empty a name to hide it.'));
+
+  const ideas={get t(){ return B.poster.ideas.join('\n'); }, set t(v){ B.poster.ideas=v.split('\n').map(x=>x.trim()).filter(Boolean); }};
+  group('Poster maker','',F('Heading',B.poster,'line','#poster'),F('Line under it',B.poster,'sub','#poster',2),F('Label above the box',B.poster,'label','#maker'),F('Line already in the box',B.poster,'start','#poster'),F('Suggestions, one on each row',ideas,'t','#maker',4));
+  group('Visit and footer','',F('Heading on the photographs from the shop',B.real,'line','#visit'),F('Heading under 132',B.visit,'line','#visit h2'),F('How to find you',B.visit,'find','#visit h2'),F('Small print at the bottom',B.foot,'line','footer',3),
+    el('p','vs-note','Phone numbers, WhatsApp, Instagram and the map link are in Settings. Address and hours are in Storefront.'));
+
+  const more=el('details','hp-grp'); more.append(el('summary',null,'Menu and buttons'), el('p','vs-note','An empty box here goes back to the original word.'));
+  const grid=el('div','vs-two'); const L=(o,k,t,at)=>grid.append(F(t,o,k,at));
+  L(B.menu,'out','Menu 1','#film'); L(B.menu,'words','Menu 2','#film'); L(B.menu,'poster','Menu 3','#film'); L(B.menu,'visit','Menu 4','#film');
+  L(B.small,'push','Button under the jhumka','#out'); L(B.small,'colour','Poster: colour','#maker'); L(B.small,'photo','Poster: add photo','#maker'); L(B.small,'note','Poster: photo note','#maker');
+  L(B.small,'save','Poster: save','#maker'); L(B.small,'share','Poster: share','#maker'); L(B.small,'address','Address label','#visit h2'); L(B.small,'hours','Hours label','#visit h2');
+  L(B.small,'call','Call label','#visit h2'); L(B.small,'follow','Follow label','#visit h2'); L(B.small,'map','Directions button','#visit h2'); L(B.small,'wa','WhatsApp button','#visit h2');
+  L(B.small,'trade','Footer link to the trade page','footer'); L(B.small,'catalogue','Footer link to the catalogue','footer');
+  more.append(grid); form.append(more);
+
+  const back=el('button','mini-ed','Put back the original lines'); back.type='button'; back.style.marginTop='1rem';
+  back.onclick=()=>{ if(!confirm('Replace every homepage line, and the Google text, with the original wording? Nothing goes live until you press Save.')) return; C.brand=JSON.parse(BRAND0); markDirty(); renderHomeEditor(); };
+  form.append(back);
+
+  // what Google and WhatsApp show
+  const cut=(t,n)=>t.length>n?t.slice(0,n).replace(/\s+\S*$/,'')+' …':t, or=(v,d)=>(v||'').trim()||d;
+  const show=()=>{
+    $('#gpTitle').textContent=cut(or(B.google.title,D.google.title),60); $('#gpText').textContent=cut(or(B.google.text,D.google.text),155);
+    $('#waTitle').textContent=cut(or(B.share.title,D.share.title),65); $('#waText').textContent=cut(or(B.share.text,D.share.text),110);
+  };
+  $('#gpForm').replaceChildren(hpField('Title on Google',B.google,'title',{max:60,then:show}),hpField('Description on Google',B.google,'text',{area:3,max:155,then:show}));
+  $('#waForm').replaceChildren(hpField('Title on WhatsApp and Instagram',B.share,'title',{max:65,then:show}),hpField('Description on WhatsApp and Instagram',B.share,'text',{area:2,max:110,then:show}));
+  show();
+  const fr=$('#hpFrame'); if(!fr.getAttribute('src') && matchMedia('(min-width:1180px)').matches) fr.src='index.html?fx=off&edit=1'; else hpSend();
+}
+
 /* ── Homepage videos + catalogue box ────────────────────────── */
 // Small helper: keep an <input> in sync with a field on a content object.
 // Uses .oninput (not addEventListener) so re-rendering replaces the handler
@@ -2393,7 +2528,8 @@ function renderDrawer(){
   b.appendChild(g);
   // SEO
   if(!C.seo) C.seo={title:'',description:''};
-  g=el('div','dgroup'); g.appendChild(el('h3',null,'SEO — Google & sharing'));
+  g=el('div','dgroup'); g.appendChild(el('h3',null,'Google text for the trade page'));
+  { const n=el('p',null,'Only for /trade.html. The homepage has its own under Google preview.'); n.style.cssText='font-size:.8rem;color:rgba(243,234,215,.6);margin-bottom:.8rem'; g.appendChild(n); }
   g.appendChild(dfield('Page title', C.seo,'title'));
   g.appendChild(dfield('Meta description', C.seo,'description',true));
   b.appendChild(g);
@@ -2871,7 +3007,7 @@ function railSpy(){
 addEventListener('scroll',()=>{ if(!spyRaf) spyRaf=requestAnimationFrame(railSpy); },{passive:true});
 
 /* ── Boot ───────────────────────────────────────────────────── */
-function renderAll(){ renderChrome(); renderGrid(); renderReviews(); renderSale(); renderVideoEditor(); renderCatBoxEditor(); renderLinkTree(); renderStore(); renderMotionEditor(); applyTileStyle(C); }
+function renderAll(){ renderHomeEditor(); renderChrome(); renderGrid(); renderReviews(); renderSale(); renderVideoEditor(); renderCatBoxEditor(); renderLinkTree(); renderStore(); renderMotionEditor(); applyTileStyle(C); }
 function tokenExpired(token){
   try{
     const p=JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));

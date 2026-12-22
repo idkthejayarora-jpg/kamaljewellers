@@ -5,7 +5,7 @@ different ways**. Most confusion comes from expecting one to carry the other.
 
 | What | Where it runs | How it updates |
 |---|---|---|
-| `index.html`, `shop.html`, `product.html`, `catalogue/`, `studio.html`, `home.css`, `store.js`, `home.js`, `track.js` | GitHub Pages | **Automatic** on `git push` |
+| `index.html`, `brand.css`, `brand.js`, `film.js`, `film/`, `trade.html`, `shop.html`, `product.html`, `catalogue/`, `studio.html`, `home.css`, `store.js`, `home.js`, `track.js` | GitHub Pages | **Automatic** on `git push` |
 | `worker.js` | Cloudflare Worker | **Manual** — Pages does not serve it |
 
 So pushing to GitHub updates the website but **never** the Worker. Anything
@@ -46,6 +46,8 @@ Needed after any edit to `worker.js`.
 1. Cloudflare dashboard → **Workers & Pages** → your worker
 2. **Edit code**
 3. Select all, paste the full contents of `worker.js`, **Deploy**
+4. Once only, for the homepage lines: **Settings → Domains & Routes → Add → Route**, zone `kamaljewellers.shop`,
+   route `kamaljewellers.shop/` (with the slash, no star), failure mode **Fail open**. Do this after step 3.
 
 Sanity check — this returns `401` on the old Worker and `200` on the new one,
 because `/api/track` is public only in the current code:
@@ -107,7 +109,53 @@ stack is Cloudflare Workers + D1 + KV + R2, all on free tiers.
 
 ---
 
-## The site (black & gold, Dec 2026)
+## The brand site (homepage)
+
+`/` is a publicity site built on one line, **The bank has enough jewellery**:
+fine jewellery sits in a locker, artificial jewellery gets worn. The copy is English only, in lines a person
+would actually say; keep new ones in that voice. It has no prices, bag, popup or lead form. The homepage it
+replaced is now `/trade.html`, linked in the footer as "For shops and wholesale", so launch-list and
+wholesale leads still reach Karamkaro. Shop, product and catalogue pages link there.
+
+| File | What it is |
+|---|---|
+| `index.html`, `brand.css`, `brand.js` | the page, its look, its behaviour (words, poster maker, scroll) |
+| `film/scene.js` → `film.js` | the 3D locker wall, lotus and jhumka (three.js) |
+| `film/*.webp`, `film/share.jpg` | stills: first paint, no-GPU fallback, poster art, link preview |
+
+**Colours:** pearl white, porcelain, champagne and gold, as tokens at the top of `brand.css` (`--foil` is the gold
+used on large type). 
+**The logo** is `logo.png`. Its vector copies are traced from it (99% match), never redrawn: `logo.svg` in the original
+colours, `emblem.svg` in warm gold for light backgrounds (footer), `icon.svg` for the browser tab, the `#logo` symbol in
+`index.html` (menu and poster), and the outlines in `logo3d/scene.js` (the medallion). If the logo changes, retrace all five.
+
+**Changing the words:** Studio → **Homepage lines** edits every line, with a preview beside it on a wide screen.
+**Google preview** holds the title and description for Google, and the ones for WhatsApp and Instagram. All of it is
+saved in `content.brand`. Each line is a `data-t` slot in `index.html`; `content-defaults.js` carries the same
+wording for Studio, and `node brand.test.mjs` fails if the two differ. Type gets smaller by itself when a line is
+long. The number 132 and the brand name are fixed (132 is part of the 3D).
+
+**The Worker writes those lines into the homepage** (`handleHome` in `worker.js`, route `kamaljewellers.shop/`), because
+WhatsApp and Instagram do not run scripts. Until the Worker is updated and that route exists, the page and Google
+still get the saved lines from `brand.js`, but WhatsApp shows the wording in `index.html`. If the Worker fails, the
+page goes out as it is on GitHub Pages. Links with something after the address, such as `/?utm_source=x`, do not
+match the route and work the same as before.
+
+**Still from Studio / Karamkaro:** address, hours, phones, WhatsApp, Instagram, map link, the shop photo
+(first store image), Motion: Off, and real photographs from the feed or link page (the strip appears once
+there are three; no names or prices). **Not used on `/` any more:** trade page top, trade page Google text, announcement,
+festivals, reviews, videos, welcome popup, sale and launch settings. Those now act on `/trade.html`.
+
+**Rebuilding the 3D:** `cd logo3d && npm install && cd ..`, then `node film/build.mjs && node film/stills.mjs`
+(Playwright with Chromium), then `python3 stamp-css-version.py`.
+
+**Who gets the 3D:** devices with a real GPU, without Save-Data or reduced motion. Everyone else gets the
+stills and the same words. Test with `?fx=gl` or `?fx=off`. Slow devices drop to a lower resolution.
+Frame rate has not been measured on a real phone.
+
+---
+
+## The trade, shop and catalogue pages (black & gold, Dec 2026)
 
 Pitch black, liquid gold and glass. The gold is a light champagne gold (`--g1`…`--g5`,
 `--liquid`, `--satin` in `home.css`; the medallion's own golds are at the top of
@@ -120,7 +168,7 @@ fill light instead of recolouring the site.
 
 | Page | Files |
 |---|---|
-| Homepage `/` | `index.html`, `home.js` |
+| Trade page `/trade.html` (the homepage until Dec 2026) | `trade.html`, `home.js` |
 | Sale listing `/shop.html` (filters, sort) | `shop.html` |
 | Sale product page `/product.html?id=…` | `product.html` |
 | Catalogue `/catalogue` (Instagram bio link) | `catalogue/index.html` |
@@ -136,7 +184,7 @@ pieces → buttons. Festivals fill the kicker, the occasion and the line from `f
 long occasion (Guru Nanak Jayanti) shrinks to fit its column rather than wrapping. Beneath it,
 the trust row: the shop, online, today's hours, the address, each with a label.
 
-**Homepage order:** hero (3D emblem, trust row) → launch board → collections → latest
+**Trade page order:** hero (3D emblem, trust row) → launch board → collections → latest
 designs → ranges → wholesale → video → reviews → visit (the real shop photo, address,
 hours) → closing call to action. There is no announcement bar: Studio's announcement
 appears as the pill above the hero heading. The nav floats over the hero and turns to

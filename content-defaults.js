@@ -6,7 +6,96 @@
    admin panel — not this file.
    ============================================================ */
 window.KAMAL_DEFAULTS = {
-  // SEO — what Google & social shares show
+  // The homepage (index.html), line by line. Studio → Homepage edits these. Each key is a data-t slot in
+  // the page, which carries the same words for the first paint; brand.test.mjs fails if the two drift apart.
+  brand:{
+    google:{
+      title:"Kamal Jewellers, Sadar Bazar: artificial jewellery in Delhi",
+      text:"Artificial jewellery from Sadar Bazar, Delhi. Jhumka, kundan, chandbali, maang tikka. Shop 132, Main Road."
+    },
+    share:{
+      title:"The bank has enough jewellery.",
+      text:"Kamal Jewellers. Artificial jewellery, Sadar Bazar, Delhi."
+    },
+    menu:{
+      out:"Overheard",
+      words:"Names",
+      poster:"Poster",
+      visit:"Visit"
+    },
+    wear:{
+      line:"Wear this one."
+    },
+    open:{
+      line:"The bank\nhas enough\njewellery.",
+      sub:"Kamal Jewellers. Artificial jewellery from Sadar Bazar, Delhi."
+    },
+    yes:{
+      line:"Yes, it’s artificial.",
+      p1:"Someone at the wedding will ask if it’s real. Say it’s from Sadar. The next question will be which shop.",
+      p2:"The family set lives in the bank. It comes out twice a year and somebody’s aunt holds the bag all night. This one you can lend your cousin. You can forget it at the hotel and only be a little upset."
+    },
+    small:{
+      push:"Give it a push",
+      colour:"Colour",
+      photo:"Add your photo",
+      note:"The photo stays on your phone. It isn’t uploaded.",
+      save:"Save poster",
+      share:"Share",
+      address:"Address",
+      hours:"Hours",
+      call:"Call",
+      follow:"Follow",
+      map:"Get directions",
+      wa:"WhatsApp",
+      trade:"For shops and wholesale",
+      catalogue:"Catalogue"
+    },
+    said:[
+      {q:"Mum, relax. It’s artificial.", who:"At the door, already late"},
+      {q:"Can I just keep this one?", who:"Your sister, already wearing it"},
+      {q:"One more. You cut my earring out.", who:"Outside the wedding hall"},
+      {q:"Yes, I’m coming by metro. Why?", who:"On the phone to your aunt"},
+      {q:"You tell me if it’s real.", who:"To a stranger in the lift"},
+      {q:"I’m not telling you which shop.", who:"To your best friend"}
+    ],
+    real:{
+      line:"Some of what’s at the shop"
+    },
+    names:{
+      line:"Show me that one.",
+      sub:"That works fine at our counter. It’s quicker if you know the name.",
+      list:[
+        {n:"Jhumka", t:"Bell-shaped earring with beads along the bottom. It should swing when you turn your head."},
+        {n:"Kundan", t:"Stones set by hand in thin gold foil. In artificial kundan it’s glass and plated metal."},
+        {n:"Meenakari", t:"Coloured enamel on metal. Turn the piece over. Sometimes the back is nicer than the front."},
+        {n:"Polki", t:"Uncut diamond, kept close to the shape it was found in. Ours is made to look like it. It isn’t diamond."},
+        {n:"Chandbali", t:"Named after the moon. A crescent, usually with pearls hanging off the bottom."},
+        {n:"Haathphool", t:"Sits on the back of your hand, chained to your rings and a bracelet. Eat first, then put it on."},
+        {n:"Maang tikka", t:"Hooks into your parting and sits on the forehead. Get someone else to pin it. You’ll never get it straight yourself."}
+      ]
+    },
+    poster:{
+      line:"Write your own line.",
+      sub:"Whatever you’d say. It comes out as a poster, the right size for Instagram.",
+      label:"Your line",
+      start:"Mum, relax. It’s artificial.",
+      ideas:[
+        "I’m not telling you which shop.",
+        "You cut my earring out.",
+        "Yes, I’m coming by metro. Why?",
+        "Can I just keep this one?"
+      ]
+    },
+    visit:{
+      line:"Main Road, Sadar Bazar",
+      find:"Brown board, right next to American Tourister."
+    },
+    foot:{
+      line:"Kamal means lotus, which is why there’s one in the logo. The big lotus and jhumka on this page are drawings, so please don’t ask for them at the counter."
+    }
+  },
+  // SEO of /trade.html. The homepage has its own, in brand.google and brand.share.
   seo:{
     title:"Kamal Jewellers — Bridal, Kundan & Polki Jewellery · Sadar Bazar, Delhi",
     description:"Kamal Jewellers, Sadar Bazar, Delhi. Handcrafted bridal, kundan & polki, statement earrings and the viral pieces breaking the internet — made to bring out your inner radiance."

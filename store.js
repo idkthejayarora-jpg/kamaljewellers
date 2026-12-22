@@ -227,7 +227,7 @@ function board(opts = {}) {
         <a class="btn" href="https://wa.me/?text=${encodeURIComponent('Kamal Jewellers from Sadar Bazar is opening its online boutique. Join the launch list: ' + shareUrl('share'))}" target="_blank" rel="noopener" data-track="waitlist-share">Tell a friend</a>
       </div>
     </div>
-    <p class="board-alt">The shop in Sadar Bazar is open today · <a href="${esc(ask)}" target="_blank" rel="noopener" data-track="board-whatsapp">${opts.piece ? 'Ask about this piece' : 'WhatsApp us'}</a> · <a href="/#visit">Visit us</a></p>
+    <p class="board-alt">The shop in Sadar Bazar is open today · <a href="${esc(ask)}" target="_blank" rel="noopener" data-track="board-whatsapp">${opts.piece ? 'Ask about this piece' : 'WhatsApp us'}</a> · <a href="/trade.html#visit">Visit us</a></p>
   </div>`;
 }
 let cdTimer = 0;
