@@ -1,7 +1,7 @@
-# Kamal Jewellers — Immersive Site + Admin
+# Kamal Jewellers
 
-An immersive, water-wave single-page site for Kamal Jewellers (Sadar Bazar, Delhi),
-with a self-serve admin panel for editing text, managing photos, and reading enquiries.
+The website of Kamal Jewellers (Sadar Bazar, Delhi), with a self-serve admin panel
+for editing text, managing photos and reading enquiries.
 
 > **Deploying?** See **[DEPLOY.md](DEPLOY.md)**. The website updates automatically
 > on push, but `worker.js` must be deployed by hand in the Cloudflare dashboard —
@@ -10,8 +10,9 @@ with a self-serve admin panel for editing text, managing photos, and reading enq
 >
 > **Leads → Karamkaro:** see **[ERP-INTEGRATION.md](ERP-INTEGRATION.md)**.
 
-- **Public site:** `index.html` — Lenis liquid scroll, WebGL molten-gold hero, SVG ripple
-  transitions, 10 collections, glassmorphism reviews, floating "Enquire" widget.
+- **Homepage:** `index.html`, `brand.css`, `brand.js`, `film.js`. The brand site, "Not for the locker."
+  It sells nothing: no prices, bag or lead forms. See "The brand site" in DEPLOY.md.
+- **Trade page:** `trade.html`. The previous homepage, with the launch list, collections and wholesale form.
 - **Admin panel:** `admin.html` — password login, content editor, photo upload with
   cropping, enquiry inbox.
 - **Backend:** Supabase (free) — content + enquiries (Postgres) and photos (Storage),

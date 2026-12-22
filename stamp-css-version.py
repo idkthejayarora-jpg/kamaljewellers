@@ -28,14 +28,15 @@ root = pathlib.Path(__file__).parent
 # (file, attribute, name as written in the HTML)
 ASSETS = [("site.css", "href", "site.css"), ("motion.js", "src", "motion.js"),
           ("content-defaults.js", "src", "content-defaults.js"),
-          ("home.css", "href", "home.css"), ("home.js", "src", "home.js"),
+          ("home.css", "href", "home.css"),
+          ("brand.css", "href", "brand.css"), ("brand.js", "src", "brand.js"), ("film.js", "*", "film.js"), ("home.js", "src", "home.js"),
           ("store.js", "src", "store.js"), ("logo.png", "src", "logo.png"),
           # the motion layer and the 3D emblem (fx.js loads it from data-logo3d) with its stills;
           # "*" stamps the name wherever it stands in an attribute, srcset lists included
           ("fx.js", "src", "fx.js"), ("logo3d.js", "*", "logo3d.js"),
           ("logo-3d.webp", "*", "logo-3d.webp"), ("logo-3d-600.webp", "*", "logo-3d-600.webp"),
           ("logo-3d-back.webp", "*", "logo-3d-back.webp"), ("logo-3d-back-600.webp", "*", "logo-3d-back-600.webp")]
-PAGES = [root / "index.html", root / "shop.html", root / "studio.html",
+PAGES = [root / "index.html", root / "trade.html", root / "shop.html", root / "studio.html",
          root / "product.html", root / "catalogue" / "index.html", root / "index-old.html", root / "admin.html"]
 
 for name, _, _ in ASSETS:

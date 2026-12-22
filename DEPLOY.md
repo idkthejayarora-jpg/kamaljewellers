@@ -5,7 +5,7 @@ different ways**. Most confusion comes from expecting one to carry the other.
 
 | What | Where it runs | How it updates |
 |---|---|---|
-| `index.html`, `shop.html`, `product.html`, `catalogue/`, `studio.html`, `home.css`, `store.js`, `home.js`, `track.js` | GitHub Pages | **Automatic** on `git push` |
+| `index.html`, `brand.css`, `brand.js`, `film.js`, `film/`, `trade.html`, `shop.html`, `product.html`, `catalogue/`, `studio.html`, `home.css`, `store.js`, `home.js`, `track.js` | GitHub Pages | **Automatic** on `git push` |
 | `worker.js` | Cloudflare Worker | **Manual** — Pages does not serve it |
 
 So pushing to GitHub updates the website but **never** the Worker. Anything
@@ -107,7 +107,34 @@ stack is Cloudflare Workers + D1 + KV + R2, all on free tiers.
 
 ---
 
-## The site (black & gold, Dec 2026)
+## The brand site (homepage)
+
+`/` is a publicity site built on one line, **Not for the locker**: fine jewellery lives in a bank
+locker, artificial jewellery goes out. It has no prices, bag, popup or lead form. The homepage it
+replaced is now `/trade.html`, linked in the footer as "For shops and wholesale", so launch-list and
+wholesale leads still reach Karamkaro. Shop, product and catalogue pages link there.
+
+| File | What it is |
+|---|---|
+| `index.html`, `brand.css`, `brand.js` | the page, its look, its behaviour (words, poster maker, scroll) |
+| `film/scene.js` → `film.js` | the 3D locker wall, lotus and jhumka (three.js) |
+| `film/*.webp`, `film/share.jpg` | stills: first paint, no-GPU fallback, poster art, link preview |
+
+**Still from Studio / Karamkaro:** address, hours, phones, WhatsApp, Instagram, map link, the shop photo
+(first store image), Motion: Off, and real photographs from the feed or link page (the strip appears once
+there are three; no names or prices). **Not used on `/` any more:** hero text, SEO text, announcement,
+festivals, reviews, videos, welcome popup, sale and launch settings. Those now act on `/trade.html`.
+
+**Rebuilding the 3D:** `cd logo3d && npm install && cd ..`, then `node film/build.mjs && node film/stills.mjs`
+(Playwright with Chromium), then `python3 stamp-css-version.py`.
+
+**Who gets the 3D:** devices with a real GPU, without Save-Data or reduced motion. Everyone else gets the
+stills and the same words. Test with `?fx=gl` or `?fx=off`. Slow devices drop to a lower resolution.
+Frame rate has not been measured on a real phone.
+
+---
+
+## The trade, shop and catalogue pages (black & gold, Dec 2026)
 
 Pitch black, liquid gold and glass. The gold is a light champagne gold (`--g1`…`--g5`,
 `--liquid`, `--satin` in `home.css`; the medallion's own golds are at the top of
@@ -120,7 +147,7 @@ fill light instead of recolouring the site.
 
 | Page | Files |
 |---|---|
-| Homepage `/` | `index.html`, `home.js` |
+| Trade page `/trade.html` (the homepage until Dec 2026) | `trade.html`, `home.js` |
 | Sale listing `/shop.html` (filters, sort) | `shop.html` |
 | Sale product page `/product.html?id=…` | `product.html` |
 | Catalogue `/catalogue` (Instagram bio link) | `catalogue/index.html` |
@@ -136,7 +163,7 @@ pieces → buttons. Festivals fill the kicker, the occasion and the line from `f
 long occasion (Guru Nanak Jayanti) shrinks to fit its column rather than wrapping. Beneath it,
 the trust row: the shop, online, today's hours, the address, each with a label.
 
-**Homepage order:** hero (3D emblem, trust row) → launch board → collections → latest
+**Trade page order:** hero (3D emblem, trust row) → launch board → collections → latest
 designs → ranges → wholesale → video → reviews → visit (the real shop photo, address,
 hours) → closing call to action. There is no announcement bar: Studio's announcement
 appears as the pill above the hero heading. The nav floats over the hero and turns to
