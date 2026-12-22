@@ -120,6 +120,9 @@ wholesale leads still reach Karamkaro. Shop, product and catalogue pages link th
 | `film/scene.js` → `film.js` | the 3D locker wall, lotus and jhumka (three.js) |
 | `film/*.webp`, `film/share.jpg` | stills: first paint, no-GPU fallback, poster art, link preview |
 
+**Colours:** pearl white, porcelain, champagne and gold, as tokens at the top of `brand.css` (`--foil` is the gold
+used on large type). The logo's lotus is drawn in the same warm gold (`#au` in `index.html`, and `icon.svg`).
+
 **Still from Studio / Karamkaro:** address, hours, phones, WhatsApp, Instagram, map link, the shop photo
 (first store image), Motion: Off, and real photographs from the feed or link page (the strip appears once
 there are three; no names or prices). **Not used on `/` any more:** hero text, SEO text, announcement,

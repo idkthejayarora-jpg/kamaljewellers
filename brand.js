@@ -7,7 +7,7 @@ const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySel
 const H = document.documentElement, still = matchMedia('(prefers-reduced-motion:reduce)').matches, me = document.currentScript;
 const track = l => { if (window.kjTrack) window.kjTrack('tap', l); };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ramp = (p, a, b) => { const k = clamp((p - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
-const wine = '#2B0719', milk = '#FFF3EC';
+const bronze = '#2E1A0C', white = '#FFFCF7';
 
 /* ---------- the 3D ---------- */
 const force = (location.search.match(/[?&]fx=(gl|off)/) || [])[1];
@@ -98,7 +98,7 @@ $('#push').addEventListener('click', () => { if (bell) bell.push(bell.angle > 0 
   addEventListener('pointercancel', () => { x0 = null; }); }
 
 /* ---------- the words, each with its drawing ---------- */
-const P = '#D4006C', G = '#FFB21A', E = '#0B8F6A', W = '#FFFFFF', K = '#2B0719';
+const P = '#A8702A', G = '#EBC27A', E = '#DDA08D', W = '#FFFDF9', K = '#4A2A12';
 const c = (x, y, r, f, s = 3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${K}" stroke-width="${s}"/>`;
 const d = (p, f, s = 3) => `<path d="${p}" fill="${f}" stroke="${K}" stroke-width="${s}" stroke-linejoin="round" stroke-linecap="round"/>`;
 const around = (n, r, cx, cy, fn, a0 = 0, a1 = 360) => Array.from({ length: n }, (_, i) => { const a = (a0 + (a1 - a0) * i / (a1 - a0 === 360 ? n : n - 1)) * Math.PI / 180; return fn(+(cx + Math.cos(a) * r).toFixed(1), +(cy + Math.sin(a) * r).toFixed(1), a * 180 / Math.PI); }).join('');
@@ -123,7 +123,7 @@ const WORDS = [
 $('#dl').innerHTML = WORDS.map(([hi, en, say, art]) => `<div><dt lang="hi">${hi}</dt><svg viewBox="0 0 200 200" aria-hidden="true">${art}</svg><dd><b>${en}</b>${say}</dd></div>`).join('');
 
 /* ---------- the poster ---------- */
-const INKS = [['Rani pink', '#D4006C', milk], ['Marigold', '#FFB21A', wine], ['Peacock', '#00616B', milk], ['Blush', '#F4B6CF', wine], ['Violet', '#5A2380', milk], ['Locker', '#1B0410', milk]];
+const INKS = [['Pearl', '#F6E9E4', bronze], ['Champagne', '#EFDAB2', bronze], ['Gold', '#D6A555', bronze], ['Rose', '#E9C3B9', bronze], ['Terracotta', '#9C4A28', white], ['Bronze', '#3B2110', white]];
 const IDEAS = ['the office, on a Monday', 'a wedding where I knew nobody', 'college', 'the terrace on Karva Chauth', 'buy tomatoes'];
 const cv = $('#sheet'), g = cv.getContext('2d'), went = $('#went'), said = $('#said');
 let ink = 0, photo = null; const flower = new Image(); flower.onload = () => draw(); flower.src = 'film/bloom.webp';
@@ -144,7 +144,7 @@ function draw() {
   if (photo) {
     const x = M, y = M, w = W - 2 * M, h = 690, k = Math.max(w / photo.width, h / photo.height), sw = w / k, sh = h / k;
     g.drawImage(photo, (photo.width - sw) / 2, (photo.height - sh) * .35, sw, sh, x, y, w, h);
-    g.strokeStyle = ink === 1 ? wine : '#FFB21A'; g.lineWidth = 12; g.strokeRect(x, y, w, h);
+    g.strokeStyle = ink === 2 ? bronze : '#C8963F'; g.lineWidth = 12; g.strokeRect(x, y, w, h);
   } else if (flower.width) { const w = 1040, h = w * flower.height / flower.width; g.drawImage(flower, 20, Math.max(M + L.length * size * .96 + 40, 560), w, h); }
   g.fillStyle = fg; const y0 = photo ? 790 : M; L.forEach((l, i) => g.fillText(l, M - 4, y0 + size * .84 + i * size * .96));
   const foot = photo ? 0 : 210;
