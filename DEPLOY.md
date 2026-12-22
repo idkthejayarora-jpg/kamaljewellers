@@ -170,16 +170,23 @@ Frame rate has not been measured on a real phone.
 
 ## The catalogue (`/catalogue`, the Instagram bio link)
 
-`catalogue/index.html`, `catalogue.css`, `catalogue.js`, and `art.js` (the drawings of each kind of jewellery, shared with the
-homepage). In the homepage's colours. Pick a type → see its designs → save the good ones → send them on WhatsApp in one message.
+`catalogue/index.html`, `catalogue.css`, `catalogue.js`, `varieties.js` (what counts as one variety, shared with Studio) and `art.js`
+(the drawings, shared with the homepage). Photos ask the questions: pick a variety → tap the samples you like → three quick
+answers (who for, occasion, when) → WhatsApp with the message written, or that variety's Instagram page.
 
-- **Where the types come from:** Studio → Catalogue, Studio → Collections and Karamkaro's designs, joined when the names mean
-  the same ("Bridal Collection", "Bridal Elegance" and "Bridal" are one). Three or more photos: people browse them here. Fewer:
-  tapping opens the link set in Studio. No photos and no link: a button that asks for photos on WhatsApp.
-- **Addresses:** `/catalogue/#bridal` opens a type, `/catalogue/#bridal/KJ-ABC123` one design. Both can be shared.
-- **The welcome popup** is a form at the bottom of this page, with the same Studio wording and the same lead type. Its delay and
-  frequency settings only act on `/trade.html`.
-- **Saved designs** stay on the visitor's own phone.
+- **Where the varieties come from:** Studio → Catalogue, Studio → Collections and Karamkaro's designs, joined when the names mean
+  the same ("Bridal Collection", "Bridal Elegance" and "Bridal" are one).
+- **Samples:** six of each, set in Studio, in a different order for every visit, with one "Show me others". No photos but an
+  Instagram page: the tile goes there. Neither: a button that asks for photos on WhatsApp.
+- **Instagram pages:** Studio → Catalogue has a box per variety (`content.linkTree.insta`). An empty box uses the main Instagram link.
+- **Which way out comes first:** needs it this week or month, or didn't say → WhatsApp. Later or just looking → Instagram. For a
+  shop → the wholesale form. WhatsApp is always there too, and a number can be left instead (`Taste · …` in Leads).
+- **Taste:** `track.js` notes what was shown, liked and answered, and where people went, with no name or number:
+  `shown:<variety>:<ids>`, `like:`/`unlike:<variety>:<id>`, `taste:<question>=<answer>`, `exit:<where>:<variety>`. Studio → Taste reads
+  `/api/taste`, which **needs the Worker deployed**. The notes themselves are kept from the day the page goes live. A design is only
+  ranked once 20 people have been shown it. `node taste.test.mjs` checks the counting.
+- **Addresses:** `/catalogue/#bridal` opens a variety, `/catalogue/#bridal/KJ-ABC123` one design. Both can be shared.
+- **The welcome popup** is a form at the bottom of this page. Its delay and frequency settings only act on `/trade.html`.
 - **Accessibility:** every target is at least 44 px, every button has words, it works with a keyboard and with text at 200%.
   Keep it that way: check changes with axe.
 

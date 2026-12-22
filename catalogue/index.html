@@ -4,13 +4,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <title>Catalogue: jhumka, kundan, bridal and more | Kamal Jewellers, Sadar Bazar</title>
-<meta name="description" content="See Kamal Jewellers’ designs by type. Save the ones you like and send them to the shop on WhatsApp. 132, Main Road, Sadar Bazar, Delhi." />
+<meta name="description" content="See samples of every variety at Kamal Jewellers, tap the ones you like, and ask us on WhatsApp or see more on Instagram. 132, Main Road, Sadar Bazar, Delhi." />
 <meta name="theme-color" content="#FFFCF7" />
 <link rel="canonical" href="https://kamaljewellers.shop/catalogue" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Kamal Jewellers" />
 <meta property="og:title" content="Kamal Jewellers: the catalogue" />
-<meta property="og:description" content="Pick a type, save the designs you like, send them to us on WhatsApp." />
+<meta property="og:description" content="Tap the designs you like and we’ll show you more like them." />
 <meta property="og:url" content="https://kamaljewellers.shop/catalogue" />
 <meta property="og:image" content="https://kamaljewellers.shop/film/share.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Anek+Latin:wght@400..700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="../catalogue.css?v=c129a329cd" />
+<link rel="stylesheet" href="../catalogue.css?v=1720a20386" />
 </head>
 <body>
 <a class="skip" href="#main">Skip to the designs</a>
@@ -37,24 +37,48 @@
 </header>
 
 <main id="main" tabindex="-1">
-  <!-- 1. Pick a type -->
+  <!-- 1. Pick a variety -->
   <section id="types">
     <h1 id="h1">What are you looking for?</h1>
-    <p class="lead" id="sub">Pick a type to see the designs. Save the ones you like and send them to us together.</p>
+    <p class="lead" id="sub">Pick a variety and tap the samples you like. We’ll take it from there.</p>
     <div class="find" id="find" hidden><label for="q">Search by name</label><input id="q" type="search" autocomplete="off" placeholder="Jhumka, bridal, ring…" /></div>
     <ul class="tiles" id="tiles" aria-busy="true"><li class="wait"></li><li class="wait"></li><li class="wait"></li><li class="wait"></li><li class="wait"></li><li class="wait"></li></ul>
     <p class="lead" id="none" role="status"></p>
     <div id="asks" hidden><h2>Ask us for photos</h2><p class="lead">We haven’t put these up yet. Tap one and we’ll send pictures on WhatsApp.</p><ul class="asks" id="askList"></ul></div>
   </section>
 
-  <!-- 2. One type, all its designs -->
+  <!-- 2. A few samples of it: tap the ones you like -->
   <section id="type" hidden>
-    <div class="chips-wrap"><nav class="chips" id="chips" aria-label="Types of jewellery"></nav></div>
-    <div class="head"><div><h1 id="tName" tabindex="-1"></h1><p class="lead" id="tCount"></p></div><button type="button" class="line" id="bigger" aria-pressed="false">Bigger photos</button></div>
+    <div class="chips-wrap"><nav class="chips" id="chips" aria-label="Varieties"></nav></div>
+    <h1 id="tName" tabindex="-1"></h1>
+    <p class="lead">Tap every one you like. That tells us your taste.</p>
     <p class="lead" id="tText" hidden></p>
     <ul class="pieces" id="pieces"></ul>
-    <p class="more"><button type="button" id="more" hidden>Show more designs</button></p>
-    <p class="after"><a class="b" id="full" hidden></a><a class="b line" id="next"></a><a class="b line" href="#">All types</a></p>
+    <p class="more"><button type="button" class="line" id="more" hidden>Show me others</button></p>
+    <p class="skips">In a hurry? <a id="skipWa" data-exit="whatsapp" href="#" target="_blank" rel="noopener">Ask us on WhatsApp</a> <a id="skipIn" data-exit="instagram" href="#" target="_blank" rel="noopener"></a></p>
+  </section>
+
+  <!-- 3. Three quick answers -->
+  <section id="tell" class="slim" hidden>
+    <p class="lead" id="aAt"></p>
+    <h1 id="aName" tabindex="-1"></h1>
+    <ul class="opts" id="opts"></ul>
+    <p class="more"><button type="button" class="line" id="aSkip">Skip this</button></p>
+  </section>
+
+  <!-- 4. Their taste, and where to go with it -->
+  <section id="done" class="slim" hidden>
+    <h1 id="dName" tabindex="-1"></h1>
+    <p class="lead" id="dText"></p>
+    <ul class="dpics" id="dPics"></ul>
+    <ul class="ways" id="ways"></ul>
+    <form id="tasteF" class="num" novalidate>
+      <h2>Rather we message you?</h2>
+      <label for="tname">Your name</label><input id="tname" name="name" autocomplete="name" maxlength="120" required />
+      <label for="tphone">WhatsApp number</label><input id="tphone" name="contact" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" required />
+      <button type="submit">Send us your number</button><p role="status" id="leadNote"></p>
+    </form>
+    <p class="after"><a class="b line" href="#">Pick from another variety</a><button type="button" class="line" id="again">Start again</button></p>
   </section>
 
   <section class="extra" id="extra"><h2>More from us</h2><ul class="links" id="links"><li><a href="/">Our website</a></li></ul></section>
@@ -66,34 +90,38 @@
       <label for="lname">Your name</label><input id="lname" name="name" autocomplete="name" maxlength="120" required />
       <label for="lphone">Phone number</label><input id="lphone" name="contact" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" required />
       <label for="leadInt">What are you looking for?</label><select id="leadInt" name="interest"><option>Just browsing</option></select>
-      <button type="submit" id="leadGo">Keep me posted</button><p role="status" id="leadNote"></p>
+      <button type="submit" id="leadGo">Keep me posted</button><p role="status" id="newsNote"></p>
     </form>
   </section>
 </main>
 
+<!-- always in reach while they look -->
+<div class="go" id="go" hidden><p id="goText" role="status"></p><button type="button" id="goOn">Continue</button></div>
+
 <footer><p>© <span id="yr">2026</span> Kamal Jewellers, 132 Main Road, Sadar Bazar, Delhi</p></footer>
 
-<!-- 3. One design, large -->
+<!-- One design, large -->
 <dialog id="view" aria-labelledby="vName">
   <div class="vtop"><p id="vName"></p><button type="button" class="line" data-close>Close</button></div>
   <div class="stage" id="stage"><img id="big" alt="" /></div>
   <div class="vnav"><button type="button" class="line" id="prev">Previous</button><p id="vAt" role="status"></p><button type="button" class="line" id="nxt">Next</button></div>
-  <div class="vacts"><a class="b" id="vAsk" target="_blank" rel="noopener">Ask on WhatsApp</a><button type="button" class="line" id="vSave" aria-pressed="false"></button><button type="button" class="line" id="zoom" aria-pressed="false">Zoom in</button><button type="button" class="line" id="vShare" hidden>Send to a friend</button></div>
+  <div class="vacts"><button type="button" id="vLike" aria-pressed="false"></button><button type="button" class="line" id="zoom" aria-pressed="false">Zoom in</button><button type="button" class="line" id="vShare" hidden>Send to a friend</button></div>
 </dialog>
 
-<!-- the designs they saved -->
+<!-- the designs they like -->
 <dialog id="picks" aria-labelledby="pH">
   <div class="vtop"><h2 id="pH">My picks</h2><button type="button" class="line" data-close>Close</button></div>
-  <p class="lead" id="pNone">Nothing saved yet. Tap the heart on any design and it will wait for you here, on this phone.</p>
+  <p class="lead" id="pNone">Nothing here yet. Open a variety and tap the samples you like.</p>
   <ul class="saved" id="saved"></ul>
-  <p class="vacts"><a class="b" id="pSend" target="_blank" rel="noopener" hidden>Send my picks on WhatsApp</a></p>
+  <p class="vacts"><button type="button" id="pGo" hidden>Continue with these</button></p>
 </dialog>
 
 <p class="sr" id="live" role="status"></p>
 <noscript><p class="lead" style="padding:20px">This page needs JavaScript to show the designs. WhatsApp us on <a href="https://wa.me/917428526559">+91 74285 26559</a> or call <a href="tel:+919811907365">+91 98119 07365</a> and we’ll send you photos.</p></noscript>
 <script src="../config.js"></script>
 <script src="../track.js?v=dca6d1a0d9" defer></script>
+<script src="../varieties.js?v=7913abb6dc"></script>
 <script src="../art.js?v=8e689ceee6"></script>
-<script src="../catalogue.js?v=10b6f475f5"></script>
+<script src="../catalogue.js?v=f79de4e36d"></script>
 </body>
 </html>

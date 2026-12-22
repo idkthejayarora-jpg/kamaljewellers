@@ -444,6 +444,43 @@ async function handleTrack(request, env, ctx) {
   return json({ ok: true });
 }
 
+// ── Taste: what people like in the catalogue (Studio → Taste) ─────────────────
+// catalogue.js notes, without a name or number: which samples a visit was shown (shown:<variety>:<ids>), which
+// it liked (like:/unlike:<variety>:<id>), its three answers (taste:<question>=<answer>) and where it went on to
+// (exit:<place>:<variety>). Counted per visit, so ten taps by one person are one opinion.
+const TASTE = `(label LIKE 'shown:%' OR label LIKE 'like:%' OR label LIKE 'unlike:%' OR label LIKE 'taste:%' OR label LIKE 'exit:%')`;
+function tasteReport(rows) {
+  const visits = new Map(), designs = new Map(), types = new Map(), answers = { who: {}, occasion: {}, when: {} }, cities = new Map();
+  const people = { came: 0, saw: 0, liked: 0, answered: 0, whatsapp: 0, instagram: 0, wholesale: 0, number: 0 };
+  for (const e of rows) {
+    if (!visits.has(e.session)) visits.set(e.session, { shown: new Set(), liked: new Set(), said: {}, out: new Set(), city: e.city });
+    const v = visits.get(e.session), [kind, a = '', b = ''] = String(e.label || '').split(':');
+    if (kind === 'shown') b.split(',').filter(Boolean).forEach(id => v.shown.add(a + ':' + id));
+    else if (kind === 'like') { v.liked.add(a + ':' + b); v.shown.add(a + ':' + b); }
+    else if (kind === 'unlike') v.liked.delete(a + ':' + b);
+    else if (kind === 'taste') { const [q, s] = a.split('='); if (answers[q] && s) v.said[q] = s; }
+    else if (kind === 'exit') v.out.add(a);
+  }
+  const bump = (m, k, f) => { const o = m.get(k) || { shown: 0, liked: 0 }; o[f]++; m.set(k, o); };
+  for (const v of visits.values()) {
+    people.came++; if (v.shown.size) people.saw++; if (v.liked.size) people.liked++; if (Object.keys(v.said).length) people.answered++;
+    for (const k of ['whatsapp', 'instagram', 'wholesale', 'number']) if (v.out.has(k)) people[k]++;
+    v.shown.forEach(k => bump(designs, k, 'shown')); v.liked.forEach(k => bump(designs, k, 'liked'));
+    const of = s => new Set([...s].map(k => k.slice(0, k.indexOf(':'))));
+    of(v.shown).forEach(t => bump(types, t, 'shown')); of(v.liked).forEach(t => { bump(types, t, 'liked'); if (v.city) cities.set(v.city + '|' + t, (cities.get(v.city + '|' + t) || 0) + 1); });
+    for (const q in v.said) answers[q][v.said[q]] = (answers[q][v.said[q]] || 0) + 1;
+  }
+  const list = m => [...m].map(([k, o]) => { const i = k.indexOf(':'); return i < 0 ? { type: k, ...o } : { type: k.slice(0, i), id: k.slice(i + 1), ...o }; }).sort((x, y) => y.liked - x.liked || y.shown - x.shown);
+  return { people, designs: list(designs).slice(0, 300), types: list(types), answers, cities: [...cities].map(([k, n]) => ({ city: k.split('|')[0], type: k.split('|')[1], n })).sort((x, y) => y.n - x.n).slice(0, 12) };
+}
+async function handleTaste(request, env) {
+  const days = Math.min(365, Math.max(1, parseInt(new URL(request.url).searchParams.get('days') || '30', 10) || 30));
+  const { results } = await env.DB.prepare(
+    `SELECT session, label, city FROM events WHERE created_at >= ? AND ((type='tap' AND ${TASTE}) OR (type='view' AND path LIKE '/catalogue%')) ORDER BY created_at LIMIT 50000`
+  ).bind(new Date(Date.now() - days * 864e5).toISOString()).all();
+  return json({ days, ...tasteReport(results || []) });
+}
+
 async function handleStats(request, env) {
   const url = new URL(request.url);
   const days = Math.min(365, Math.max(1, parseInt(url.searchParams.get('days') || '30', 10)));
@@ -460,7 +497,7 @@ async function handleStats(request, env) {
         FROM events WHERE type='view' AND created_at >= ?
         GROUP BY day ORDER BY day`, since),
     q(`SELECT label, COUNT(*) AS n FROM events
-        WHERE type='tap' AND label IS NOT NULL AND created_at >= ?
+        WHERE type='tap' AND label IS NOT NULL AND NOT ${TASTE} AND created_at >= ?
         GROUP BY label ORDER BY n DESC LIMIT 12`, since),
     q(`SELECT label, COUNT(*) AS n FROM events
         WHERE type='tap' AND label LIKE 'collection:%' AND created_at >= ?
@@ -823,6 +860,7 @@ export default {
       if (path === '/api/notify/test' && method === 'POST') return handleTestNotify(env);
       if (path === '/api/notify/backfill' && method === 'POST') return handleBackfill(request, env);
       if (path === '/api/stats'    && method === 'GET')   return handleStats(request, env);
+      if (path === '/api/taste'    && method === 'GET')   return handleTaste(request, env);
 
       const enqMatch   = path.match(/^\/api\/enquiries\/(.+)$/);
       const photoMatch = path.match(/^\/api\/photos\/(.+)$/);

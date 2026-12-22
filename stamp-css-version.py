@@ -29,7 +29,7 @@ root = pathlib.Path(__file__).parent
 ASSETS = [("site.css", "href", "site.css"), ("motion.js", "src", "motion.js"),
           ("content-defaults.js", "src", "content-defaults.js"),
           ("home.css", "href", "home.css"),
-          ("brand.css", "href", "brand.css"), ("brand.js", "src", "brand.js"), ("film.js", "*", "film.js"), ("look.js", "src", "look.js"), ("art.js", "src", "art.js"), ("catalogue.css", "href", "catalogue.css"), ("catalogue.js", "src", "catalogue.js"), ("home.js", "src", "home.js"),
+          ("brand.css", "href", "brand.css"), ("brand.js", "src", "brand.js"), ("film.js", "*", "film.js"), ("look.js", "src", "look.js"), ("art.js", "src", "art.js"), ("catalogue.css", "href", "catalogue.css"), ("catalogue.js", "src", "catalogue.js"), ("varieties.js", "src", "varieties.js"), ("home.js", "src", "home.js"),
           ("store.js", "src", "store.js"), ("track.js", "src", "track.js"), ("logo.png", "src", "logo.png"), ("emblem.svg", "src", "emblem.svg"), ("icon.svg", "href", "icon.svg"),
           # the motion layer and the 3D emblem (fx.js loads it from data-logo3d) with its stills;
           # "*" stamps the name wherever it stands in an attribute, srcset lists included
