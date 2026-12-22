@@ -719,7 +719,7 @@ body.is-dirty #saveBtn{animation:savePulse 2.2s ease-out infinite}
   <span class="state" id="state"></span>
   <!-- Stamped by stamp-css-version.py on every build. If this doesn't match
        the newest deploy, you're looking at a cached page — reload. -->
-  <span class="build" id="buildStamp" title="Build this page was loaded from — reload if it looks old">build 22 Dec 07:19</span>
+  <span class="build" id="buildStamp" title="Build this page was loaded from — reload if it looks old">build 22 Dec 07:24</span>
   <a class="ebtn ghost" href="index.html" target="_blank">View site</a>
   <button class="ebtn" id="saveBtn">Save</button>
 </div>
@@ -2035,7 +2035,7 @@ function prettyLabel(l){
   if(l.startsWith('menu:'))      return l.slice(5)+' (menu)';
   { const [k,a='']=l.split(':'), v=()=>{ const t=window.KJTypes&&KJTypes.join(C,null).all.find(t=>t.id===a); return t?t.name:a; };   // the catalogue's taste notes; the full picture is in Taste
     if(k==='shown') return 'Samples shown: '+v(); if(k==='like') return 'Liked: '+v(); if(k==='unlike') return 'Like taken back: '+v();
-    if(k==='exit') return ({whatsapp:'To WhatsApp',instagram:'To Instagram',wholesale:'To the wholesale form',number:'Left a number'}[a]||'Left for '+a);
+    if(k==='exit') return ({whatsapp:'To WhatsApp',instagram:'To Instagram',call:'To a call',number:'Left a number'}[a]||'Left for '+a);
     if(k==='taste'){ const [q,s]=a.split('='), n=SAID[q]; return n?n[0]+': '+(n[1][s]||s):l; } }
   if(l==='video:youtube')  return 'YouTube video';
   if(l==='video:reel')     return 'Instagram reel';
@@ -2094,7 +2094,7 @@ async function renderTaste(){
   const rated=s.designs.filter(d=>d.shown>=ENOUGH).sort((a,b)=>b.liked/b.shown-a.liked/a.shown).slice(0,12), early=!rated.length, top=early?s.designs.filter(d=>d.liked).slice(0,12):rated;
   const bars=(o,names)=>barList(Object.entries(o||{}).map(([k,n])=>({k,n})).sort((a,b)=>b.n-a.n),'k','n',k=>names[k]||k), pct=(a,b)=>Math.round(a/Math.max(1,b)*100)+'%';
   body.innerHTML=`
-    <div class="st-kpis"><div class="st-kpi"><b>${P.saw}</b><span>Looked at samples</span></div><div class="st-kpi"><b>${P.liked}</b><span>Liked something</span></div><div class="st-kpi"><b>${P.whatsapp}</b><span>Went to WhatsApp</span></div><div class="st-kpi"><b>${P.instagram}</b><span>Went to Instagram</span></div><div class="st-kpi"><b>${P.number}</b><span>Left a number</span></div><div class="st-kpi"><b>${P.wholesale}</b><span>Wholesale</span></div></div>
+    <div class="st-kpis"><div class="st-kpi"><b>${P.saw}</b><span>Looked at samples</span></div><div class="st-kpi"><b>${P.liked}</b><span>Liked something</span></div><div class="st-kpi"><b>${P.whatsapp}</b><span>Went to WhatsApp</span></div><div class="st-kpi"><b>${P.instagram}</b><span>Went to Instagram</span></div><div class="st-kpi"><b>${P.number}</b><span>Left a number</span></div><div class="st-kpi"><b>${s.answers.who.shop||0}</b><span>Buying for a shop</span></div></div>
     <div class="st-card"><h4>${early?'Liked so far':'Most liked designs'}</h4><p class="ts-note">${early?`Too early to rank: no design has been shown to ${ENOUGH} people yet. Treat these as a first hint.`:`Out of everyone who was shown the design. Only designs shown to ${ENOUGH} people or more are ranked.`}</p>
       <div class="ts-pics">${top.map(d=>{ const t=T(d.type), x=t&&t.pieces.find(y=>y.id===d.id); return `<div>${x?`<img src="${esc(x.photo)}" alt="" loading="lazy">`:'<i></i>'}<b>${early?d.liked+(d.liked===1?' like':' likes'):pct(d.liked,d.shown)}</b><small>${esc(name(d.type))}${x&&(x.title||x.ref)?'<br>'+esc(x.title||x.ref):''}<br>${d.liked} of ${d.shown}</small></div>`; }).join('')||'<p class="ts-note">No likes yet.</p>'}</div></div>
     <div class="ts-two"><div class="st-card"><h4>Varieties people like</h4>${barList(s.types.filter(t=>t.liked).slice(0,10),'type','liked',(id,o)=>name(id)+' ('+pct(o.liked,o.shown)+' of those who looked)')}</div>
