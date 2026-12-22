@@ -1,9 +1,13 @@
 /* ==========================================================================
    The bank has enough jewellery: the homepage's 3D, in three.js.
 
+   Phones get a lighter build of the same pieces (lite: fewer triangles, smaller textures, simpler lacquer),
+   and any device that falls behind draws fewer pixels until it keeps up.
+
    locker(canvas)  A wall of bank lockers. Number 132 (the shop's address) stands open; behind it
-                   a lotus in white porcelain, veined and set in gold. set(p) runs the film, p 0 → 1: the
-                   camera goes through the door, the flower opens, gold leaf drifts out around it. The canvas is transparent, so the page's
+                   a lotus in white porcelain, veined and set in gold. set(p, q) runs the film. p 0 → 1: the
+                   camera goes through the door, the flower opens, gold leaf drifts out around it. q 0 → 1: the
+                   flower flips up to face us and makes room for the next section, which scrolls in over it. The canvas is transparent, so the page's
                    own colour (and its type) is what lies behind the wall.
    jhumka(canvas)  A bell earring on a real pendulum. push(v) swings it.
 
@@ -21,6 +25,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 
 const { lerp, clamp, smoothstep } = MathUtils;
 const ramp = (p, a, b) => smoothstep(p, a, b);
+let lite = false;      // set by the page before anything is built
 const rng = seed => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };   // the same flower for everyone
 
 /* ---------- shared: renderer, light, materials ---------- */
@@ -29,14 +34,14 @@ function stage(canvas, { fov, dpr }) {
   r.toneMapping = NeutralToneMapping; r.outputColorSpace = SRGBColorSpace; r.setClearColor(0, 0);
   const s = new Scene(), cam = new PerspectiveCamera(fov, 1, .05, 60);
   s.environment = new PMREMGenerator(r).fromScene(room(), .03).texture;
-  let ratio = dpr || Math.min(devicePixelRatio || 1, 2), w = 0, h = 0;
+  let ratio = dpr || Math.min(devicePixelRatio || 1, lite ? 1.75 : 2), w = 0, h = 0;
   const fit = () => {
     const W = canvas.clientWidth, H = canvas.clientHeight;
     if (!W || !H || (W === w && H === h)) return false;
     w = W; h = H; r.setPixelRatio(ratio); r.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); return true;
   };
-  const coarser = () => { if (dpr || ratio <= 1) return false; ratio = Math.max(1, ratio * .7); w = 0; return true; };
-  return { r, s, cam, fit, coarser };
+  const coarser = () => { if (dpr || ratio <= .8) return false; ratio = Math.max(.8, ratio * .8); w = 0; return true; };
+  return { r, s, cam, fit, coarser, sparkle: () => new PMREMGenerator(r).fromScene(counter(), .004).texture };
 }
 // what the gold reflects: a white studio with a dark, warm floor, so the metal has something to be bright against
 function room() {
@@ -53,6 +58,21 @@ function room() {
   box(10, 5, 2, 4, 14, 1.5); box(9, 2.5, 0, 10, 4, 6); box(1.6, 11, -10, 2, 4, 6); box(1.4, 9, 10, 0, 3, 3.6, '#FFDCA8'); box(6, 3, 0, 4, -11, 2);
   return s;
 }
+// what the flower's gold reflects: a jeweller's counter, dark at eye level with many small hard lamps, so it
+// flashes as it turns. The light is neutral: the gold brings the colour
+function counter() {
+  const s = new Scene(), rand = rng(8);
+  s.add(new Mesh(new SphereGeometry(20, 32, 16), new ShaderMaterial({
+    side: BackSide,
+    vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'varying vec3 p;void main(){float t=p.y*.5+.5;vec3 c=mix(vec3(.80,.62,.41),vec3(.10,.06,.022),smoothstep(.08,.44,t));c=mix(c,vec3(.95,.93,.9),smoothstep(.56,.97,t));gl_FragColor=vec4(c,1.);}',
+  })));
+  const lamp = (w, h, a, e, k, hex) => { const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(hex).multiplyScalar(k), side: DoubleSide })); m.position.set(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)).multiplyScalar(13); m.lookAt(0, 0, 0); s.add(m); };
+  for (let i = 0; i < 9; i++) lamp(.9, 10, i / 9 * 6.2832 + .2, .3 + rand() * .3, 7, i % 3 ? '#FFFFFF' : '#FFF0D2');
+  for (let i = 0; i < 26; i++) lamp(1, 1, rand() * 6.2832, rand() * 1.3 - .15, 13, '#FFFFFF');
+  lamp(8, 3, 1.4, .8, 9, '#FFFFFF'); lamp(8, 2.4, 3.6, .55, 8, '#FFFFFF'); lamp(8, 2.4, 5.6, .5, 8, '#FFFFFF'); lamp(5, 5, 0, 1.45, 5, '#FFFFFF');
+  return s;
+}
 const goldMat = (hex = '#FFD98F', rough = .2) => new MeshStandardMaterial({ color: hex, metalness: 1, roughness: rough, envMapIntensity: 1.15 });
 const pearlMat = () => new MeshPhysicalMaterial({ color: '#FFF6EA', roughness: .22, metalness: 0, clearcoat: 1, clearcoatRoughness: .15, sheen: 1, sheenColor: new Color('#F6DCC8'), sheenRoughness: .4 });
 const gemMat = hex => new MeshPhysicalMaterial({ color: hex, roughness: .05, metalness: .25, clearcoat: 1, flatShading: true, envMapIntensity: 2 });
@@ -60,7 +80,7 @@ function paint(w, h, draw, srgb = true) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
   const t = new CanvasTexture(c); t.colorSpace = srgb ? SRGBColorSpace : NoColorSpace; t.anisotropy = 8; return t;
 }
-const sphere = (r, d = 2) => new IcosahedronGeometry(r, d);
+const sphere = (r, d = 2) => { const g = new IcosahedronGeometry(r, lite ? Math.max(0, d - 1) : d); if (lite) { const a = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < a.count; i++) n.setXYZ(i, a.getX(i) / r, a.getY(i) / r, a.getZ(i) / r); } return g; };
 const at = (g, x, y, z) => g.translate(x, y, z);
 
 /* ---------- the lotus ----------
@@ -72,7 +92,7 @@ function petalPoint(P, u, v) {
   return new Vector3(x, v * P.l * (1 - .05 * u * u), P.l * (.2 * Math.sin(Math.PI * v * .94) + .05 * Math.pow(v, 7)) - P.cup * x * x / P.w);
 }
 function petalGeometry(P) {
-  const U = 26, V = 48, pos = [], uv = [], idx = [];
+  const U = lite ? 14 : 26, V = lite ? 28 : 48, pos = [], uv = [], idx = [];
   for (let j = 0; j <= V; j++) for (let i = 0; i <= U; i++) {
     const u = i / U * 2 - 1, v = j / V, p = petalPoint(P, u, v);
     p.z += (.012 * Math.sin(v * 17 + P.w * 40 + u * 2) * u * u + .02 * Math.exp(-u * u * 60) * Math.sin(Math.PI * v)) * P.l;      // a live edge and a soft keel
@@ -88,12 +108,12 @@ function petalGold(P) {      // a drawn wire round the edge and a row of fine gr
   const edge = [], N = 34, side = (u, v) => { const p = petalPoint(P, u, v); p.z += .012 * Math.sin(v * 17 + P.w * 40 + u * 2) * P.l; return p; };
   for (let i = 0; i <= N; i++) edge.push(side(-1, .03 + .97 * i / N));
   for (let i = N - 1; i >= 0; i--) edge.push(side(1, .03 + .97 * i / N));
-  const curve = new CatmullRomCurve3(edge), parts = [new TubeGeometry(curve, 130, .0085, 6)], n = 132;
-  curve.getSpacedPoints(n).slice(9, n - 8).forEach((q, i) => parts.push(at(sphere(i % 6 ? .0085 : .0135, 1), q.x * 1.026, q.y + .006, q.z)));
+  const curve = new CatmullRomCurve3(edge), parts = [new TubeGeometry(curve, lite ? 80 : 130, .0185, lite ? 6 : 10)], n = lite ? 92 : 132;
+  curve.getSpacedPoints(n).slice(9, n - 8).forEach((q, i) => parts.push(at(sphere((i % 6 ? .0085 : .0135) * (lite ? 1.15 : 1), 1), q.x * 1.05, q.y + .008, q.z)));
   return mergeGeometries(parts.map(bare));
 }
 /* The petal's surface, painted once per layer: porcelain, a fan of fine gold veins that fork towards the
-   edge, mended cracks, and gold leaf worn thin at the foot. The same strokes drive the metal and the relief. */
+   edge, mended cracks, and gilding along the margins and up from the foot. The same strokes drive the metal and the relief. */
 function porcelain(seed, tip, mid, base) {
   const rand = rng(seed), strokes = [], flakes = [], W = 1024, H = 2048;
   const vein = (x, y, a, len, lw, depth) => {
@@ -108,26 +128,38 @@ function porcelain(seed, tip, mid, base) {
     for (let i = 0; i < 9 + rand() * 9; i++) { a += (rand() - .5) * 1.15; const l = 24 + rand() * 60; x += Math.sin(a) * l; y -= Math.cos(a) * l; pts.push([x, y]); if (rand() < .3) strokes.push([[[x, y], [x + (rand() - .5) * 130, y + (rand() - .5) * 130]], 2.4]); }
     strokes.push([pts, 5 + rand() * 4]);
   }
-  for (let i = 0; i < 520; i++) { const d = Math.pow(rand(), 2.1); flakes.push([rand() * W, H - d * H * .8, (2 + rand() * 11) * (1.15 - d), rand() * 6.3, rand()]); }
-  const gold = (g, k, line, leaf) => {
+  for (let i = 0; i < 260; i++) { const d = Math.pow(rand(), 1.6); flakes.push([rand() * W, H * .8 - d * H * .42, (2 + rand() * 11) * (1.15 - d), rand() * 6.3, rand()]); }
+  // gilding: a polished band along each margin, and the foot dipped in gold, licking up the veins
+  const gilt = g => {
+    const w1 = y => W * (.062 + .012 * Math.sin(y * .011 + seed) + .007 * Math.sin(y * .037 + seed * 2));
+    [0, 1].forEach(side => { g.beginPath(); g.moveTo(side * W, 0); for (let y = 0; y <= H; y += 32) g.lineTo(side ? W - w1(y + 700) : w1(y), y); g.lineTo(side * W, H); g.closePath(); g.fill(); });
+    g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W; x += 8) { const u = x / W * 2 - 1, q = Math.abs(Math.cos(u * 5.5 * Math.PI * .8)); g.lineTo(x, H * (1 - .17 - (.05 + .17 * Math.pow(q, 5)) * (1.25 - u * u) - .07 * (1 - u * u))); } g.lineTo(W, H); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(0, H * .05); g.quadraticCurveTo(W * .5, H * .1, W, H * .05); g.lineTo(W, 0); g.closePath(); g.fill();
+  };
+  const K = lite ? .5 : 1, gold = (g, k, line, leaf) => {
     g.save(); g.scale(k, k); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = line;
     strokes.forEach(([p, lw]) => { g.lineWidth = lw; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); });
-    g.fillStyle = leaf; flakes.forEach(([x, y, r, a, q]) => { g.beginPath(); for (let i = 0; i < 5; i++) { const t = a + i * 1.257, m = r * (.5 + ((q * 97 * (i + 1)) % 1) * .8); g.lineTo(x + Math.cos(t) * m, y + Math.sin(t) * m); } g.fill(); });
-    [.035, .965].forEach(x => { g.lineWidth = 5; g.beginPath(); g.moveTo(W * x, H); g.lineTo(W * x, 0); g.stroke(); }); g.restore();
+    g.fillStyle = leaf; gilt(g); flakes.forEach(([x, y, r, a, q]) => { g.beginPath(); for (let i = 0; i < 5; i++) { const t = a + i * 1.257, m = r * (.5 + ((q * 97 * (i + 1)) % 1) * .8); g.lineTo(x + Math.cos(t) * m, y + Math.sin(t) * m); } g.fill(); });
+    g.restore();
   };
   return {
-    map: paint(W, H, (g, w, h) => {
+    map: paint(W * K, H * K, (g, w, h) => {
       const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, tip); l.addColorStop(.28, mid); l.addColorStop(.75, base); l.addColorStop(1, '#F6DFB4'); g.fillStyle = l; g.fillRect(0, 0, w, h);
       g.lineWidth = 1; for (let i = 0; i < 150; i++) { const x = rand() * w; g.strokeStyle = i % 2 ? 'rgba(196,150,120,.09)' : 'rgba(255,255,255,.28)'; g.beginPath(); g.moveTo(w / 2 + (x - w / 2) * .8, h); g.quadraticCurveTo(x, h * .5, w / 2 + (x - w / 2) * 1.02, 0); g.stroke(); }
-      gold(g, 1, '#F0C36F', '#F5CE84');
+      gold(g, K, '#DB9C34', '#FAC65A');
     }),
-    metalnessMap: paint(512, 1024, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); gold(g, .5, '#b4b4b4', '#c4c4c4'); }, false),
-    bumpMap: paint(512, 1024, (g, w, h) => { g.fillStyle = '#555'; g.fillRect(0, 0, w, h); gold(g, .5, '#fff', '#ccc'); }, false),
+    // green is roughness, blue is metal: the leaf is polished, the porcelain stays soft
+    orm: paint(512 * K, 1024 * K, (g, w, h) => { g.fillStyle = 'rgb(0,255,0)'; g.fillRect(0, 0, w, h); gold(g, .5 * K, 'rgb(0,110,235)', 'rgb(0,74,255)'); }, false),
+    bumpMap: paint(512 * K, 1024 * K, (g, w, h) => { g.fillStyle = '#555'; g.fillRect(0, 0, w, h); gold(g, .5 * K, '#fff', '#ccc'); }, false),
   };
 }
-function lotus() {
-  const root = new Group(), petals = [], turn = new Matrix4(), lean = new Matrix4(), gold = goldMat('#F9D08A', .17), pearl = pearlMat();
-  const clay = (seed, t, m, b) => new MeshPhysicalMaterial({ ...porcelain(seed, t, m, b), metalness: 1, roughness: .27, bumpScale: 1.1, clearcoat: 1, clearcoatRoughness: .06, side: DoubleSide, envMapIntensity: .78, emissive: '#FFF0E2', emissiveIntensity: .2 });
+function lotus(sparkle) {
+  const root = new Group(), petals = [], turn = new Matrix4(), lean = new Matrix4(), pearl = pearlMat(), shiny = [];
+  const shine = (m, k) => { m.envMap = sparkle; m.envMapIntensity = k; shiny.push(m); return m; }, gold = shine(goldMat('#FBC95F', .12), 1.35);
+  const clay = (seed, t, m, b) => {
+    const { map, orm, bumpMap } = porcelain(seed, t, m, b), base = { map, roughnessMap: orm, metalnessMap: orm, bumpMap, metalness: 1, roughness: .42, bumpScale: 1.1, side: DoubleSide, emissive: '#FFF4E8', emissiveMap: map, emissiveIntensity: .24 };
+    return shine(lite ? new MeshStandardMaterial(base) : new MeshPhysicalMaterial({ ...base, clearcoat: 1, clearcoatRoughness: .05 }), .92);
+  };
   const inner = clay(11, '#F6DACF', '#FFF4EC', '#FFFDF8'), outer = clay(29, '#F3D3C8', '#FFF1E9', '#FFFDF9');
   const LAYERS = [
     { n: 5, w: .27, l: 1.12, cup: 1.05, r: .07, shut: -.12, open: .2, late: .34, m: inner },
@@ -141,10 +173,10 @@ function lotus() {
     // everything a petal carries is merged by material and drawn as instances, one per petal
     const metal = [petalGold(L)], stones = [[], []], m4 = new Matrix4();
     [[.5, .062, 0], [.63, .04, 1], [.725, .027, 0]].forEach(([v, size, m]) => {      // three graduated stones down the keel, each in a collar of grains
-      const c = petalPoint(L, 0, v), t = petalPoint(L, 0, v + .02).sub(petalPoint(L, 0, v - .02)).normalize(), inward = new Vector3(1, 0, 0).cross(t).normalize().negate(), n = 22;
+      const c = petalPoint(L, 0, v), t = petalPoint(L, 0, v + .02).sub(petalPoint(L, 0, v - .02)).normalize(), inward = new Vector3(1, 0, 0).cross(t).normalize().negate(), n = lite ? 14 : 22;
       m4.makeRotationFromQuaternion(new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), inward)).setPosition(c.addScaledVector(inward, .004));
       stones[m].push(bare(new SphereGeometry(size, 10, 7).scale(.74, 1.3, .55)).applyMatrix4(m4));
-      metal.push(bare(new TorusGeometry(size * 1.06, size * .15, 8, 30).scale(.76, 1.31, 1)).applyMatrix4(m4));
+      metal.push(bare(new TorusGeometry(size * 1.06, size * .15, lite ? 5 : 8, lite ? 18 : 30).scale(.76, 1.31, 1)).applyMatrix4(m4));
       for (let i = 0; i < n; i++) metal.push(bare(at(sphere(size * .13, 1), Math.cos(i / n * 6.2832) * size, Math.sin(i / n * 6.2832) * size * 1.62, 0)).applyMatrix4(m4));
     });
     const tip = petalPoint(L, 0, 1); metal.push(bare(at(sphere(.017, 2), tip.x, tip.y + .012, tip.z)));
@@ -153,33 +185,41 @@ function lotus() {
     petals.push({ L, k, parts });
   });
   // the seed pod: fluted gold, a pearl in every cell, two tiers of stamens around it
-  const heart = new Group(), pod = new LatheGeometry([[0, 0], [.08, 0], [.12, .12], [.2, .26], [.27, .37], [.285, .4], [.27, .425], [.255, .415], [0, .42]].map(a => new Vector2(...a)), 96), q = pod.attributes.position;
+  const heart = new Group(), pod = new LatheGeometry([[0, 0], [.08, 0], [.12, .12], [.2, .26], [.27, .37], [.285, .4], [.27, .425], [.255, .415], [0, .42]].map(a => new Vector2(...a)), lite ? 72 : 96), q = pod.attributes.position;
   for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i), y = q.getY(i), f = y < .39 && y > .02 ? 1 + .05 * Math.cos(Math.atan2(z, x) * 24) : 1; q.setX(i, x * f); q.setZ(i, z * f); }
-  pod.computeVertexNormals(); heart.add(new Mesh(pod, goldMat('#F2C06A', .22)));
+  pod.computeVertexNormals(); heart.add(new Mesh(pod, shine(goldMat('#F8C357', .16), 1.3)));
   const beads = [at(sphere(.034, 2), 0, .435, 0)], cells = [at(new TorusGeometry(.042, .007, 6, 20).rotateX(Math.PI / 2), 0, .424, 0)];
   [[7, .1, .028], [14, .195, .025]].forEach(([n, r, s]) => { for (let i = 0; i < n; i++) { const x = Math.cos(i / n * 6.2832) * r, z = Math.sin(i / n * 6.2832) * r; beads.push(at(sphere(s, 2), x, .435, z)); cells.push(at(new TorusGeometry(s * 1.25, .006, 6, 18).rotateX(Math.PI / 2), x, .424, z)); } });
   heart.add(new Mesh(mergeGeometries(beads), pearl), new Mesh(mergeGeometries(cells), gold));
   const wires = [], ends = [], rand = rng(5);
-  for (let i = 0; i < 96; i++) {
-    const a = i / 96 * Math.PI * 2 + rand() * .05, o = .36 + (i % 3) * .07 + rand() * .03, y = .56 - (i % 3) * .07 + rand() * .05, P = (r, h) => new Vector3(Math.cos(a) * r, h, Math.sin(a) * r);
-    wires.push(new TubeGeometry(new CatmullRomCurve3([P(.1, .05), P(.29, .2), P(o, y)]), 9, .0042, 5)); const e = P(o, y); ends.push(at(new SphereGeometry(.0125, 8, 8).scale(1, 2.3, 1).rotateZ(-Math.cos(a) * .4).rotateX(Math.sin(a) * .4), e.x, e.y, e.z));
+  const S = lite ? 60 : 96; for (let i = 0; i < S; i++) {
+    const a = i / S * Math.PI * 2 + rand() * .05, o = .36 + (i % 3) * .07 + rand() * .03, y = .56 - (i % 3) * .07 + rand() * .05, P = (r, h) => new Vector3(Math.cos(a) * r, h, Math.sin(a) * r);
+    wires.push(new TubeGeometry(new CatmullRomCurve3([P(.1, .05), P(.29, .2), P(o, y)]), 9, .0046, lite ? 3 : 5)); const e = P(o, y); ends.push(at(new SphereGeometry(.0125, 8, 8).scale(1, 2.3, 1).rotateZ(-Math.cos(a) * .4).rotateX(Math.sin(a) * .4), e.x, e.y, e.z));
   }
   heart.add(new Mesh(mergeGeometries(wires), gold), new Mesh(mergeGeometries(ends), gold)); root.add(heart);
-  const foot = new SphereGeometry(.25, 72, 24).scale(1, .6, 1), fq = foot.attributes.position;
+  const foot = new SphereGeometry(.25, lite ? 54 : 72, lite ? 12 : 24).scale(1, .6, 1), fq = foot.attributes.position;
   for (let i = 0; i < fq.count; i++) { const f = 1 + .035 * Math.cos(Math.atan2(fq.getZ(i), fq.getX(i)) * 18); fq.setX(i, fq.getX(i) * f); fq.setZ(i, fq.getZ(i) * f); } foot.computeVertexNormals();
   root.add(new Mesh(foot, gold));
+  // glints: a small star now and then on a petal's tip, always facing us
+  const star = new MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, map: paint(128, 128, (g, w) => { const c = w / 2, l = g.createRadialGradient(c, c, 0, c, c, c * .5); l.addColorStop(0, 'rgba(255,255,255,1)'); l.addColorStop(.25, 'rgba(255,244,214,.75)'); l.addColorStop(1, 'rgba(255,226,160,0)'); g.fillStyle = l; g.fillRect(0, 0, w, w);
+    g.fillStyle = '#FFFDF4'; [0, 1].forEach(q => { g.beginPath(); [[0, -1], [.045, 0], [0, 1], [-.045, 0]].forEach(([x, y]) => g.lineTo(c + (q ? y : x) * c, c + (q ? x : y) * c)); g.fill(); }); }) });
+  const G = 13, glint = new InstancedMesh(new PlaneGeometry(1, 1), star, G), face = new Quaternion(), scale = new Vector3(), spot = new Vector3(), tips = LAYERS.map(L => petalPoint(L, 0, 1).add(new Vector3(0, .03, .02))); glint.frustumCulled = false; glint.renderOrder = 5; root.add(glint);
   return {
-    root,
-    open(k, t) {
+    root, shiny, glint,
+    open(k, t, cam) {
+      face.copy(root.quaternion).invert().multiply(cam.quaternion);
       petals.forEach(({ L, k: n, parts }) => {
         for (let i = 0; i < L.n; i++) {
           const own = ramp(k, L.late + (i % 3) * .04, .72 + L.late * .8);
           turn.makeRotationY((i + (n % 2) * .5) / L.n * Math.PI * 2 + n * .13);
           lean.makeRotationX(lerp(L.shut, L.open, own) + Math.sin(t * .9 + i * 1.7 + L.w * 9) * .01 * own).setPosition(0, 0, L.r);
           turn.multiply(lean); parts.forEach(e => e.setMatrixAt(i, turn));
+          const g = [0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4].findIndex((L2, j) => L2 === n && (j * 3 + n) % L.n === i);
+          if (g >= 0) glint.setMatrixAt(g, lean.compose(spot.copy(tips[n]).applyMatrix4(turn), face, scale.setScalar(.004 + .34 * Math.pow(Math.max(0, Math.sin(t * (.55 + g * .037) + g * 2.4)), 26))));
         }
         parts.forEach(e => { e.instanceMatrix.needsUpdate = true; });
       });
+      glint.instanceMatrix.needsUpdate = true;
       heart.scale.setScalar(lerp(.45, 1, ramp(k, .2, .8)));
     },
   };
@@ -203,7 +243,7 @@ function plateTexture(nums, cols, rows) {
 }
 function lockers() {
   const root = new Group(), o = new Object3D();
-  const steel = new MeshPhysicalMaterial({ color: '#FFFAF4', metalness: 0, roughness: .36, clearcoat: .8, clearcoatRoughness: .16, envMapIntensity: .62 });
+  const steel = lite ? new MeshStandardMaterial({ color: '#FFFAF4', metalness: 0, roughness: .3, envMapIntensity: .66 }) : new MeshPhysicalMaterial({ color: '#FFFAF4', metalness: 0, roughness: .36, clearcoat: .8, clearcoatRoughness: .16, envMapIntensity: .62 });
   const dark = new MeshStandardMaterial({ color: '#7A4E22', metalness: .8, roughness: .5, envMapIntensity: .5 });
   const brass = goldMat('#E2B45C', .32);
   const cells = [];
@@ -212,11 +252,11 @@ function lockers() {
     const m = new InstancedMesh(geo, mat, cells.length);
     cells.forEach(([x, y], i) => { o.position.set(x + dx, y + dy, dz); o.rotation.set(0, 0, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); root.add(m); return m;
   };
-  put(new RoundedBoxGeometry(CW - .07, CH - .07, .16, 3, .035), steel, 0, 0, 0);
+  put(new RoundedBoxGeometry(CW - .07, CH - .07, .16, lite ? 1 : 3, .035), steel, 0, 0, 0);
   // an engraved gold line let into each door
   const inlay = [[CW - .24, .009, 0, CH / 2 - .12], [CW - .24, .009, 0, -CH / 2 + .12], [.009, CH - .24, CW / 2 - .12, 0], [.009, CH - .24, -CW / 2 + .12, 0]].map(([w, h, x, y]) => at(new BoxGeometry(w, h, .006), x, y, 0));
   put(mergeGeometries(inlay), brass, 0, 0, .081);
-  const disc = new CylinderGeometry(.075, .085, .05, 28).rotateX(Math.PI / 2);
+  const disc = new CylinderGeometry(.075, .085, .05, lite ? 16 : 28).rotateX(Math.PI / 2);
   put(disc, brass, .4, -.08, .09); put(disc, brass, .4, -.29, .09);
   const slot = new BoxGeometry(.018, .07, .02); put(slot, dark, .4, -.08, .112); put(slot, dark, .4, -.29, .112);
   // number plates: one mesh, one texture
@@ -249,32 +289,39 @@ function lockers() {
   return { root, door };
 }
 
-/* ---------- the frame loop both pieces share: runs only on screen, coarser if the device struggles ---------- */
+/* ---------- the frame loop both pieces share ----------
+   Runs only on screen. Shaders are compiled before the first frame, so scrolling never waits for them. If
+   frames come late the canvas gets coarser. On phones it drops to half rate when nobody is scrolling. */
 function loop(canvas, st, draw, still) {
-  if (still) { st.fit(); draw(0, 0); return { stop() {}, once() { st.fit(); draw(0, 0); } }; }
-  let on = false, raf = 0, last = 0, t = 0, seen = 0; const times = [];
+  if (still) { st.fit(); draw(0, 0); return { ready: Promise.resolve(), wake() {}, stop() {}, once() { st.fit(); draw(0, 0); } }; }
+  let on = false, raf = 0, last = 0, t = 0, seen = 0, busy = 0, skip = false, live = false; const times = [];
   const tick = now => {
-    raf = on && !document.hidden ? requestAnimationFrame(tick) : 0;
+    raf = on && live && !document.hidden ? requestAnimationFrame(tick) : 0;
+    const idle = lite && now - busy > 1200; if (idle && (skip = !skip)) return;
     const gap = now - last, dt = Math.min(.05, gap / 1000 || .016); last = now; t += dt; st.fit(); draw(dt, t);
-    if (++seen > 20 && gap < 500) times.push(gap);
-    if (times.length === 50) { const m = times.sort((a, b) => a - b)[25]; times.length = 0; seen = 0; if (m > 24) st.coarser(); }
+    if (idle) { times.length = 0; return; }
+    if (++seen > 6 && gap < 400) times.push(gap);
+    if (times.length === 24) { const m = times.sort((a, b) => a - b)[12]; times.length = 0; if (m > 21 && st.coarser()) seen = 0; }
   };
-  const go = () => { if (on && !raf && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+  const go = () => { if (on && live && !raf && !document.hidden) { last = busy = performance.now(); raf = requestAnimationFrame(tick); } };
   const io = new IntersectionObserver(([e]) => { on = e.isIntersecting; go(); }, { rootMargin: '15% 0px' }); io.observe(canvas);
   document.addEventListener('visibilitychange', go);
-  return { stop() { on = false; io.disconnect(); } };
+  st.fit(); draw(0, 0, true);
+  const ready = st.r.compileAsync(st.s, st.cam).catch(() => {}).then(() => { draw(0, 0); live = true; go(); });
+  return { ready, wake() { busy = performance.now(); }, stop() { on = live = false; io.disconnect(); } };
 }
 
 export function locker(canvas, opts = {}) {
+  lite = !!opts.lite;
   const st = stage(canvas, { fov: 35, dpr: opts.dpr }), { s, cam, r } = st;
-  const wall = lockers(), flower = lotus(), dust = leaf(opts.still ? 320 : 240); s.add(wall.root, flower.root, dust.m);
+  const wall = lockers(), flower = lotus(st.sparkle()), dust = leaf(opts.still ? 320 : lite ? 110 : 240); s.add(wall.root, flower.root, dust.m);
   const key = new DirectionalLight('#FFFAF2', 1.7); key.position.set(-4, 6, 8); s.add(key, new HemisphereLight('#FFFFFF', '#FFE9D6', 1.25));
   const spill = new PointLight('#FFF0DA', 5, 8, 1.7); spill.position.set(0, 0, 1.1); s.add(spill);
   const fill = new PointLight('#FFF0DC', 7, 7, 1.6); fill.position.set(-.6, 1.2, -1.2); s.add(fill);
-  let target = opts.p || 0, p = target, mx = 0, my = 0, tx = 0, ty = 0, intro = opts.intro && target < .02 ? 0 : 1;
+  let target = opts.p || 0, target2 = opts.q || 0, q = target2, p = target, mx = 0, my = 0, tx = 0, ty = 0, intro = opts.intro && target < .02 ? 0 : 1;
   const look = new Vector3();
-  const draw = (dt, t) => {
-    p += (target - p) * (opts.still ? 1 : 1 - Math.exp(-dt * 9)); mx += (tx - mx) * Math.min(1, dt * 4); my += (ty - my) * Math.min(1, dt * 4);
+  const draw = (dt, t, dry) => {
+    const ease = opts.still ? 1 : 1 - Math.exp(-dt * 11); p += (target - p) * ease; q += (target2 - q) * ease; mx += (tx - mx) * Math.min(1, dt * 4); my += (ty - my) * Math.min(1, dt * 4);
     if (intro < 1) intro = Math.min(1, intro + dt / 2.1);
     const a = cam.aspect, tall = a < .85, swing = 1 - Math.pow(1 - intro, 3);
     wall.door.rotation.y = lerp(.16, tall ? 1.95 : 1.42, swing) + ramp(p, 0, .3) * (tall ? .1 : .6);      // hung on the right: turning brings its free edge to us
@@ -285,23 +332,28 @@ export function locker(canvas, opts = {}) {
     cam.position.set(lerp(x0, 0, Math.min(1, go * 1.25)) + mx * .16 * (1 - go * .5), lerp(y0, 0, Math.min(1, go * 1.25)) + my * .1, lerp(z0, near, go) );
     look.set(lerp(x0, 0, Math.min(1, go * 1.25)), lerp(y0, 0, Math.min(1, go * 1.25)), -3); cam.lookAt(look);
     wall.root.visible = cam.position.z > -.1 && p < .7; if (tall && p > .46) wall.root.visible = false;
-    flower.open(lerp(.42, 1, ramp(p, .2, .92)), t);
-    const f = flower.root, big = tall ? .92 : 1.02;
-    f.position.set(0, lerp(-.86, tall ? -1.12 : -1.2, through), lerp(-1.75, -3.1, ramp(p, .1, .6)));
-    f.rotation.set(lerp(.16, .6, ramp(p, .3, 1)) + my * .05, t * .12 + p * 2.2 + mx * .15, 0); f.scale.setScalar(lerp(.98, big, ramp(p, .1, .6)));
+        const f = flower.root, big = tall ? .92 : 1.02;
+    // the flip: the flower turns its face up to us and moves aside for the words, to the right on a wide
+    // screen, to the top on a tall one, where it stays on as part of the next section
+    const flip = ramp(q, 0, .62), D = near + 3.1, vh = 2 * D * Math.tan(MathUtils.degToRad(17.5)), vw = vh * a, hop = Math.sin(Math.PI * flip) * .22;
+    f.position.set(lerp(0, tall ? 0 : vw * .285, flip), lerp(lerp(-.86, tall ? -1.12 : -1.2, through), tall ? vh * .235 : vh * .04, flip) + hop, lerp(-1.75, -3.1, ramp(p, .1, .6)));
+    f.rotation.set(lerp(lerp(.16, .6, ramp(p, .3, 1)), 1.42, flip) + my * .05, t * .12 + p * 2.2 + flip * 1.5 + mx * .15, 0);
+    f.scale.setScalar(lerp(lerp(.98, big, ramp(p, .1, .6)), tall ? Math.min(vw * .275, vh * .135) : Math.min(vw * .125, vh * .25), flip));
+    flower.open(lerp(.42, 1, ramp(p, .2, .92)), t, cam); flower.glint.visible = !opts.still;
+    flower.shiny.forEach(m => m.envMapRotation.set(0, t * .1 + p * 2.4 + flip * 2, 0));
     if (opts.bare) { f.position.y = -.5; cam.position.set(0, 0, 3); cam.lookAt(0, 0, -3); }      // the still of the flower alone
-    dust.m.position.set(0, f.position.y + .7, f.position.z); dust.m.visible = !opts.bare; dust.move(ramp(p, .34, .9), t);
+    dust.m.position.set(0, f.position.y + .7, f.position.z); dust.m.visible = !opts.bare; dust.move(ramp(p, .34, .9) + flip * .5, t);
     spill.intensity = 5 * (.35 + .65 * swing) * (1 - ramp(p, .4, .6)); key.intensity = lerp(1.35, 1.8, go);
-    r.render(s, cam);
+    if (!dry) r.render(s, cam);
   };
   const L = loop(canvas, st, draw, opts.still);
   if (!opts.still) addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth * 2 - 1; ty = 1 - e.clientY / innerHeight * 2; } }, { passive: true });
-  return { set(v) { target = clamp(v, 0, 1); if (opts.still) L.once(); }, stop: L.stop };
+  return { ready: L.ready, set(v, v2 = 0) { target = clamp(v, 0, 1); target2 = clamp(v2, 0, 1); L.wake(); if (opts.still) L.once(); }, stop: L.stop };
 }
 
 /* ---------- the jhumka ---------- */
-function bell() {
-  const gold = goldMat('#FFD48A', .2), deep = goldMat('#F2B550', .3), pearl = pearlMat();
+function bell(sparkle) {
+  const shine = (m, k) => { m.envMap = sparkle; m.envMapIntensity = k; return m; }, gold = shine(goldMat('#FBC95F', .13), 1.3), deep = shine(goldMat('#F3B84C', .2), 1.2), pearl = pearlMat();      // the lotus's gold
   const top = new Group(), swing = new Group(), drops = [];
   const add = (p, g, m, y = 0, z = 0) => { const e = new Mesh(g, m); e.position.set(0, y, z); p.add(e); return e; };
   const ring = (n, r, s, y, d = 2) => mergeGeometries(Array.from({ length: n }, (_, i) => at(sphere(s, d), Math.cos(i / n * 6.2832) * r, y, Math.sin(i / n * 6.2832) * r)));
@@ -331,29 +383,30 @@ function bell() {
     }
     g.fillStyle = line; [.835, .885, .25, .2].forEach(y => g.fillRect(0, h * y, w, 5)); dots(.86, 96, 7, line); dots(.225, 64, 6, line); dots(.14, 48, 6, line);
   };
-  add(swing, new LatheGeometry(prof.slice().reverse(), 128), new MeshPhysicalMaterial({
-    map: paint(4096, 1024, art('#F4C878', '#FFF6EC', '#EDC3B3', '#FFDFA0')), metalnessMap: paint(2048, 512, art('#fff', '#000', '#000', '#fff'), false), bumpMap: paint(2048, 512, art('#555', '#777', '#999', '#fff'), false), bumpScale: 2.5,
-    metalness: 1, roughness: .25, clearcoat: .7, side: DoubleSide, envMapIntensity: 1.1 }));
+  add(swing, new LatheGeometry(prof.slice().reverse(), lite ? 80 : 128), shine(new MeshPhysicalMaterial({
+    map: paint(lite ? 2048 : 4096, lite ? 512 : 1024, art('#F4C878', '#FFF6EC', '#EDC3B3', '#FFDFA0')), metalnessMap: paint(lite ? 1024 : 2048, lite ? 256 : 512, art('#fff', '#000', '#000', '#fff'), false), bumpMap: paint(lite ? 1024 : 2048, lite ? 256 : 512, art('#555', '#777', '#999', '#fff'), false), bumpScale: 2.5,
+    metalness: 1, roughness: .25, clearcoat: .7, side: DoubleSide }), 1.05));
   add(swing, ring(46, .8, .03, -1.04), gold); add(swing, ring(40, .83, .043, -1.12), pearl);
   // pearls on wires, each with its own lag
-  const bead = mergeGeometries([at(sphere(.062, 3), 0, -.2, 0)]), wire = mergeGeometries([new CylinderGeometry(.007, .007, .16, 6).translate(0, -.08, 0), at(sphere(.026, 2).toNonIndexed(), 0, -.12, 0), at(sphere(.022, 2).toNonIndexed(), 0, -.275, 0)].map(g => { const n = g.index ? g.toNonIndexed() : g; return n; }));
+  const bead = at(sphere(.062, 3), 0, -.2, 0), wire = mergeGeometries([new CylinderGeometry(.007, .007, .16, 6).translate(0, -.08, 0), at(sphere(.026, 2), 0, -.12, 0), at(sphere(.022, 2), 0, -.275, 0)].map(g => { const n = g.index ? g.toNonIndexed() : g; return n; }));
   for (let i = 0; i < 20; i++) { const a = i / 20 * 6.2832, d = new Group(); d.position.set(Math.cos(a) * .76, -1.14, Math.sin(a) * .76); d.add(new Mesh(bead, pearl), new Mesh(wire, gold)); swing.add(d); drops.push(d); }
   const tongue = new Group(); tongue.position.y = -.75; swing.add(tongue); drops.push(tongue);
   tongue.add(new Mesh(new CylinderGeometry(.01, .01, .6, 6).translate(0, -.3, 0), gold), new Mesh(at(new SphereGeometry(.12, 28, 20).scale(1, 1.3, 1), 0, -.72, 0), pearl), new Mesh(at(sphere(.045, 3), 0, -.91, 0), gold));
   return { top, swing, drops };
 }
 export function jhumka(canvas, opts = {}) {
-  const st = stage(canvas, { fov: 28, dpr: opts.dpr }), { s, cam, r } = st, b = bell(); s.add(b.top); b.top.position.y = 1.02;
+  lite = !!opts.lite;
+  const st = stage(canvas, { fov: 28, dpr: opts.dpr }), { s, cam, r } = st, b = bell(st.sparkle()); s.add(b.top); b.top.position.y = 1.02;
   const key = new DirectionalLight('#FFF3E0', 2.2); key.position.set(-3, 5, 6); s.add(key);
   let a = opts.still ? -.1 : .3, v = 0, lag = 0, lv = 0, spin = .5, sv = 0;
-  const draw = (dt, t) => {
+  const draw = (dt, t, dry) => {
     const acc = -16 * Math.sin(a) - .75 * v; v += acc * dt; a += v * dt; if (Math.abs(a) > .85) { a = Math.sign(a) * .85; v *= -.3; }
     lv += (-70 * lag - 5 * lv - acc * 1.1) * dt; lag += lv * dt; sv *= Math.exp(-dt * 1.2); spin += (.16 + sv) * dt;
     b.swing.rotation.set(-.05, 0, a); b.top.rotation.z = a * .12;
     b.swing.children.forEach(c => { if (!b.drops.includes(c)) c.rotation.y = spin; });
     b.drops.forEach((d, i) => { d.rotation.z = clamp(-a * .55 + lag * (.9 + (i % 4) * .08), -.75, .75); d.rotation.x = Math.sin(t * 2 + i) * .02 + .05; });
-    const need = Math.max(7.4, 5.2 / cam.aspect); cam.position.set(0, -.25, need); cam.lookAt(0, -.25, 0); r.render(s, cam);
+    const need = Math.max(7.4, 5.2 / cam.aspect); cam.position.set(0, -.25, need); cam.lookAt(0, -.25, 0); if (!dry) r.render(s, cam);
   };
   const L = loop(canvas, st, draw, opts.still);
-  return { push(k) { v = clamp(v + k, -5, 5); sv = clamp(sv + k * .5, -4, 4); }, get angle() { return a; }, stop: L.stop };
+  return { ready: L.ready, push(k) { L.wake(); v = clamp(v + k, -5, 5); sv = clamp(sv + k * .5, -4, 4); }, get angle() { return a; }, stop: L.stop };
 }

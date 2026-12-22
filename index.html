@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Anek+Latin:wght@400..700&display=swap" rel="stylesheet" />
 <script>window.__kc=fetch('/api/content?_='+Date.now()).then(function(r){return r.ok?r.json():null}).catch(function(){return null});</script>
-<link rel="stylesheet" href="brand.css?v=585997661f" />
+<link rel="stylesheet" href="brand.css?v=d2932043ae" />
 </head>
 <body>
 
@@ -45,7 +45,7 @@
 <a class="skip" href="#yes">Skip the film</a>
 <header class="nav" id="nav">
   <a class="mark" href="#top" aria-label="Kamal Jewellers, back to top"><svg aria-hidden="true" style="fill:url(#au)"><use href="#logo"/></svg><b>Kamal Jewellers</b></a>
-  <nav aria-label="Main"><a href="#out" data-t="menu.out">Overheard</a><a href="#words" data-t="menu.words">Names</a><a href="#poster" data-t="menu.poster">Poster</a><a href="#visit" data-t="menu.visit">Visit</a></nav>
+  <nav aria-label="Main"><a href="#out" data-t="menu.out">Overheard</a><a href="#words" data-t="menu.words">Names</a><a href="#poster" data-t="menu.look">Your look</a><a href="#visit" data-t="menu.visit">Visit</a></nav>
 </header>
 
 <main id="top">
@@ -112,19 +112,35 @@ jewellery.</h1>
   </dl>
 </section>
 
+<!-- The photo templates: look.js. -->
 <section class="poster" id="poster" data-ink="dark">
-  <canvas id="sheet" width="1080" height="1350" role="img" aria-label="Your poster"></canvas>
+  <div class="frame"><canvas id="sheet" width="1080" height="1350" tabindex="0" role="img" aria-label="Your picture in the template. Arrow keys move the photo, Shift and arrow keys move the close-up." data-sample="film/jhumka.webp" data-flower="film/bloom.webp"></canvas></div>
   <form id="maker">
-    <h2 data-t="poster.line">Write your own line.</h2>
-    <p data-t="poster.sub">Whatever you’d say. It comes out as a poster, the right size for Instagram.</p>
-    <label for="went" data-t="poster.label">Your line</label>
-    <input id="went" data-t="poster.start" maxlength="60" value="Mum, relax. It’s artificial." autocomplete="off" />
-    <div class="ideas" id="ideas" aria-label="Ideas"><button type="button" data-t="poster.ideas.0">I’m not telling you which shop.</button><button type="button" data-t="poster.ideas.1">You cut my earring out.</button><button type="button" data-t="poster.ideas.2">Yes, I’m coming by metro. Why?</button><button type="button" data-t="poster.ideas.3">Can I just keep this one?</button></div>
-    <fieldset><legend data-t="small.colour">Colour</legend><div id="inks"></div></fieldset>
-    <label class="file" for="pic"><span id="picl" data-t="small.photo">Add your photo</span><input id="pic" type="file" accept="image/*" /></label>
-    <p class="small" data-t="small.note">The photo stays on your phone. It isn’t uploaded.</p>
-    <div class="acts"><button type="submit" id="save" data-t="small.save">Save poster</button><button type="button" id="share" hidden data-t="small.share">Share</button></div>
+    <h2 data-t="look.line">Now show yours.</h2>
+    <p data-t="look.sub">Take one photo of your whole outfit and pick a template. Tap your jewellery in the photo and we’ll bring it up close.</p>
+    <div class="acts">
+      <label class="file cam" for="shoot"><span data-t="look.take">Take a photo</span><input id="shoot" type="file" accept="image/*" capture="environment" /></label>
+      <label class="file" for="pic"><span data-t="look.pick">Choose a photo</span><input id="pic" type="file" accept="image/*" /></label>
+    </div>
+    <fieldset id="kinds"><legend data-t="look.kinds">Template</legend><div class="kinds">
+      <label><input type="radio" name="kind" value="0" checked /><canvas width="216" height="270" aria-hidden="true"></canvas><span data-t="look.t1">Heritage</span></label>
+      <label><input type="radio" name="kind" value="1" /><canvas width="216" height="270" aria-hidden="true"></canvas><span data-t="look.t2">Minimal</span></label>
+      <label><input type="radio" name="kind" value="2" /><canvas width="216" height="270" aria-hidden="true"></canvas><span data-t="look.t3">Designer</span></label>
+    </div></fieldset>
+    <div class="tune">
+      <p class="small" data-t="look.hint">Drag the photo to move it. Tap your jewellery to choose the close-up.</p>
+      <label for="zoom" data-t="look.zoom">Zoom</label><input id="zoom" type="range" min="1" max="4" step=".01" value="1" />
+    </div>
+    <div class="opts">
+      <label class="tick" for="lens"><input id="lens" type="checkbox" checked /><span data-t="look.lens">Show the close-up</span></label>
+      <fieldset id="size"><legend class="sr">Size</legend><label class="tick"><input type="radio" name="size" value="post" checked /><span data-t="look.post">Post</span></label><label class="tick"><input type="radio" name="size" value="story" /><span data-t="look.story">Story</span></label></fieldset>
+    </div>
+    <label for="went" data-t="look.label">Add a line, if you like</label>
+    <input id="went" maxlength="40" autocomplete="off" />
+    <div class="ideas" id="ideas" aria-label="Ideas"><button type="button" data-t="look.ideas.0">My sister’s sangeet</button><button type="button" data-t="look.ideas.1">Wore it to office. No regrets.</button><button type="button" data-t="look.ideas.2">Everyone asked.</button></div>
+    <div class="acts"><button type="button" id="share" data-t="look.share" hidden>Share</button><button type="submit" id="save" data-t="look.save">Save picture</button></div>
     <p class="small" id="said" role="status"></p>
+    <p class="small" data-t="look.note">Your photo stays on your phone. It isn’t uploaded.</p>
   </form>
 </section>
 
@@ -155,6 +171,7 @@ jewellery.</h1>
 <script src="config.js"></script>
 <script src="track.js?v=dca6d1a0d9" defer></script>
 <script src="motion.js?v=ea343d47ac"></script>
-<script src="brand.js?v=17fa915647" data-film="film.js?v=114f79d08d"></script>
+<script src="brand.js?v=1aa427cf44" data-film="film.js?v=14baabbf9f"></script>
+<script src="look.js?v=fec54f882a" defer></script>
 </body>
 </html>
