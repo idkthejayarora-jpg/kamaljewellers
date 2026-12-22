@@ -142,9 +142,13 @@ function paint(B) {
 // a longer line than the page was drawn for gets smaller type, never a broken layout
 function fit() {
   const tall = matchMedia('(max-aspect-ratio:17/20)').matches, vh = innerHeight;
-  [['#say h1', tall ? .3 : .68], ['#wear', cine ? (tall ? .41 : .38) : 9], ['.yes h2', .8], ['#places li', .86], ['.real h2', 9], ['.words h2', .6], ['#dl dt', 9], ['.poster h2', .6], ['.visit h2 span', 9]].forEach(([q, h]) => $$(q).forEach(e => {
-    e.style.fontSize = ''; let z = parseFloat(getComputedStyle(e).fontSize);
-    for (let i = 0; i < 32 && z > 21 && (e.scrollWidth > e.clientWidth + 1 || e.offsetHeight > vh * h); i++) { z *= .94; e.style.fontSize = z + 'px'; }
+  [['#say h1', tall ? .3 : .68], ['#wear', cine ? (tall ? .41 : .38) : 9], ['.yes h2', cine && !tall ? .43 : .8], ['#places li', .86], ['.real h2', 9], ['.words h2', .6], ['#dl dt', 9], ['.poster h2', .6], ['.visit h2 span', 9]].forEach(([q, h]) => $$(q).forEach(e => {
+    e.style.fontSize = ''; let z = parseFloat(getComputedStyle(e).fontSize); const bad = () => e.scrollWidth > e.clientWidth + 1 || e.offsetHeight > vh * h;
+    for (let i = 0; i < 32 && z > 21 && bad(); i++) { z *= .94; e.style.fontSize = z + 'px'; }
+    // three rows or more: a little smaller on fewer rows reads better than a short word alone on its own
+    const rows = () => { const c = getComputedStyle(e); return Math.round((e.offsetHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom)) / parseFloat(c.lineHeight)); };
+    if (!/^(#say h1|\.yes h2|\.words h2|\.poster h2)$/.test(q) || rows() < 3) return; const n = rows(), was = e.style.fontSize;
+    for (let y = z * .96; y > z * .66; y *= .96) { e.style.fontSize = y + 'px'; if (rows() < n && !bad()) return; } e.style.fontSize = was;
   }));
   // the names are one list: they all take the size of the longest
   const names = $$('#dl dt').filter(e => !e.hidden), least = Math.min(...names.map(e => parseFloat(getComputedStyle(e).fontSize))); names.forEach(e => { if (parseFloat(getComputedStyle(e).fontSize) > least + .5) e.style.fontSize = least + 'px'; });

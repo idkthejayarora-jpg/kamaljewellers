@@ -30,7 +30,7 @@ h1,.yes h2,.wear,.words h2,.words dt,.visit h2 b,.big span{background:var(--foil
 .wall img{width:100%;height:100%;object-fit:cover;object-position:70% 50%}
 .film canvas{display:none}
 .say{position:absolute;inset:0 0 auto;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;gap:clamp(16px,2.6vh,30px);padding:0 var(--g);background:linear-gradient(180deg,rgba(255,251,245,.94),rgba(255,251,245,0) 15%),linear-gradient(90deg,rgba(255,251,245,.97) 26%,rgba(255,251,245,.74) 45%,rgba(255,251,245,0) 58%)}
-.say h1{font-size:clamp(58px,min(9.3vw,19vh),176px);line-height:.88;padding-bottom:.14em;margin-bottom:-.14em;max-width:5.6em;letter-spacing:-.012em}
+.say h1{font-size:clamp(58px,min(9.3vw,19vh),176px);line-height:.88;padding-bottom:.14em;margin-bottom:-.14em;max-width:5.7em}
 .say p{max-width:23em;font-size:clamp(18px,1.55vw,23px);line-height:1.4}
 .wear{font:400 clamp(60px,12.4vw,215px)/1.02 var(--show);text-align:center;padding:12vh var(--g) 0}
 .bloom{width:min(900px,100%);height:auto;margin:2vw auto 24px}
@@ -47,9 +47,10 @@ h1,.yes h2,.wear,.words h2,.words dt,.visit h2 b,.big span{background:var(--foil
 .film::after{content:"";position:absolute;inset:auto 0 0;height:26vh;background:linear-gradient(transparent,var(--white));pointer-events:none}.cine .film::after{display:none}
 /* with the 3D on, this section slides in over the last screen of the film; the ground is already white there */
 .cine .yes{position:relative;z-index:1;min-height:128vh;min-height:128svh;margin-top:-100vh;margin-top:-100svh;background:linear-gradient(transparent 100svh,var(--white) 100svh,var(--white) calc(100% - 24vh),#EFDAB2)}
-.cine .cols{max-width:min(1180px,58vw)}.cine .cols p{font-size:clamp(18px,1.6vw,25px)}
+/* on a wide screen the lotus stands on the right: the words keep to their own side of it */
+.cine .yes h2{max-width:calc(57vw - var(--g))}.cine .cols{max-width:calc(55vw - var(--g));gap:clamp(22px,3vw,48px)}.cine .cols p{font-size:clamp(18px,1.6vw,25px)}
 .yes{background:linear-gradient(var(--white) calc(100% - 24vh),#EFDAB2);padding:clamp(70px,13vh,150px) var(--g) clamp(90px,17vh,190px)}
-.yes h2{font-size:clamp(60px,13.6vw,250px);line-height:.86;padding-bottom:.12em;letter-spacing:-.015em;max-width:6.5em}
+.yes h2{font-size:clamp(60px,13.6vw,250px);line-height:.9;padding-bottom:.12em;max-width:6.8em}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);max-width:1180px;gap:clamp(24px,4vw,64px);margin-top:clamp(36px,7vh,84px)}
 .cols p{font-size:clamp(20px,1.9vw,29px);line-height:1.42;font-weight:500}
 
@@ -60,7 +61,7 @@ h1,.yes h2,.wear,.words h2,.words dt,.visit h2 b,.big span{background:var(--foil
 .out ol{list-style:none;grid-area:1/1;padding:24vh 0 28vh}
 .out li{font-size:clamp(44px,7vw,130px);padding-left:.44em;min-height:62vh;display:flex;flex-direction:column;justify-content:center;opacity:.22;transition:opacity .4s;text-wrap:balance}
 .out li.on{opacity:1}
-.out q{font:400 1em/.96 var(--show);letter-spacing:-.01em;quotes:"“" "”";text-indent:-.44em}
+.out q{font:400 1em/.98 var(--show);quotes:"“" "”";text-indent:-.44em}
 .out small{font-size:clamp(18px,1.5vw,23px);line-height:1.35;font-weight:500;margin-top:1em}
 .hang{grid-area:1/2;position:sticky;top:0;height:100vh;height:100svh;display:grid;align-content:center;justify-items:center}
 .hang>img,.hang>canvas{grid-area:1/1;height:min(92svh,900px);width:100%;object-fit:contain}
@@ -162,7 +163,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;margin-right:24p
   .say h1{font-size:clamp(50px,min(16.4vw,10vh),160px)}.say p{font-size:17px}
   .wear{font-size:clamp(62px,20.5vw,200px)}
   .cine .wear{padding-top:15vh}
-  .cine .yes{padding-top:50svh}.cine .cols{max-width:none}.cine .cols p{font-size:clamp(20px,1.9vw,29px)}
+  .cine .yes{padding-top:50svh}.cine .yes h2{max-width:6.8em}.cine .cols{max-width:none}.cine .cols p{font-size:clamp(20px,1.9vw,29px)}
 }
 @media(max-width:700px){
   .out{display:block;position:relative}

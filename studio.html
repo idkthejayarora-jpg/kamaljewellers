@@ -714,7 +714,7 @@ body.is-dirty #saveBtn{animation:savePulse 2.2s ease-out infinite}
   <span class="state" id="state"></span>
   <!-- Stamped by stamp-css-version.py on every build. If this doesn't match
        the newest deploy, you're looking at a cached page — reload. -->
-  <span class="build" id="buildStamp" title="Build this page was loaded from — reload if it looks old">build 22 Dec 07:05</span>
+  <span class="build" id="buildStamp" title="Build this page was loaded from — reload if it looks old">build 22 Dec 07:06</span>
   <a class="ebtn ghost" href="index.html" target="_blank">View site</a>
   <button class="ebtn" id="saveBtn">Save</button>
 </div>
@@ -2147,7 +2147,7 @@ function renderHomeEditor(){
   const group=(title,at,...fields)=>{ const g=el('div','hp-grp'); g.append(el('h4',null,title),...fields); form.append(g); return g; };
   const F=(label,obj,key,at,area)=>hpField(label,obj,key,{at,area});
   group('Opening', '', F('Big line (Enter starts a new row)',B.open,'line','#film',3), F('Small line under it',B.open,'sub','#film'), F('Line over the open lotus',B.wear,'line','#wear'));
-  group('Yes, it’s artificial', '', F('Heading',B.yes,'line','#yes'), F('First paragraph',B.yes,'p1','#yes',3), F('Second paragraph',B.yes,'p2','#yes',4));
+  group('Yes, it’s artificial', '', F('Heading (Enter starts a new row)',B.yes,'line','#yes',2), F('First paragraph',B.yes,'p1','#yes',3), F('Second paragraph',B.yes,'p2','#yes',4));
 
   // the overheard lines: any number, in any order
   const said=group('Overheard',''), rows=el('div'); said.append(rows);
