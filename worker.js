@@ -132,7 +132,7 @@ async function handleGetContent(env) {
 // brand.js puts the saved lines on the page too, but only once scripts run. Google can wait for that;
 // WhatsApp, Instagram and Facebook never run scripts, so the title and description they show have to be
 // in the HTML. Route: kamaljewellers.shop/ (the homepage only). Whatever goes wrong here, the page
-// itself still goes out as it is on GitHub Pages.
+// itself still goes out as it is.
 const FIXED_LABELS = /^(title|meta|a|button|label|span|legend)$/;   // never blank: an empty field keeps the page's own words
 function putLine(el, brand) {
   let v = brand, inList = false;
@@ -144,7 +144,7 @@ function putLine(el, brand) {
   else el.setInnerContent(v);                                        // escaped: it is text, never markup
 }
 async function handleHome(request, env) {
-  const headers = new Headers(request.headers);                      // GitHub only knows if the file changed, not if the words did
+  const headers = new Headers(request.headers);                      // the host only knows if the file changed, not if the words did
   headers.delete('if-none-match'); headers.delete('if-modified-since');
   const saved = Promise.race([readContent(env), new Promise(r => setTimeout(r, 800, null))]).catch(() => null);
   const page = await fetch(new Request(request, { headers }));

@@ -5,7 +5,7 @@ different ways**. Most confusion comes from expecting one to carry the other.
 
 | What | Where it runs | How it updates |
 |---|---|---|
-| `index.html`, `brand.css`, `brand.js`, `film.js`, `film/`, `trade.html`, `shop.html`, `product.html`, `catalogue/`, `studio.html`, `home.css`, `store.js`, `home.js`, `track.js` | GitHub Pages | **Automatic** on `git push` |
+| `index.html`, `brand.css`, `brand.js`, `film.js`, `film/`, `trade.html`, `shop.html`, `product.html`, `catalogue/`, `studio.html`, `home.css`, `store.js`, `home.js`, `track.js` | Cloudflare Pages | **Automatic** when `main` changes |
 | `worker.js` | Cloudflare Worker | **Manual** — Pages does not serve it |
 
 So pushing to GitHub updates the website but **never** the Worker. Anything
@@ -139,7 +139,7 @@ long. The number 132 and the brand name are fixed (132 is part of the 3D).
 **The Worker writes those lines into the homepage** (`handleHome` in `worker.js`, route `kamaljewellers.shop/`), because
 WhatsApp and Instagram do not run scripts. Until the Worker is updated and that route exists, the page and Google
 still get the saved lines from `brand.js`, but WhatsApp shows the wording in `index.html`. If the Worker fails, the
-page goes out as it is on GitHub Pages. Links with something after the address, such as `/?utm_source=x`, do not
+page goes out as it is. Links with something after the address, such as `/?utm_source=x`, do not
 match the route and work the same as before.
 
 **Still from Studio / Karamkaro:** address, hours, phones, WhatsApp, Instagram, map link, the shop photo
@@ -157,9 +157,10 @@ flower flips up to face the visitor and the ground turns white, so there is no e
 **Phones** get a lighter build of the same 3D (`lite`): about 150,000 triangles a frame instead of about a million,
 smaller textures, half rate when nobody is scrolling. Any device that falls behind draws fewer pixels until it keeps up.
 
-**The photo templates:** each one in `look.js` is a window for the photo, a lens for the close-up and an `art()` function
-that draws the rest. Sizes are 1080 × 1350 (post) and 1080 × 1920 (story). To add a fourth, add it to `KINDS` and give
-it a radio button in `index.html`.
+**The photo templates:** each one in `look.js` says where the photo's window, the close-up and the words start out, and draws
+its frame. The visitor's own words are the headline; our name is one small line (`credit()`). Colours are in `THEMES`, metals
+in `METALS`. Sizes are 1080 × 1350 (post) and 1080 × 1920 (story). To add a fourth template, add it to `KINDS` and give it a
+radio button in `index.html`.
 
 **Who gets the 3D:** devices with a real GPU, without Save-Data or reduced motion. Everyone else gets the
 stills and the same words. Test with `?fx=gl` or `?fx=off`. Slow devices drop to a lower resolution.
@@ -167,7 +168,24 @@ Frame rate has not been measured on a real phone.
 
 ---
 
-## The trade, shop and catalogue pages (black & gold, Dec 2026)
+## The catalogue (`/catalogue`, the Instagram bio link)
+
+`catalogue/index.html`, `catalogue.css`, `catalogue.js`, and `art.js` (the drawings of each kind of jewellery, shared with the
+homepage). In the homepage's colours. Pick a type → see its designs → save the good ones → send them on WhatsApp in one message.
+
+- **Where the types come from:** Studio → Catalogue, Studio → Collections and Karamkaro's designs, joined when the names mean
+  the same ("Bridal Collection", "Bridal Elegance" and "Bridal" are one). Three or more photos: people browse them here. Fewer:
+  tapping opens the link set in Studio. No photos and no link: a button that asks for photos on WhatsApp.
+- **Addresses:** `/catalogue/#bridal` opens a type, `/catalogue/#bridal/KJ-ABC123` one design. Both can be shared.
+- **The welcome popup** is a form at the bottom of this page, with the same Studio wording and the same lead type. Its delay and
+  frequency settings only act on `/trade.html`.
+- **Saved designs** stay on the visitor's own phone.
+- **Accessibility:** every target is at least 44 px, every button has words, it works with a keyboard and with text at 200%.
+  Keep it that way: check changes with axe.
+
+---
+
+## The trade and shop pages (black & gold, Dec 2026)
 
 Pitch black, liquid gold and glass. The gold is a light champagne gold (`--g1`…`--g5`,
 `--liquid`, `--satin` in `home.css`; the medallion's own golds are at the top of
@@ -183,7 +201,6 @@ fill light instead of recolouring the site.
 | Trade page `/trade.html` (the homepage until Dec 2026) | `trade.html`, `home.js` |
 | Sale listing `/shop.html` (filters, sort) | `shop.html` |
 | Sale product page `/product.html?id=…` | `product.html` |
-| Catalogue `/catalogue` (Instagram bio link) | `catalogue/index.html` |
 | Studio / Admin | `studio.html`, `admin.html` (still use `site.css`) |
 
 Every public page loads `home.css` (the design system), `fx.js` (the motion layer) and

@@ -17,7 +17,7 @@ for editing text, managing photos and reading enquiries.
   cropping, enquiry inbox.
 - **Backend:** Supabase (free) — content + enquiries (Postgres) and photos (Storage),
   secured with Row-Level Security.
-- **Hosting:** GitHub Pages (static, free).
+- **Hosting:** Cloudflare Pages (static, free), deployed from `main`.
 
 ## Quick start
 See **[SETUP.md](SETUP.md)** for the full 15-minute, one-time setup.

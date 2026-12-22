@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Anek+Latin:wght@400..700&display=swap" rel="stylesheet" />
 <script>window.__kc=fetch('/api/content?_='+Date.now()).then(function(r){return r.ok?r.json():null}).catch(function(){return null});</script>
-<link rel="stylesheet" href="brand.css?v=d2932043ae" />
+<link rel="stylesheet" href="brand.css?v=d3ec8e270a" />
 </head>
 <body>
 
@@ -114,10 +114,10 @@ jewellery.</h1>
 
 <!-- The photo templates: look.js. -->
 <section class="poster" id="poster" data-ink="dark">
-  <div class="frame"><canvas id="sheet" width="1080" height="1350" tabindex="0" role="img" aria-label="Your picture in the template. Arrow keys move the photo, Shift and arrow keys move the close-up." data-sample="film/jhumka.webp" data-flower="film/bloom.webp"></canvas></div>
+  <div class="frame"><canvas id="sheet" width="1080" height="1350" tabindex="0" role="img" aria-label="Your picture in the template. Arrow keys move the photo. Press M to move the close-up or the words instead." data-sample="film/jhumka.webp" data-flower="film/bloom.webp"></canvas></div>
   <form id="maker">
     <h2 data-t="look.line">Now show yours.</h2>
-    <p data-t="look.sub">Take one photo of your whole outfit and pick a template. Tap your jewellery in the photo and we’ll bring it up close.</p>
+    <p data-t="look.sub">Take one photo of your whole outfit, pick a template and make it yours. Tap your jewellery in the photo and we’ll bring it up close.</p>
     <div class="acts">
       <label class="file cam" for="shoot"><span data-t="look.take">Take a photo</span><input id="shoot" type="file" accept="image/*" capture="environment" /></label>
       <label class="file" for="pic"><span data-t="look.pick">Choose a photo</span><input id="pic" type="file" accept="image/*" /></label>
@@ -127,17 +127,28 @@ jewellery.</h1>
       <label><input type="radio" name="kind" value="1" /><canvas width="216" height="270" aria-hidden="true"></canvas><span data-t="look.t2">Minimal</span></label>
       <label><input type="radio" name="kind" value="2" /><canvas width="216" height="270" aria-hidden="true"></canvas><span data-t="look.t3">Designer</span></label>
     </div></fieldset>
-    <div class="tune">
-      <p class="small" data-t="look.hint">Drag the photo to move it. Tap your jewellery to choose the close-up.</p>
-      <label for="zoom" data-t="look.zoom">Zoom</label><input id="zoom" type="range" min="1" max="4" step=".01" value="1" />
+    <fieldset id="size"><legend class="sr">Size</legend><label class="tick"><input type="radio" name="size" value="post" checked /><span data-t="look.post">Post</span></label><label class="tick"><input type="radio" name="size" value="story" /><span data-t="look.story">Story</span></label></fieldset>
+    <div id="tabs" role="tablist" aria-label="Make it yours"><button type="button" role="tab" id="tab1" aria-controls="pane1" aria-selected="true" data-t="look.tab1">Words</button><button type="button" role="tab" id="tab2" aria-controls="pane2" aria-selected="false" tabindex="-1" data-t="look.tab2">Colours</button><button type="button" role="tab" id="tab3" aria-controls="pane3" aria-selected="false" tabindex="-1" data-t="look.tab3">Layout</button></div>
+    <div class="pane" id="pane1" role="tabpanel" aria-labelledby="tab1">
+      <label for="went" data-t="look.label">Your words</label><input id="went" maxlength="60" autocomplete="off" />
+      <div class="ideas" id="ideas" aria-label="Ideas"><button type="button" data-t="look.ideas.0">My sister’s sangeet</button><button type="button" data-t="look.ideas.1">Wore it to office. No regrets.</button><button type="button" data-t="look.ideas.2">Everyone asked.</button></div>
+      <div class="two"><div><label for="sub">Smaller line</label><input id="sub" maxlength="40" autocomplete="off" placeholder="Name, place or date" /></div><div><label for="who">Your Instagram name</label><input id="who" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@yourname" /></div></div>
+      <fieldset><legend>Lettering</legend><div class="chips"><label class="chip"><input type="radio" name="face" value="classic" checked /><span>Classic</span></label><label class="chip"><input type="radio" name="face" value="script" /><span>Script</span></label><label class="chip"><input type="radio" name="face" value="simple" /><span>Simple</span></label></div></fieldset>
+      <label for="big">Size of the words</label><input id="big" type="range" min=".6" max="1.8" step=".02" value="1" />
     </div>
-    <div class="opts">
+    <div class="pane" id="pane2" role="tabpanel" aria-labelledby="tab2" hidden>
+      <fieldset><legend>Background</legend><div class="themes" id="themes"></div></fieldset>
+      <fieldset><legend>Metal</legend><div class="chips"><label class="chip"><input type="radio" name="metal" value="gold" checked /><span>Gold</span></label><label class="chip"><input type="radio" name="metal" value="rose" /><span>Rose gold</span></label><label class="chip"><input type="radio" name="metal" value="silver" /><span>Silver</span></label></div></fieldset>
+    </div>
+    <div class="pane" id="pane3" role="tabpanel" aria-labelledby="tab3" hidden>
+      <p class="small" data-t="look.hint">Drag the photo, the close-up or the words to move them. Tap your jewellery to choose what the close-up shows.</p>
+      <label for="zoom" data-t="look.zoom">Zoom the photo</label><input id="zoom" type="range" min="1" max="4" step=".01" value="1" />
       <label class="tick" for="lens"><input id="lens" type="checkbox" checked /><span data-t="look.lens">Show the close-up</span></label>
-      <fieldset id="size"><legend class="sr">Size</legend><label class="tick"><input type="radio" name="size" value="post" checked /><span data-t="look.post">Post</span></label><label class="tick"><input type="radio" name="size" value="story" /><span data-t="look.story">Story</span></label></fieldset>
+      <fieldset><legend>Shape of the close-up</legend><div class="chips"><label class="chip"><input type="radio" name="shape" value="auto" checked /><span>Template’s own</span></label><label class="chip"><input type="radio" name="shape" value="round" /><span>Round</span></label><label class="chip"><input type="radio" name="shape" value="oval" /><span>Oval</span></label><label class="chip"><input type="radio" name="shape" value="square" /><span>Square</span></label><label class="chip"><input type="radio" name="shape" value="petal" /><span>Petal</span></label></div></fieldset>
+      <label for="lsize">Size of the close-up</label><input id="lsize" type="range" min=".6" max="1.7" step=".02" value="1" />
+      <div class="ticks"><label class="tick" for="lotusOn"><input id="lotusOn" type="checkbox" checked /><span>Lotus on Designer</span></label><label class="tick" for="flakesOn"><input id="flakesOn" type="checkbox" checked /><span>Gold flakes on Designer</span></label></div>
+      <button type="button" class="plain" id="back" hidden>Put everything back</button>
     </div>
-    <label for="went" data-t="look.label">Add a line, if you like</label>
-    <input id="went" maxlength="40" autocomplete="off" />
-    <div class="ideas" id="ideas" aria-label="Ideas"><button type="button" data-t="look.ideas.0">My sister’s sangeet</button><button type="button" data-t="look.ideas.1">Wore it to office. No regrets.</button><button type="button" data-t="look.ideas.2">Everyone asked.</button></div>
     <div class="acts"><button type="button" id="share" data-t="look.share" hidden>Share</button><button type="submit" id="save" data-t="look.save">Save picture</button></div>
     <p class="small" id="said" role="status"></p>
     <p class="small" data-t="look.note">Your photo stays on your phone. It isn’t uploaded.</p>
@@ -171,7 +182,8 @@ jewellery.</h1>
 <script src="config.js"></script>
 <script src="track.js?v=dca6d1a0d9" defer></script>
 <script src="motion.js?v=ea343d47ac"></script>
-<script src="brand.js?v=1aa427cf44" data-film="film.js?v=14baabbf9f"></script>
-<script src="look.js?v=fec54f882a" defer></script>
+<script src="art.js?v=8e689ceee6"></script>
+<script src="brand.js?v=202a83f4b7" data-film="film.js?v=14baabbf9f"></script>
+<script src="look.js?v=86e0c1f35f" defer></script>
 </body>
 </html>
