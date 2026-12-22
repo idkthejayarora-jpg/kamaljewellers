@@ -128,6 +128,34 @@ async function handleGetContent(env) {
   return json({ data: await readContent(env) });
 }
 
+// ── The homepage, with the lines saved in Studio already in it ───────────────
+// brand.js puts the saved lines on the page too, but only once scripts run. Google can wait for that;
+// WhatsApp, Instagram and Facebook never run scripts, so the title and description they show have to be
+// in the HTML. Route: kamaljewellers.shop/ (the homepage only). Whatever goes wrong here, the page
+// itself still goes out as it is on GitHub Pages.
+const FIXED_LABELS = /^(title|meta|a|button|label|span|legend)$/;   // never blank: an empty field keeps the page's own words
+function putLine(el, brand) {
+  let v = brand, inList = false;
+  for (const k of el.getAttribute('data-t').split('.')) { if (v == null) break; inList = inList || Array.isArray(v); v = v[k]; }
+  if (v === undefined && inList) return void el.remove();            // a line taken off the list in Studio
+  if (typeof v !== 'string' || (!v.trim() && FIXED_LABELS.test(el.tagName))) return;
+  if (el.tagName === 'meta') el.setAttribute('content', v);
+  else if (el.tagName === 'input') el.setAttribute('value', v);
+  else el.setInnerContent(v);                                        // escaped: it is text, never markup
+}
+async function handleHome(request, env) {
+  const headers = new Headers(request.headers);                      // GitHub only knows if the file changed, not if the words did
+  headers.delete('if-none-match'); headers.delete('if-modified-since');
+  const saved = Promise.race([readContent(env), new Promise(r => setTimeout(r, 800, null))]).catch(() => null);
+  const page = await fetch(new Request(request, { headers }));
+  if (page.status !== 200 || !/text\/html/.test(page.headers.get('content-type') || '')) return page;
+  const brand = ((await saved) || {}).brand;
+  if (!brand || typeof brand !== 'object') return page;
+  const out = new Response(page.body, page);
+  out.headers.delete('etag'); out.headers.delete('last-modified');
+  out.headers.set('cache-control', 'public, max-age=0, must-revalidate');
+  return new HTMLRewriter().on('[data-t]', { element: el => putLine(el, brand) }).transform(out);
+}
 async function handleSaveContent(request, env) {
   let body;
   try { body = await request.json(); } catch { return fail('Invalid JSON'); }
@@ -762,6 +790,12 @@ export default {
     const method = request.method;
 
     if (method === 'OPTIONS') return new Response(null, { headers: CORS });
+
+    if (path === '/') {
+      if (method !== 'GET') return fetch(request);
+      if (ctx.passThroughOnException) ctx.passThroughOnException();
+      try { return await handleHome(request, env); } catch (e) { console.error('homepage lines failed', e); return fetch(request); }
+    }
 
     // Photo serving (public, bypasses auth)
     if (path.startsWith('/photos/')) {

@@ -10,10 +10,12 @@
   // Sends again any lead that couldn't reach Karamkaro.
   "triggers": { "crons": ["*/10 * * * *"] },
 
-  // Both routes are declared on purpose. The worker serves the API *and* the
+  // All routes are declared on purpose. The worker serves the API *and* the
   // R2 photos, and omitting a route it currently answers risks dropping it on
   // deploy — which would take down images or the whole backend.
   "routes": [
+    // The homepage only: puts the lines saved in Studio into the HTML, for Google and WhatsApp previews.
+    { "pattern": "kamaljewellers.shop/", "zone_name": "kamaljewellers.shop" },
     { "pattern": "kamaljewellers.shop/api/*", "zone_name": "kamaljewellers.shop" },
     { "pattern": "kamaljewellers.shop/photos/*", "zone_name": "kamaljewellers.shop" }
   ],

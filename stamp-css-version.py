@@ -30,7 +30,7 @@ ASSETS = [("site.css", "href", "site.css"), ("motion.js", "src", "motion.js"),
           ("content-defaults.js", "src", "content-defaults.js"),
           ("home.css", "href", "home.css"),
           ("brand.css", "href", "brand.css"), ("brand.js", "src", "brand.js"), ("film.js", "*", "film.js"), ("home.js", "src", "home.js"),
-          ("store.js", "src", "store.js"), ("logo.png", "src", "logo.png"),
+          ("store.js", "src", "store.js"), ("track.js", "src", "track.js"), ("logo.png", "src", "logo.png"), ("emblem.svg", "src", "emblem.svg"), ("icon.svg", "href", "icon.svg"),
           # the motion layer and the 3D emblem (fx.js loads it from data-logo3d) with its stills;
           # "*" stamps the name wherever it stands in an attribute, srcset lists included
           ("fx.js", "src", "fx.js"), ("logo3d.js", "*", "logo3d.js"),

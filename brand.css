@@ -12,6 +12,7 @@ h1,h2{font:400 1em/1 var(--show);text-wrap:balance}
 a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 h1,.yes h2,.wear,.words h2,.words dt,.visit h2 b,.big span{background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-t]{white-space:pre-line}[data-t][hidden],.words dl>div[hidden]{display:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .skip{position:fixed;left:12px;top:-60px;z-index:30;background:var(--ink);color:var(--white);padding:12px 18px}.skip:focus{top:12px}
 .small{font-size:15px;line-height:1.45}
@@ -19,7 +20,7 @@ h1,.yes h2,.wear,.words h2,.words dt,.visit h2 b,.big span{background:var(--foil
 .nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:14px var(--g);color:var(--white);transition:color .3s,transform .35s;pointer-events:none}
 .nav.dark{color:var(--ink)}.nav.up{transform:translateY(-110%)}.nav:focus-within{transform:none}
 .nav a{pointer-events:auto;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
-.mark{gap:10px;font:400 21px/1 var(--show)}.mark b{font-weight:400}.mark svg{width:38px;height:38px}
+.mark{gap:10px;font:400 21px/1 var(--show)}.mark b{font-weight:400}.mark svg{width:41px;height:55px}
 .nav nav{display:flex;gap:clamp(16px,2.4vw,34px);font-weight:500}.nav nav a:hover{text-decoration:underline}
 
 /* the film */
@@ -32,7 +33,6 @@ h1,.yes h2,.wear,.words h2,.words dt,.visit h2 b,.big span{background:var(--foil
 .say h1{font-size:clamp(58px,min(9.3vw,19vh),176px);line-height:.88;padding-bottom:.14em;margin-bottom:-.14em;max-width:5.6em;letter-spacing:-.012em}
 .say p{max-width:23em;font-size:clamp(18px,1.55vw,23px);line-height:1.4}
 .wear{font:400 clamp(60px,12.4vw,215px)/1.02 var(--show);text-align:center;padding:12vh var(--g) 0}
-.wear span{white-space:nowrap}
 .bloom{width:min(900px,100%);height:auto;margin:2vw auto 24px}
 .cine .film{height:360vh}
 .cine .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
@@ -102,6 +102,7 @@ button:hover,.b:hover{text-decoration:underline}button:active,.b:active{transfor
 .visit figure{height:100%}.visit img{width:100%;height:100%;max-height:1100px;object-fit:cover}
 .visit>div{padding:clamp(56px,10vh,120px) var(--g)}
 .visit h2{font-size:clamp(34px,4.3vw,72px);line-height:1}
+.visit h2 span{display:block}
 .visit h2 b{display:block;font-weight:400;font-size:clamp(150px,23vw,400px);line-height:.8;padding:.04em .04em .08em 0;letter-spacing:-.03em;margin:0 0 .04em -.03em;width:max-content;max-width:100%}
 .find{font-size:20px;margin-top:14px}
 .visit .live{margin-top:20px;font-weight:600;color:var(--gold)}
@@ -110,8 +111,8 @@ button:hover,.b:hover{text-decoration:underline}button:active,.b:active{transfor
 .visit .b.line{background:none;color:var(--ink);border-color:var(--ink)}
 
 footer{background:linear-gradient(180deg,var(--pearl),var(--champ));padding:clamp(40px,8vh,90px) var(--g) 34px}
-.big{display:flex;align-items:center;justify-content:space-between;gap:3vw;font:400 clamp(74px,24.5vw,520px)/1.05 var(--show)}
-.big svg{width:.74em;height:.74em;flex:none}
+.big{display:flex;align-items:center;justify-content:space-between;gap:3vw;font:400 clamp(60px,20.5vw,440px)/1.05 var(--show)}
+.big img{width:1.02em;height:1.02em;flex:none}.big span{flex:none;padding-right:.03em}
 footer>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 30px;margin-top:26px}
 footer a{display:inline-flex;align-items:center;min-height:44px;margin-right:24px}footer>div p{align-self:center}
 
@@ -128,7 +129,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;margin-right:24p
   .wall img{object-position:50% 50%}
   .say{justify-content:flex-start;padding-top:max(82px,11vh);background:linear-gradient(180deg,rgba(255,251,245,.97) 30%,rgba(255,251,245,.76) 42%,rgba(255,251,245,0) 54%)}
   .say h1{font-size:clamp(50px,min(16.4vw,10vh),160px)}.say p{font-size:17px}
-  .wear{font-size:clamp(62px,20.5vw,200px)}.wear span{display:block}
+  .wear{font-size:clamp(62px,20.5vw,200px)}
   .cine .wear{padding-top:15vh}
 }
 @media(max-width:700px){

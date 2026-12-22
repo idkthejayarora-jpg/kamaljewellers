@@ -14,6 +14,9 @@
      every failure is swallowed — analytics must never break the site.
    ============================================================ */
 (function () {
+  // Studio's live preview is the owner at work, not a visit
+  if (window.parent !== window && /[?&]edit\b/.test(location.search)) { window.kjTrack = function () {}; return; }
+
   var API = ((window.KAMAL_CONFIG || {}).API_BASE) || '/api';
 
   var sid;
