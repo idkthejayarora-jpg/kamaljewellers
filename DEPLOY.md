@@ -119,7 +119,8 @@ wholesale leads still reach Karamkaro. Shop, product and catalogue pages link th
 
 | File | What it is |
 |---|---|
-| `index.html`, `brand.css`, `brand.js` | the page, its look, its behaviour (words, poster maker, scroll) |
+| `index.html`, `brand.css`, `brand.js` | the page, its look, its behaviour (words, scroll) |
+| `look.js` | the photo templates: Heritage, Minimal, Designer (all drawn on the visitor's own device, nothing is uploaded) |
 | `film/scene.js` → `film.js` | the 3D locker wall, lotus and jhumka (three.js) |
 | `film/*.webp`, `film/share.jpg` | stills: first paint, no-GPU fallback, poster art, link preview |
 
@@ -148,6 +149,17 @@ festivals, reviews, videos, welcome popup, sale and launch settings. Those now a
 
 **Rebuilding the 3D:** `cd logo3d && npm install && cd ..`, then `node film/build.mjs && node film/stills.mjs`
 (Playwright with Chromium), then `python3 stamp-css-version.py`.
+
+**The end of the film:** the last screen of `#film` lies under the next section. While that section scrolls in, the
+flower flips up to face the visitor and the ground turns white, so there is no edge between the two (`q` in
+`progress()` in `brand.js` and in `locker()` in `film/scene.js`).
+
+**Phones** get a lighter build of the same 3D (`lite`): about 150,000 triangles a frame instead of about a million,
+smaller textures, half rate when nobody is scrolling. Any device that falls behind draws fewer pixels until it keeps up.
+
+**The photo templates:** each one in `look.js` is a window for the photo, a lens for the close-up and an `art()` function
+that draws the rest. Sizes are 1080 × 1350 (post) and 1080 × 1920 (story). To add a fourth, add it to `KINDS` and give
+it a radio button in `index.html`.
 
 **Who gets the 3D:** devices with a real GPU, without Save-Data or reduced motion. Everyone else gets the
 stills and the same words. Test with `?fx=gl` or `?fx=off`. Slow devices drop to a lower resolution.

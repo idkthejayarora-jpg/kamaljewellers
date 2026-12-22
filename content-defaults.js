@@ -20,7 +20,7 @@ window.KAMAL_DEFAULTS = {
     menu:{
       out:"Overheard",
       words:"Names",
-      poster:"Poster",
+      look:"Your look",
       visit:"Visit"
     },
     wear:{
@@ -37,11 +37,6 @@ window.KAMAL_DEFAULTS = {
     },
     small:{
       push:"Give it a push",
-      colour:"Colour",
-      photo:"Add your photo",
-      note:"The photo stays on your phone. It isn’t uploaded.",
-      save:"Save poster",
-      share:"Share",
       address:"Address",
       hours:"Hours",
       call:"Call",
@@ -75,16 +70,28 @@ window.KAMAL_DEFAULTS = {
         {n:"Maang tikka", t:"Hooks into your parting and sits on the forehead. Get someone else to pin it. You’ll never get it straight yourself."}
       ]
     },
-    poster:{
-      line:"Write your own line.",
-      sub:"Whatever you’d say. It comes out as a poster, the right size for Instagram.",
-      label:"Your line",
-      start:"Mum, relax. It’s artificial.",
+    look:{
+      line:"Now show yours.",
+      sub:"Take one photo of your whole outfit and pick a template. Tap your jewellery in the photo and we’ll bring it up close.",
+      take:"Take a photo",
+      pick:"Choose a photo",
+      kinds:"Template",
+      t1:"Heritage",
+      t2:"Minimal",
+      t3:"Designer",
+      hint:"Drag the photo to move it. Tap your jewellery to choose the close-up.",
+      zoom:"Zoom",
+      lens:"Show the close-up",
+      post:"Post",
+      story:"Story",
+      label:"Add a line, if you like",
+      share:"Share",
+      save:"Save picture",
+      note:"Your photo stays on your phone. It isn’t uploaded.",
       ideas:[
-        "I’m not telling you which shop.",
-        "You cut my earring out.",
-        "Yes, I’m coming by metro. Why?",
-        "Can I just keep this one?"
+        "My sister’s sangeet",
+        "Wore it to office. No regrets.",
+        "Everyone asked."
       ]
     },
     visit:{

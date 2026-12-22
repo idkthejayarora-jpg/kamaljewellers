@@ -714,7 +714,7 @@ body.is-dirty #saveBtn{animation:savePulse 2.2s ease-out infinite}
   <span class="state" id="state"></span>
   <!-- Stamped by stamp-css-version.py on every build. If this doesn't match
        the newest deploy, you're looking at a cached page — reload. -->
-  <span class="build" id="buildStamp" title="Build this page was loaded from — reload if it looks old">build 22 Dec 06:08</span>
+  <span class="build" id="buildStamp" title="Build this page was loaded from — reload if it looks old">build 22 Dec 06:40</span>
   <a class="ebtn ghost" href="index.html" target="_blank">View site</a>
   <button class="ebtn" id="saveBtn">Save</button>
 </div>
@@ -1024,7 +1024,7 @@ body.is-dirty #saveBtn{animation:savePulse 2.2s ease-out infinite}
 
 <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
 <script src="config.js"></script>
-<script src="content-defaults.js?v=ef22c59dde"></script>
+<script src="content-defaults.js?v=1f44bb43c7"></script>
 <script src="motion.js?v=ea343d47ac"></script>
 <script>
 /* ============================================================
@@ -2164,16 +2164,19 @@ function renderHomeEditor(){
   B.names.list.forEach((x,i)=>{ const row=el('div','hp-row name'); row.append(F('Name '+(i+1),x,'n','#dl > div:nth-child('+(i+1)+')'),F('What it is',x,'t','#dl > div:nth-child('+(i+1)+')',2)); names.append(row); });
   names.append(el('p','vs-note','Each name keeps its own drawing, so change the words but keep the piece in the same place. Empty a name to hide it.'));
 
-  const ideas={get t(){ return B.poster.ideas.join('\n'); }, set t(v){ B.poster.ideas=v.split('\n').map(x=>x.trim()).filter(Boolean); }};
-  group('Poster maker','',F('Heading',B.poster,'line','#poster'),F('Line under it',B.poster,'sub','#poster',2),F('Label above the box',B.poster,'label','#maker'),F('Line already in the box',B.poster,'start','#poster'),F('Suggestions, one on each row',ideas,'t','#maker',4));
+  const ideas={get t(){ return B.look.ideas.join('\n'); }, set t(v){ B.look.ideas=v.split('\n').map(x=>x.trim()).filter(Boolean); }};
+  const look=group('Photo templates','',F('Heading',B.look,'line','#poster'),F('Lines under it',B.look,'sub','#poster',2),F('Suggested lines, one on each row',ideas,'t','#maker',3)), names3=el('div','vs-two');
+  names3.append(F('Template 1',B.look,'t1','#kinds'),F('Template 2',B.look,'t2','#kinds'),F('Template 3',B.look,'t3','#kinds')); look.append(names3);
   group('Visit and footer','',F('Heading on the photographs from the shop',B.real,'line','#visit'),F('Heading under 132',B.visit,'line','#visit h2'),F('How to find you',B.visit,'find','#visit h2'),F('Small print at the bottom',B.foot,'line','footer',3),
     el('p','vs-note','Phone numbers, WhatsApp, Instagram and the map link are in Settings. Address and hours are in Storefront.'));
 
   const more=el('details','hp-grp'); more.append(el('summary',null,'Menu and buttons'), el('p','vs-note','An empty box here goes back to the original word.'));
   const grid=el('div','vs-two'); const L=(o,k,t,at)=>grid.append(F(t,o,k,at));
-  L(B.menu,'out','Menu 1','#film'); L(B.menu,'words','Menu 2','#film'); L(B.menu,'poster','Menu 3','#film'); L(B.menu,'visit','Menu 4','#film');
-  L(B.small,'push','Button under the jhumka','#out'); L(B.small,'colour','Poster: colour','#maker'); L(B.small,'photo','Poster: add photo','#maker'); L(B.small,'note','Poster: photo note','#maker');
-  L(B.small,'save','Poster: save','#maker'); L(B.small,'share','Poster: share','#maker'); L(B.small,'address','Address label','#visit h2'); L(B.small,'hours','Hours label','#visit h2');
+  L(B.menu,'out','Menu 1','#film'); L(B.menu,'words','Menu 2','#film'); L(B.menu,'look','Menu 3','#film'); L(B.menu,'visit','Menu 4','#film');
+  L(B.small,'push','Button under the jhumka','#out'); 
+  L(B.look,'take','Templates: take a photo','#maker'); L(B.look,'pick','Templates: choose a photo','#maker'); L(B.look,'kinds','Templates: label','#kinds'); L(B.look,'hint','Templates: how to','#kinds'); L(B.look,'zoom','Templates: zoom','#kinds'); L(B.look,'lens','Templates: close-up','#kinds');
+  L(B.look,'post','Templates: post size','#kinds'); L(B.look,'story','Templates: story size','#kinds'); L(B.look,'label','Templates: line','#went'); L(B.look,'save','Templates: save','#went'); L(B.look,'share','Templates: share','#went'); L(B.look,'note','Templates: photo note','#went');
+  L(B.small,'address','Address label','#visit h2'); L(B.small,'hours','Hours label','#visit h2');
   L(B.small,'call','Call label','#visit h2'); L(B.small,'follow','Follow label','#visit h2'); L(B.small,'map','Directions button','#visit h2'); L(B.small,'wa','WhatsApp button','#visit h2');
   L(B.small,'trade','Footer link to the trade page','footer'); L(B.small,'catalogue','Footer link to the catalogue','footer');
   more.append(grid); form.append(more);

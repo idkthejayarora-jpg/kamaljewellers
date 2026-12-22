@@ -12,14 +12,14 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsha
 const p = await b.newPage(); await p.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: 'networkidle' });
 p.on('pageerror', e => { console.error(e); process.exitCode = 1; });
 const only = process.argv[2];
-for (const [name, piece, w, h, dpr, at] of [
+for (const [name, piece, w, h, dpr, at, q] of [
   ['wall', 'locker', 1440, 810, 1.34, 0], ['wall-tall', 'locker', 412, 892, 2, 0], ['bloom', 'locker', 900, 900, 1.6, 1], ['jhumka', 'jhumka', 520, 780, 1.5, 0],
-  ...(only === 'test' ? [['t-mid', 'locker', 1440, 810, 1, .38], ['t-end', 'locker', 1440, 810, 1, 1], ['t-late', 'locker', 412, 892, 1, .7]] : []),
+  ...(only === 'test' ? [['t-mid', 'locker', 1440, 810, 1, .38], ['t-end', 'locker', 1440, 810, 1, 1], ['t-q3', 'locker', 1440, 810, 1, 1, .3], ['t-q', 'locker', 1440, 810, 1, 1, 1], ['t-qm', 'locker', 412, 892, 1.5, 1, 1], ['t-late', 'locker', 412, 892, 1, .7]] : []),
 ]) {
-  const url = await p.evaluate(async ([piece, w, h, dpr, at, bare]) => {
+  const url = await p.evaluate(async ([piece, w, h, dpr, at, bare, q]) => {
     await document.fonts.load('44px "Rozha One"', '132');
     const c = document.createElement('canvas'); c.style.cssText = `width:${w}px;height:${h}px;display:block`; document.body.append(c);
-    KJFilm[piece](c, { still: true, dpr, p: at, bare }); let o = c;
+    KJFilm[piece](c, { still: true, dpr, p: at, q, bare }); let o = c;
     if (bare) {      // trimmed to the flower
       const g = Object.assign(document.createElement('canvas'), { width: c.width, height: c.height }).getContext('2d'); g.drawImage(c, 0, 0);
       const a = g.getImageData(0, 0, c.width, c.height).data; let x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0;
@@ -27,7 +27,7 @@ for (const [name, piece, w, h, dpr, at] of [
       o = Object.assign(document.createElement('canvas'), { width: x1 - x0 + 1, height: y1 - y0 + 1 }); o.getContext('2d').drawImage(c, -x0, -y0);
     }
     const u = o.toDataURL('image/webp', .82); c.remove(); return u;
-  }, [piece, w, h, dpr, at, name === 'bloom']);
+  }, [piece, w, h, dpr, at, name === 'bloom', q]);
   const buf = Buffer.from(url.split(',')[1], 'base64');
   await writeFile(name.startsWith('t-') ? `${process.env.OUT || '/tmp'}/${name}.webp` : new URL(name + '.webp', import.meta.url), buf);
   console.log(name, (buf.length / 1024).toFixed(0) + ' KB');

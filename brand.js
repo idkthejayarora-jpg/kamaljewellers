@@ -8,7 +8,6 @@ const $ = (s, in_ = document) => in_.querySelector(s), $$ = s => Array.from(docu
 const H = document.documentElement, still = matchMedia('(prefers-reduced-motion:reduce)').matches, me = document.currentScript;
 const track = l => { if (window.kjTrack) window.kjTrack('tap', l); };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ramp = (p, a, b) => { const k = clamp((p - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
-const bronze = '#2E1A0C', white = '#FFFCF7';
 
 /* ---------- the 3D ---------- */
 const force = (location.search.match(/[?&]fx=(gl|off)/) || [])[1];
@@ -22,6 +21,8 @@ function gpu() {
     return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(n);
   } catch (e) { return false; }
 }
+// phones and tablets, and computers with few cores, get the lighter build of the 3D
+const lite = matchMedia('(pointer:coarse)').matches || Math.min(screen.width, screen.height) < 700 || (navigator.hardwareConcurrency || 8) <= 4;
 let film = null, bell = null, cine = gpu();
 if (cine) H.classList.add('cine');       // before first paint: the film section takes its full length
 function flat() { cine = false; if (film) film.stop(); if (bell) bell.stop(); film = bell = null; H.classList.remove('cine', 'live'); $('.hang').classList.remove('live'); ['#say', '#wear'].forEach(s => { $(s).style.opacity = ''; $(s).style.transform = ''; }); }
@@ -33,18 +34,23 @@ function start() {
     try {
       await Promise.race([document.fonts.load('44px "Rozha One"', '132'), new Promise(r => setTimeout(r, 1500))]);
       if (!cine) return;
-      film = window.KJFilm.locker($('#cam'), { p: progress() });
-      requestAnimationFrame(() => requestAnimationFrame(() => H.classList.add('live')));
+      const [p, q] = progress(); film = window.KJFilm.locker($('#cam'), { p, q, lite });
+      film.ready.then(() => { if (cine) requestAnimationFrame(() => requestAnimationFrame(() => H.classList.add('live'))); });
       const near = new IntersectionObserver(([e]) => {
         if (!e.isIntersecting || !cine) return; near.disconnect();
-        try { bell = window.KJFilm.jhumka($('#jhumka')); requestAnimationFrame(() => requestAnimationFrame(() => $('.hang').classList.add('live'))); } catch (x) { console.warn(x); }
+        try { bell = window.KJFilm.jhumka($('#jhumka'), { lite }); bell.ready.then(() => { if (bell) requestAnimationFrame(() => requestAnimationFrame(() => $('.hang').classList.add('live'))); }); } catch (x) { console.warn(x); }
       }, { rootMargin: '80% 0px' }); near.observe($('#out'));
     } catch (e) { console.warn('3D unavailable, using the stills', e); flat(); }
   };
   document.head.append(s);
 }
 if (document.readyState === 'complete') start(); else addEventListener('load', start);
-function progress() { const b = $('#film').getBoundingClientRect(); return clamp(-b.top / Math.max(1, b.height - innerHeight), 0, 1); }
+// p: through the door and the flower opening. q: the last screenful, where the next section scrolls in over the
+// flower while it flips up to face us
+function progress() {
+  const b = $('#film').getBoundingClientRect(), h = $('.stage').offsetHeight, run = Math.max(1, b.height - 2 * h);
+  return [clamp(-b.top / run, 0, 1), clamp((-b.top - run) / h, 0, 1)];
+}
 
 /* ---------- scroll: the film, the nav, the line in the middle of the screen ---------- */
 let lines = $$('#places li');
@@ -54,10 +60,11 @@ function onScroll() {
   queued = false;
   const y = scrollY, dy = y - lastY, mid = innerHeight / 2; lastY = y;
   if (cine) {
-    const p = progress(), a = 1 - ramp(p, .03, .17), b = ramp(p, .5, .66);
-    if (film) film.set(p);
+    const [p, q] = progress(), a = 1 - ramp(p, .03, .17), b = ramp(p, .5, .66) * (1 - ramp(q, .02, .3));
+    if (film) film.set(p, q);
+    $('.stage').style.setProperty('--white-in', ramp(q, .05, .75));
     $('#say').style.opacity = a; $('#say').style.transform = `translateY(${(1 - a) * -40}px)`;
-    $('#wear').style.opacity = b; $('#wear').style.transform = `translateY(${(1 - b) * 50}px)`;
+    $('#wear').style.opacity = b; $('#wear').style.transform = `translateY(${q ? q * -160 : (1 - b) * 50}px)`;
   }
   const box = out.getBoundingClientRect();
   if (lines.length && box.top < innerHeight && box.bottom > 0) {
@@ -124,60 +131,6 @@ const ART = [
 ];
 $$('#dl dt').forEach((dt, i) => dt.insertAdjacentHTML('afterend', `<svg viewBox="0 0 200 200" aria-hidden="true">${ART[i]}</svg>`));
 
-/* ---------- the poster ---------- */
-const INKS = [['Pearl', '#F6E9E4', bronze], ['Champagne', '#EFDAB2', bronze], ['Gold', '#D6A555', bronze], ['Rose', '#E9C3B9', bronze], ['Terracotta', '#9C4A28', white], ['Bronze', '#3B2110', white]];
-const cv = $('#sheet'), g = cv.getContext('2d'), went = $('#went'), said = $('#said');
-let ink = 0, photo = null, tag = $('#say h1').textContent.replace(/\s+/g, ' ').trim(); const flower = new Image(); flower.onload = () => draw(); flower.src = 'film/bloom.webp';
-$('#inks').innerHTML = INKS.map(([n, bg], i) => `<label title="${n}"><input type="radio" name="ink" id="ink${i}" value="${i}" aria-label="${n}"${i ? '' : ' checked'} /><span style="background:${bg}"></span></label>`).join('');
-function wrap(text, w) { const L = []; let l = ''; text.split(/\s+/).forEach(x => { const n = l ? l + ' ' + x : x; if (l && g.measureText(n).width > w) { L.push(l); l = x; } else l = n; }); L.push(l); return L; }
-function logoMark(x, y, h, f) {
-  g.save(); g.translate(x, y); g.scale(h / 301, h / 301); g.translate(-138, -106); g.fillStyle = f;
-  $$('#logo path').forEach(p => g.fill(new Path2D(p.getAttribute('d')))); g.restore();
-}
-function draw() {
-  const [, bg, fg] = INKS[ink], W = 1080, HH = 1350, M = 72;
-  const line = `“${went.value.trim() || '…'}”`;
-  g.fillStyle = bg; g.fillRect(0, 0, W, HH); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
-  const room = photo ? 400 : 640; let size = photo ? 124 : 176, L;
-  do { size -= 4; g.font = `${size}px "Rozha One", Georgia, serif`; L = wrap(line, W - 2 * M); } while (size > 44 && (L.length * size * .96 > room || L.some(l => g.measureText(l).width > W - 2 * M)));
-  if (photo) {
-    const x = M, y = M, w = W - 2 * M, h = 690, k = Math.max(w / photo.width, h / photo.height), sw = w / k, sh = h / k;
-    g.drawImage(photo, (photo.width - sw) / 2, (photo.height - sh) * .35, sw, sh, x, y, w, h);
-    g.strokeStyle = ink === 2 ? bronze : '#C8963F'; g.lineWidth = 12; g.strokeRect(x, y, w, h);
-  } else if (flower.width) { const w = 1040, h = w * flower.height / flower.width; g.drawImage(flower, 20, Math.max(M + L.length * size * .96 + 40, 560), w, h); }
-  g.fillStyle = fg; const y0 = photo ? 790 : M; L.forEach((l, i) => g.fillText(l, M - 4, y0 + size * .84 + i * size * .96));
-  const foot = photo ? 0 : 210;
-  if (foot) { const f = g.createLinearGradient(0, HH - 420, 0, HH - 170); f.addColorStop(0, bg + '00'); f.addColorStop(1, bg); g.fillStyle = f; g.fillRect(0, HH - 420, W, 420); g.fillStyle = fg; }
-  logoMark(M, HH - 152, 104, fg);
-  g.font = '42px "Rozha One", Georgia, serif'; g.fillText('Kamal Jewellers', M + 92, HH - 92);
-  g.font = '500 29px "Anek Latin", sans-serif'; g.fillText('Sadar Bazar, Delhi', M + 92, HH - 54);
-  g.textAlign = 'right'; let t = 34; do { t -= 1; g.font = `${t}px "Rozha One", Georgia, serif`; } while (t > 16 && g.measureText(tag).width > 505); g.fillText(tag, W - M, HH - 74, 505);
-  cv.setAttribute('aria-label', `Your poster: ${line} ${tag} Kamal Jewellers, Sadar Bazar, Delhi.`);
-}
-Promise.all([document.fonts.load('40px "Rozha One"'), document.fonts.load('500 29px "Anek Latin"')]).then(draw, draw);
-// someone may still type in Hindi: the Devanagari half of the font loads only when it is first used
-const typed = () => { draw(); document.fonts.load('40px "Rozha One"', went.value || ' ').then(draw, () => {}); };
-let typedIn = false, picked = false; went.addEventListener('input', () => { typedIn = true; typed(); });
-$('#ideas').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { typedIn = true; went.value = b.textContent; typed(); } });
-$('#inks').addEventListener('change', e => { ink = +e.target.value; draw(); });
-$('#pic').addEventListener('change', async e => {
-  const f = e.target.files[0]; if (!f) return;
-  const url = URL.createObjectURL(f), im = new Image(); im.src = url;
-  try { await im.decode(); photo = im; picked = true; $('#picl').textContent = 'Change the photo'; said.textContent = ''; draw(); }
-  catch (x) { said.textContent = 'That photo could not be opened. Try a JPG or PNG.'; }
-});
-const file = () => new Promise((ok, no) => cv.toBlob(b => (b ? ok(new File([b], 'kamal-jewellers.png', { type: 'image/png' })) : no(new Error('no image'))), 'image/png'));
-$('#maker').addEventListener('submit', async e => {
-  e.preventDefault();
-  try { const a = document.createElement('a'), u = URL.createObjectURL(await file()); a.href = u; a.download = 'kamal-jewellers.png'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9000);
-    said.textContent = 'Saved. Tag us if you post it.'; track('poster:save'); } catch (x) { said.textContent = 'Could not save the poster. Try a smaller photo.'; }
-});
-try { if (navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.png', { type: 'image/png' })] })) $('#share').hidden = false; } catch (e) {}
-$('#share').addEventListener('click', async () => {
-  try { await navigator.share({ files: [await file()], text: `${tag} kamaljewellers.shop` }); track('poster:share'); }
-  catch (x) { if (x.name !== 'AbortError') said.textContent = 'Sharing did not work here. Save the poster instead.'; }
-});
-
 /* ---------- the lines, as saved in Studio → Homepage ---------- */
 const at = (o, path) => path.split('.').reduce((v, k) => (v == null ? v : v[k]), o);
 const LABELS = /^(TITLE|META|A|BUTTON|LABEL|SPAN|LEGEND)$/, asWritten = new Map();      // these never go blank: they fall back to the page's own words
@@ -198,24 +151,24 @@ function paint(B) {
     });
     $('#places').replaceChildren(...lines); out.style.display = lines.length ? '' : 'none';
   }
-  const I = at(B, 'poster.ideas');
+  const I = at(B, 'look.ideas');
   if (Array.isArray(I)) $('#ideas').replaceChildren(...I.filter(x => (x || '').trim()).map(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x; return b; }));
   $$('[data-t]').forEach(e => {
-    const path = e.dataset.t; if (/^(said|poster\.ideas)\./.test(path) || (path === 'poster.start' && typedIn) || (path === 'small.photo' && picked)) return;
+    const path = e.dataset.t; if (/^(said|look\.ideas)\./.test(path)) return;
     set(e, at(B, path));
   });
   $$('#dl > div').forEach(row => { row.hidden = $('dt', row).hidden; });
-  tag = $('#say h1').textContent.replace(/\s+/g, ' ').trim();
-  fit(); typed(); onScroll();
+  fit(); if (window.KJLook) window.KJLook.refresh(); onScroll();
 }
 // a longer line than the page was drawn for gets smaller type, never a broken layout
 function fit() {
   const tall = matchMedia('(max-aspect-ratio:17/20)').matches, vh = innerHeight;
   [['#say h1', tall ? .3 : .68], ['#wear', cine ? (tall ? .41 : .38) : 9], ['.yes h2', .8], ['#places li', .86], ['.real h2', 9], ['.words h2', .6], ['#dl dt', 9], ['.poster h2', .6], ['.visit h2 span', 9]].forEach(([q, h]) => $$(q).forEach(e => {
     e.style.fontSize = ''; let z = parseFloat(getComputedStyle(e).fontSize);
-    for (let i = 0; i < 28 && z > 26 && (e.scrollWidth > e.clientWidth + 1 || e.offsetHeight > vh * h); i++) { z *= .94; e.style.fontSize = z + 'px'; }
+    for (let i = 0; i < 32 && z > 21 && (e.scrollWidth > e.clientWidth + 1 || e.offsetHeight > vh * h); i++) { z *= .94; e.style.fontSize = z + 'px'; }
   }));
 }
+document.fonts.ready.then(fit);
 let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; fit(); } });
 // Studio's preview: this page in a frame, repainted as you type
 const inStudio = window.parent !== window && /[?&]edit\b/.test(location.search); let sent = false;
