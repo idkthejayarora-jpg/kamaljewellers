@@ -1,7 +1,7 @@
 /* The catalogue (/catalogue). Photos ask the questions:
      pick a variety → tap the samples you like → three quick answers → WhatsApp, or that variety's Instagram page.
    Which way out comes first depends on the answers: someone who needs it soon gets WhatsApp with the message already
-   written, someone looking around gets Instagram, someone buying for a shop gets the wholesale form.
+   written, someone looking around gets Instagram, someone buying for a shop gets WhatsApp with a wholesale message.
 
    What people are shown, like and answer is noted without a name or number (track.js) for Studio → Taste. A visit
    sees a few samples of each variety in its own order, so no design wins only by being first.
@@ -22,7 +22,7 @@ let C = {}, all = [], types = [], asks = [], extra = [], samples = 6;
 function sort(F) { const J = join(C, F); all = J.all; extra = J.extra; all.forEach(t => { t.here = t.pieces.length > 0; }); types = all.filter(t => t.here || t.insta || t.url); asks = all.filter(t => !types.includes(t)); }
 
 /* ---------- WhatsApp ---------- */
-let number = '917428526559';
+let number = '917428526559'; const SHOP = 'Hi Kamal Jewellers, I have a shop and would like your wholesale designs and rates.';
 const ask = text => `https://wa.me/${number}?text=${encodeURIComponent(text)}`, link = (t, p) => `${SITE}/catalogue/#${encodeURIComponent(t)}${p ? '/' + encodeURIComponent(p) : ''}`;
 const label = p => [p.title, p.ref].filter(Boolean).join(', ');
 
@@ -120,8 +120,9 @@ function openDone() {
   $('#dText').textContent = bits.length ? bits.join(', ') + '.' : 'Tell us what you’re after and we’ll help you find it.'; $('#dPics').innerHTML = picks.slice(-8).reverse().map(p => `<li><img src="${esc(p.photo)}" alt="${esc(p.type)} ${esc(label(p))}" /></li>`).join('');
   const wa = `<li><a class="b" data-exit="whatsapp" data-t="${esc(T[0] ? T[0].id : '')}" href="${esc(ask('Hi Kamal Jewellers!\n' + brief()))}" target="_blank" rel="noopener">Send this to us on WhatsApp</a><p>${picks.length || said.who ? 'Your picks and answers are already written in. You can change the message before you send it.' : 'Tell us what you have in mind and we’ll send photos.'}</p></li>`;
   const seen = new Set(), ig = T.slice(0, 3).concat(T.length ? [] : [{ id: '', name: '', insta: '' }]).map(t => { const u = page(t); if (!u || seen.has(u)) return ''; seen.add(u); return `<li><a class="b" data-exit="instagram" data-t="${esc(t.id)}" href="${esc(u)}" target="_blank" rel="noopener">${esc(igText(t, u))}</a>${handle(u) ? `<p>${esc(handle(u))}</p>` : ''}</li>`; }).join('');
-  const trade = '<li><a class="b" data-exit="wholesale" data-t="" href="/trade.html#wholesale">Fill the wholesale form</a><p>Tell us your business and quantity, and we’ll get back to you with what suits.</p></li>';
-  $('#ways').innerHTML = shop ? trade + wa : browse ? ig + wa : wa + ig; $('#leadNote').textContent = '';
+  // buying for a shop: no form, WhatsApp with the message written, or a call
+  const trade = `<li><a class="b" data-exit="whatsapp" data-t="${esc(T[0] ? T[0].id : '')}" href="${esc(ask(SHOP + (picks.length ? '\n' + brief() : '')))}" target="_blank" rel="noopener">Ask for wholesale rates on WhatsApp</a><p>${picks.length ? 'Your picks are already written in. ' : ''}Add your city and how many pieces you need, and we’ll reply with designs and rates.</p></li><li><a class="b" data-exit="call" data-t="" href="${esc($('#call').getAttribute('href'))}">Call us</a></li>`;
+  $('#ways').innerHTML = shop ? trade : browse ? ig + wa : wa + ig; $('#tasteF').hidden = shop; $('#leadNote').textContent = '';
 }
 $('#again').addEventListener('click', () => { picks = []; said = {}; been = []; keep.set('kj_picks', picks); visit.set('kj_taste', said); visit.set('kj_been', been); counts(); location.hash = ''; });
 
@@ -175,7 +176,7 @@ function fill() {
     const s = new URLSearchParams(location.search), u = new URLSearchParams(); ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(x => { if (s.get(x)) u.set(x, s.get(x)); });
     if (!u.has('utm_source')) { u.set('utm_source', 'instagram'); u.set('utm_medium', 'bio'); u.set('utm_campaign', 'launch'); } more.push(['Online shop: join the launch list', '/trade.html?' + u + '#launch']);
   }
-  more.push(['For shops and wholesale', '/trade.html#wholesale']); if (web(C.instagram)) more.push(['Instagram', web(C.instagram)]); extra.forEach(([n, u]) => { if (!more.some(m => m[1] === u) && !/^https?:\/\/(www\.)?kamaljewellers\.shop\/?$/i.test(u)) more.push([n, u]); });
+  more.push(['For shops and wholesale', ask(SHOP)]); if (web(C.instagram)) more.push(['Instagram', web(C.instagram)]); extra.forEach(([n, u]) => { if (!more.some(m => m[1] === u) && !/^https?:\/\/(www\.)?kamaljewellers\.shop\/?$/i.test(u)) more.push([n, u]); });
   $('#links').innerHTML = more.map(([n, u]) => `<li><a href="${esc(u)}"${/^http/.test(u) ? ' target="_blank" rel="noopener"' : ''}>${esc(n)}</a></li>`).join('');
   const p = C.leadPopup || {}; $('#post').hidden = p.enabled === false; if (p.heading) $('#leadH').textContent = p.heading; if (p.intro) $('#leadIntro').textContent = p.intro; if (p.btnLabel) $('#leadGo').textContent = p.btnLabel;
   $('#leadInt').innerHTML = '<option>Just browsing</option>' + all.map(t => `<option>${esc(t.name)}</option>`).join('') + '<option>Something else</option>';

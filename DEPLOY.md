@@ -180,7 +180,7 @@ answers (who for, occasion, when) → WhatsApp with the message written, or that
   Instagram page: the tile goes there. Neither: a button that asks for photos on WhatsApp.
 - **Instagram pages:** Studio → Catalogue has a box per variety (`content.linkTree.insta`). An empty box uses the main Instagram link.
 - **Which way out comes first:** needs it this week or month, or didn't say → WhatsApp. Later or just looking → Instagram. For a
-  shop → the wholesale form. WhatsApp is always there too, and a number can be left instead (`Taste · …` in Leads).
+  shop → WhatsApp with a wholesale message, or a call; no form. Everyone else always has WhatsApp too, and a number can be left instead (`Taste · …` in Leads).
 - **Taste:** `track.js` notes what was shown, liked and answered, and where people went, with no name or number:
   `shown:<variety>:<ids>`, `like:`/`unlike:<variety>:<id>`, `taste:<question>=<answer>`, `exit:<where>:<variety>`. Studio → Taste reads
   `/api/taste`, which **needs the Worker deployed**. The notes themselves are kept from the day the page goes live. A design is only

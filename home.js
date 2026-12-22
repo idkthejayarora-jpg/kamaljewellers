@@ -301,6 +301,7 @@ function wireDialogs() {
 // same frequency rules as before: once | day | week | session | always
 function maybeLead() {
   const cfg = C.leadPopup || {}; if (cfg.enabled === false) return;
+  if (/^#(wholesale|launch)\b/.test(location.hash)) return;      // they came for something: don't cover it
   const freq = cfg.frequency || 'once';
   try {
     if (localStorage.getItem('kj_lead_done') === '1') return;
