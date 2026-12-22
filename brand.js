@@ -107,29 +107,8 @@ $('#push').addEventListener('click', () => { if (bell) bell.push(bell.angle > 0 
   addEventListener('pointercancel', () => { x0 = null; }); }
 
 /* ---------- the words, each with its drawing ---------- */
-const P = '#A8702A', G = '#EBC27A', E = '#DDA08D', W = '#FFFDF9', K = '#4A2A12';
-const c = (x, y, r, f, s = 3) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${K}" stroke-width="${s}"/>`;
-const d = (p, f, s = 3) => `<path d="${p}" fill="${f}" stroke="${K}" stroke-width="${s}" stroke-linejoin="round" stroke-linecap="round"/>`;
-const around = (n, r, cx, cy, fn, a0 = 0, a1 = 360) => Array.from({ length: n }, (_, i) => { const a = (a0 + (a1 - a0) * i / (a1 - a0 === 360 ? n : n - 1)) * Math.PI / 180; return fn(+(cx + Math.cos(a) * r).toFixed(1), +(cy + Math.sin(a) * r).toFixed(1), a * 180 / Math.PI); }).join('');
-const row = (n, x0, x1, y, r, f) => Array.from({ length: n }, (_, i) => c(+(x0 + (x1 - x0) * i / (n - 1)).toFixed(1), y, r, f, 2.5)).join('');
-const drop = (x, y, a, w, h, f) => `<path transform="translate(${x} ${y}) rotate(${a})" d="M0 ${-h}C${w} ${-h * .3} ${w} ${h * .5} 0 ${h * .6}C${-w} ${h * .5} ${-w} ${-h * .3} 0 ${-h}Z" fill="${f}" stroke="${K}" stroke-width="3"/>`;
-const ART = [
-  // Jhumka
-  around(10, 24, 100, 34, (x, y) => c(x, y, 5, W, 2.5)) + c(100, 34, 19, G) + c(100, 34, 9, P) + d('M100 60v14', 'none', 4) + d('M42 136C42 96 70 76 100 76s58 20 58 60z', G) + d('M64 130c0-22 8-34 16-40M136 130c0-22-8-34-16-40M100 130V88', 'none') + drop(100, 116, 0, 9, 18, P) + drop(72, 119, -10, 7, 14, E) + drop(128, 119, 10, 7, 14, E) + d('M36 136h128v12H36z', P) + row(9, 42, 158, 160, 7, W) + c(100, 180, 9, G),
-  // Kundan
-  around(8, 58, 100, 100, (x, y, a) => drop(x, y, a + 90, 19, 30, G)) + around(8, 58, 100, 100, (x, y, a) => drop(x, y, a + 90, 11, 20, W)) + c(100, 100, 32, G) + d('M100 78l19 11v22l-19 11-19-11V89z', W) + d('M100 78v44M81 89l38 22M119 89l-38 22', 'none', 2),
-  // Meenakari
-  d('M136 20c-8 24 36 42 36 90 0 40-32 68-72 68s-70-28-70-66c0-42 40-56 68-60 18-4 34-14 38-32z', G, 4) + around(8, 40, 100, 116, (x, y, a) => drop(x, y, a + 90, 11, 21, Math.round(a / 45) % 2 ? E : P)) + around(8, 15, 100, 116, (x, y) => c(x, y, 5, W, 2)) + c(100, 116, 8, P, 2) + drop(140, 60, 20, 7, 15, E),
-  // Polki
-  d('M58 44l44-18 40 14 26 38-10 48-38 42-50 2-38-36-2-50z', G, 4) + d('M66 56l36-16 32 12 20 30-8 38-30 34-40 2-30-30-2-40z', W) + d('M66 56l34 26 34-30M100 82l54 0M100 82l-12 40-42 4M88 122l-12 34M88 122l58-2M100 82l-56 4', 'none', 2),
-  // Chandbali
-  d('M100 14v24', 'none', 4) + c(100, 16, 9, G) + d('M40 66a62 62 0 1 0 120 0a44 44 0 1 1-120 0z', G, 4) + around(9, 53, 100, 92, (x, y) => c(x, y, 5, P, 2), 22, 158) + around(11, 72, 100, 90, (x, y) => c(x, y, 7, W, 2.5), 6, 174) + drop(100, 74, 0, 18, 32, E) + drop(100, 76, 0, 8, 15, W),
-  // Haathphool
-  [30, 66, 100, 134, 170].map((x, i) => d(`M100 100L${x} ${[62, 34, 26, 34, 62][i]}`, 'none', 3) + c(x, [56, 28, 20, 28, 56][i], 11, i % 2 ? P : G)).join('') + d('M100 100L52 168M100 100l48 68M100 100v72', 'none', 3) + around(8, 20, 100, 98, (x, y, a) => drop(x, y, a + 90, 9, 17, P)) + c(100, 98, 11, G) + d('M36 160c40 18 88 18 128 0v18c-40 18-88 18-128 0z', G) + [62, 100, 138].map(x => c(x, x === 100 ? 182 : 178, 5, E, 2)).join(''),
-  // Maang tikka
-  Array.from({ length: 8 }, (_, i) => c(100, 10 + i * 11, 5, i % 2 ? W : G, 2.5)).join('') + d('M100 92c28 0 46 20 46 42s-20 38-46 38-46-16-46-38 18-42 46-42z', G, 4) + drop(100, 136, 0, 17, 30, P) + around(5, 32, 100, 132, (x, y) => c(x, y, 6, E, 2), 20, 160) + [70, 85, 100, 115, 130].map((x, i) => c(x, [172, 180, 184, 180, 172][i], 7, W, 2.5)).join('')
-];
-$$('#dl dt').forEach((dt, i) => dt.insertAdjacentHTML('afterend', `<svg viewBox="0 0 200 200" aria-hidden="true">${ART[i]}</svg>`));
+const ORDER = ['jhumka', 'kundan', 'meenakari', 'polki', 'chandbali', 'haathphool', 'tikka'];      // the drawings are in art.js
+$$('#dl dt').forEach((dt, i) => dt.insertAdjacentHTML('afterend', window.KJArt.draw(ORDER[i])));
 
 /* ---------- the lines, as saved in Studio → Homepage ---------- */
 const at = (o, path) => path.split('.').reduce((v, k) => (v == null ? v : v[k]), o);
@@ -167,6 +146,8 @@ function fit() {
     e.style.fontSize = ''; let z = parseFloat(getComputedStyle(e).fontSize);
     for (let i = 0; i < 32 && z > 21 && (e.scrollWidth > e.clientWidth + 1 || e.offsetHeight > vh * h); i++) { z *= .94; e.style.fontSize = z + 'px'; }
   }));
+  // the names are one list: they all take the size of the longest
+  const names = $$('#dl dt').filter(e => !e.hidden), least = Math.min(...names.map(e => parseFloat(getComputedStyle(e).fontSize))); names.forEach(e => { if (parseFloat(getComputedStyle(e).fontSize) > least + .5) e.style.fontSize = least + 'px'; });
 }
 document.fonts.ready.then(fit);
 let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; fit(); } });

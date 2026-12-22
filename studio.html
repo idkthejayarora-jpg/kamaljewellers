@@ -714,7 +714,7 @@ body.is-dirty #saveBtn{animation:savePulse 2.2s ease-out infinite}
   <span class="state" id="state"></span>
   <!-- Stamped by stamp-css-version.py on every build. If this doesn't match
        the newest deploy, you're looking at a cached page — reload. -->
-  <span class="build" id="buildStamp" title="Build this page was loaded from — reload if it looks old">build 22 Dec 06:40</span>
+  <span class="build" id="buildStamp" title="Build this page was loaded from — reload if it looks old">build 22 Dec 07:05</span>
   <a class="ebtn ghost" href="index.html" target="_blank">View site</a>
   <button class="ebtn" id="saveBtn">Save</button>
 </div>
@@ -730,7 +730,7 @@ body.is-dirty #saveBtn{animation:savePulse 2.2s ease-out infinite}
   <button type="button" id="jumpSaleBtn" data-jump="saleSecEdit"><svg aria-hidden="true"><use href="#i-tag"/></svg><span class="lbl">Flash sale</span></button>
   <button type="button" id="jumpVideoBtn" data-jump="videoEdit"><svg aria-hidden="true"><use href="#i-play"/></svg><span class="lbl">Videos</span></button>
   <button type="button" data-jump="catBoxEdit"><svg aria-hidden="true"><use href="#i-box"/></svg><span class="lbl">Catalogue box</span></button>
-  <button type="button" id="jumpLinksBtn" data-jump="linkTreeEdit"><svg aria-hidden="true"><use href="#i-link"/></svg><span class="lbl">Link page</span></button>
+  <button type="button" id="jumpLinksBtn" data-jump="linkTreeEdit"><svg aria-hidden="true"><use href="#i-link"/></svg><span class="lbl">Catalogue</span></button>
   <button type="button" data-jump="reviews"><svg aria-hidden="true"><use href="#i-star"/></svg><span class="lbl">Reviews</span></button>
   <button type="button" data-jump="visit"><svg aria-hidden="true"><use href="#i-store"/></svg><span class="lbl">Storefront</span></button>
   <button type="button" data-jump="motionEdit"><svg aria-hidden="true"><use href="#i-wave"/></svg><span class="lbl">Motion</span></button>
@@ -875,14 +875,19 @@ body.is-dirty #saveBtn{animation:savePulse 2.2s ease-out infinite}
   <!-- LINK-IN-BIO PAGE -->
   <section class="sale-sec-edit" id="linkTreeEdit">
     <div class="head">
-      <h3>Link Page</h3>
+      <h3>Catalogue</h3>
       <div class="eyebrow">Live at <a href="https://kamaljewellers.shop/catalogue" target="_blank" rel="noopener" style="color:var(--gold)">kamaljewellers.shop/catalogue ↗</a> — put this in your Instagram bio
         <button class="mini-ed" id="copyLinkBtn" style="margin-left:.6rem;padding:.25rem .7rem;font-size:.52rem">Copy link</button>
       </div>
     </div>
+    <div class="vs-form" style="margin-bottom:1.4rem">
+      <div class="fld"><label for="ltTitle">Heading</label><input type="text" id="ltTitle"></div>
+      <div class="fld"><label for="ltSub">Line under it</label><input type="text" id="ltSub"></div>
+      <p class="vs-note">Each row below is a type of jewellery. Give it <b>three or more photos</b> and people browse them on the page, save the ones they like and send them to you on WhatsApp. With fewer photos, tapping it opens the link instead. With no photos and no link, it becomes a button that asks you for photos on WhatsApp. Your Collections and Karamkaro designs join in by themselves, and the same names are shown once.</p>
+    </div>
     <div id="linkTreeList"></div>
     <div style="text-align:center;margin:1.5rem 0">
-      <button class="mini-ed" id="addLinkBtn">+ Add link</button>
+      <button class="mini-ed" id="addLinkBtn">+ Add a type</button>
     </div>
   </section>
 
@@ -1024,7 +1029,7 @@ body.is-dirty #saveBtn{animation:savePulse 2.2s ease-out infinite}
 
 <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
 <script src="config.js"></script>
-<script src="content-defaults.js?v=1f44bb43c7"></script>
+<script src="content-defaults.js?v=aa3fdc28dc"></script>
 <script src="motion.js?v=ea343d47ac"></script>
 <script>
 /* ============================================================
@@ -2175,7 +2180,7 @@ function renderHomeEditor(){
   L(B.menu,'out','Menu 1','#film'); L(B.menu,'words','Menu 2','#film'); L(B.menu,'look','Menu 3','#film'); L(B.menu,'visit','Menu 4','#film');
   L(B.small,'push','Button under the jhumka','#out'); 
   L(B.look,'take','Templates: take a photo','#maker'); L(B.look,'pick','Templates: choose a photo','#maker'); L(B.look,'kinds','Templates: label','#kinds'); L(B.look,'hint','Templates: how to','#kinds'); L(B.look,'zoom','Templates: zoom','#kinds'); L(B.look,'lens','Templates: close-up','#kinds');
-  L(B.look,'post','Templates: post size','#kinds'); L(B.look,'story','Templates: story size','#kinds'); L(B.look,'label','Templates: line','#went'); L(B.look,'save','Templates: save','#went'); L(B.look,'share','Templates: share','#went'); L(B.look,'note','Templates: photo note','#went');
+  L(B.look,'post','Templates: post size','#kinds'); L(B.look,'story','Templates: story size','#kinds'); L(B.look,'label','Templates: words','#went'); L(B.look,'tab1','Templates: tab 1','#tabs'); L(B.look,'tab2','Templates: tab 2','#tabs'); L(B.look,'tab3','Templates: tab 3','#tabs'); L(B.look,'save','Templates: save','#went'); L(B.look,'share','Templates: share','#went'); L(B.look,'note','Templates: photo note','#went');
   L(B.small,'address','Address label','#visit h2'); L(B.small,'hours','Hours label','#visit h2');
   L(B.small,'call','Call label','#visit h2'); L(B.small,'follow','Follow label','#visit h2'); L(B.small,'map','Directions button','#visit h2'); L(B.small,'wa','WhatsApp button','#visit h2');
   L(B.small,'trade','Footer link to the trade page','footer'); L(B.small,'catalogue','Footer link to the catalogue','footer');
@@ -2281,9 +2286,10 @@ function renderLinkTree(){
   const list=$('#linkTreeList'); if(!list) return;
   if(!C.linkTree) C.linkTree={links:[]};
   const links=C.linkTree.links=C.linkTree.links||[];
+  bindInput('ltTitle',C.linkTree,'title'); bindInput('ltSub',C.linkTree,'sub');
   list.innerHTML='';
   if(!links.length){
-    list.innerHTML='<p style="text-align:center;color:rgba(243,234,215,.35);font-size:.75rem;padding:1.8rem 0">No links yet — click + Add link to get started.</p>';
+    list.innerHTML='<p style="text-align:center;color:rgba(243,234,215,.35);font-size:.75rem;padding:1.8rem 0">Nothing here yet. Press + Add a type to start.</p>';
     return;
   }
   links.forEach((lnk,idx)=>{
@@ -2295,7 +2301,7 @@ function renderLinkTree(){
         <img src="${esc(img)}" alt="">
         <span class="lt-thumb-x" title="Remove photo">✕</span>
       </div>`).join('')
-      + `<div class="lt-thumb lt-thumb-add" title="Add a photo — tiles with 2+ photos slowly crossfade on the live page"><span class="lt-thumb-cam">+</span></div>`;
+      + `<div class="lt-thumb lt-thumb-add" title="Add a photo"><span class="lt-thumb-cam">+</span></div>`;
     row.innerHTML=`
       <div class="lt-thumbs">${thumbsHtml}</div>
       <div class="lt-row-inputs">

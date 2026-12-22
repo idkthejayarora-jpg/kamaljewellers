@@ -72,19 +72,22 @@ window.KAMAL_DEFAULTS = {
     },
     look:{
       line:"Now show yours.",
-      sub:"Take one photo of your whole outfit and pick a template. Tap your jewellery in the photo and we’ll bring it up close.",
+      sub:"Take one photo of your whole outfit, pick a template and make it yours. Tap your jewellery in the photo and we’ll bring it up close.",
       take:"Take a photo",
       pick:"Choose a photo",
       kinds:"Template",
       t1:"Heritage",
       t2:"Minimal",
       t3:"Designer",
-      hint:"Drag the photo to move it. Tap your jewellery to choose the close-up.",
-      zoom:"Zoom",
-      lens:"Show the close-up",
       post:"Post",
       story:"Story",
-      label:"Add a line, if you like",
+      tab1:"Words",
+      tab2:"Colours",
+      tab3:"Layout",
+      label:"Your words",
+      hint:"Drag the photo, the close-up or the words to move them. Tap your jewellery to choose what the close-up shows.",
+      zoom:"Zoom the photo",
+      lens:"Show the close-up",
       share:"Share",
       save:"Save picture",
       note:"Your photo stays on your phone. It isn’t uploaded.",
@@ -197,12 +200,12 @@ window.KAMAL_DEFAULTS = {
     intro:"Leave your details and we'll send you new arrivals, viral pieces and sale alerts first. Takes 10 seconds.",
     btnLabel:"Keep me posted"
   },
-  // Standalone link-in-bio page, live at kamaljewellers.shop/catalogue — put this
-  // URL in your Instagram bio. Renders as a photo tile grid (same look as the
-  // homepage collections grid); tapping a tile opens that link's url directly.
-  // Fully editable from Studio → Link Page — each tile can carry several photos
-  // that slowly crossfade every few seconds for a more immersive feel.
+  // The catalogue page, live at kamaljewellers.shop/catalogue — put this URL in your Instagram bio.
+  // Edited from Studio → Catalogue. Each entry is a type of jewellery: a name, photos, and optionally a page
+  // elsewhere. catalogue.js joins these with the collections below and Karamkaro's designs when names match.
   linkTree:{
+    title:"What are you looking for?",
+    sub:"Pick a type to see the designs. Save the ones you like and send them to us together.",
     links:[
       {id:"lt-collections", label:"Explore All Collections", url:"https://kamaljewellers.shop", images:[]},
       {id:"lt-catalogue",   label:"Full Catalogue",           url:"https://linktr.ee/kamaljewellers_instagram", images:[]},
