@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { nextFestival } = require('./festivals');
+const { nextFestival } = require('../site/trade/festivals');
 const at = iso => nextFestival(new Date(iso));
 
 assert.equal(at('2026-11-08T18:29:59Z')[1], 'Diwali');

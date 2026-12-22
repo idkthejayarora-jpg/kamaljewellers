@@ -160,9 +160,9 @@ lead ID, and leads marked sent are skipped.
 
 | File | What changed |
 |---|---|
-| `worker.js` | Kinds, refs, server pricing, v2 payload with v1 fallback, signature and idempotency headers, delivery status, backfill (`POST /api/notify/backfill`) |
-| `schema.sql` | `lead_details` table (also created automatically on first use) |
-| `store.js` | Bag, reservation form, wholesale form, attribution capture |
+| `worker/worker.js` | Kinds, refs, server pricing, v2 payload with v1 fallback, signature and idempotency headers, delivery status, backfill (`POST /api/notify/backfill`) |
+| `worker/schema.sql` | `lead_details` table (also created automatically on first use) |
+| `site/trade/store.js` | Bag, reservation form, wholesale form, attribution capture |
 | `studio.html` | Lead cards show kind, ref, items, business, delivery status; backfill button; sale item category |
 | `leads.test.mjs` | `node leads.test.mjs` covers pricing, tampering, v1 fallback, retries, signature, backfill |
 
@@ -211,7 +211,7 @@ new endpoint, `POST /api/erp/events` (same `X-Kamal-Signature` scheme, its own s
 **Sale pieces from Karamkaro.** Today the sale items (name, SKU, price, stock, photos) are
 typed into Studio, so stock exists in two places and will drift. A reservation for a piece
 that sold in the shop yesterday is the predictable failure. The fix is for Karamkaro's
-existing feed to publish a `sale` section in the shape `store.js` already reads, with the
+existing feed to publish a `sale` section in the shape `site/trade/store.js` already reads, with the
 Worker pricing reservations from that instead of Studio. Studio's sale editor then becomes
 read-only or goes away. Do this only if Karamkaro tracks stock per SKU (see §6).
 
@@ -250,11 +250,11 @@ stated purpose, and "reply to my enquiry" is not "send me offers".
 
 ## 8. Deploy checklist
 
-1. **Deploy `worker.js` first** (Cloudflare dashboard → paste → Deploy; see DEPLOY.md).
+1. **Deploy `worker/worker.js` first** (Cloudflare dashboard → paste → Deploy; see DEPLOY.md).
    The new Worker accepts the old pages, so this order is always safe. The new pages also
    cope with the old Worker. A reservation sent to it is stored with its pieces written into
    the message, without server pricing or a ref.
-2. Optional: run `schema.sql` in the D1 console. `lead_details` is created on first use otherwise.
+2. Optional: run `worker/schema.sql` in the D1 console. `lead_details` is created on first use otherwise.
 3. Merge and push the site.
 4. Studio → Settings → Karamkaro → **Send test**.
 5. Make a real test reservation from a phone and check its badge in the Studio leads inbox.

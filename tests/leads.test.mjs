@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { createHmac, createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-const source = await readFile(new URL('./worker.js', import.meta.url), 'utf8');
+const source = await readFile(new URL('../worker/worker.js', import.meta.url), 'utf8');
 const worker = (await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'))).default;
 console.error = () => {};   // the Worker logs failed deliveries; this file causes plenty on purpose
 

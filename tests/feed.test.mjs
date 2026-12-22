@@ -1,7 +1,7 @@
 // Worker: /api/feed reads the app with the leads token, keeps the last good copy, rewrites photos; a piece ref rides on the lead.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-const source = await readFile(new URL('./worker.js', import.meta.url), 'utf8');
+const source = await readFile(new URL('../worker/worker.js', import.meta.url), 'utf8');
 const worker = (await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'))).default;
 const kv = new Map([['notify_config', JSON.stringify({ enabled: true, url: 'https://karamkaro.in/api/public/website-leads/t1', apiKey: 'kk_leads_tok' })]]);
 const env = {

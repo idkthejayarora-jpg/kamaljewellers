@@ -1,31 +1,28 @@
 # Kamal Jewellers
 
-The website of Kamal Jewellers (Sadar Bazar, Delhi), with a self-serve admin panel
-for editing text, managing photos and reading enquiries.
+The website of Kamal Jewellers (Sadar Bazar, Delhi): a homepage that sells nothing, a catalogue that learns people's taste,
+trade and shop pages, and a Studio where the owner edits all of it.
 
-> **Deploying?** See **[DEPLOY.md](DEPLOY.md)**. The website updates automatically
-> on push, but `worker.js` must be deployed by hand in the Cloudflare dashboard —
-> everything under `/api/*` stays stale until you do.
-> (`SETUP.md` is outdated; it describes an old Supabase backend.)
->
-> **Leads → Karamkaro:** see **[ERP-INTEGRATION.md](ERP-INTEGRATION.md)**.
+`main` is the live site. Changes are made on short branches named after an area and merged when they are ready.
+**[docs/DEPLOY.md](docs/DEPLOY.md)** says how, and how everything works.
 
-- **Homepage:** `index.html`, `brand.css`, `brand.js`, `film.js`. The brand site, "The bank has enough jewellery."
-  It sells nothing: no prices, bag or lead forms. See "The brand site" in DEPLOY.md.
-- **Trade page:** `trade.html`. The previous homepage, with the launch list, collections and wholesale form.
-- **Admin panel:** `admin.html` — password login, content editor, photo upload with
-  cropping, enquiry inbox.
-- **Backend:** Supabase (free) — content + enquiries (Postgres) and photos (Storage),
-  secured with Row-Level Security.
-- **Hosting:** Cloudflare Pages (static, free), deployed from `main`.
+## Where things are
 
-## Quick start
-See **[SETUP.md](SETUP.md)** for the full 15-minute, one-time setup.
+| Page | Address | Its code | Notes |
+|---|---|---|---|
+| `index.html` | `/` | `site/home` | [Homepage](site/home/README.md): the 3D lotus and the photo templates |
+| `catalogue/index.html` | `/catalogue` | `site/catalogue` | [Catalogue](site/catalogue/README.md): samples, three questions, WhatsApp or Instagram |
+| `trade.html`, `shop.html`, `product.html` | `/trade`, `/shop`, `/product` | `site/trade` | [Trade and shop](site/trade/README.md) |
+| `studio.html` | `/studio` | `site/studio` | [Studio](site/studio/README.md): the owner's editor |
 
-Until you add Supabase keys to `config.js`, the site runs in **demo mode**:
-default content shows and the enquiry form just pretends to send. Everything is
-previewable that way.
+| Folder | What's inside |
+|---|---|
+| `site/shared` | [Code more than one page uses](site/shared/README.md). A change here can touch every page |
+| `site/images` | The logo in its forms, and the shop photo |
+| `worker` | [The Cloudflare Worker](worker/README.md): saving, leads, photos, stats, taste. **Deployed by hand** |
+| `tests` | `node --test "tests/*.test.*"` runs them all |
+| `tools` | `python3 tools/stamp.py`, after any change under `site/` |
+| `docs` | How to deploy, and how leads reach Karamkaro |
+| `old` | [Retired pages](old/README.md), kept for reference |
 
-```bash
-python3 -m http.server 4321   # then open http://localhost:4321
-```
+To look at it on your own computer: `python3 -m http.server 4321`, then http://localhost:4321.

@@ -5,8 +5,8 @@ different ways**. Most confusion comes from expecting one to carry the other.
 
 | What | Where it runs | How it updates |
 |---|---|---|
-| `index.html`, `brand.css`, `brand.js`, `film.js`, `film/`, `trade.html`, `shop.html`, `product.html`, `catalogue/`, `studio.html`, `home.css`, `store.js`, `home.js`, `track.js` | Cloudflare Pages | **Automatic** when `main` changes |
-| `worker.js` | Cloudflare Worker | **Manual** — Pages does not serve it |
+| The pages at the top of the repo, `catalogue/`, everything in `site/`, and `_redirects` | Cloudflare Pages | **Automatic** when `main` changes |
+| `worker/worker.js` | Cloudflare Worker | **Manual** — Pages does not serve it |
 
 So pushing to GitHub updates the website but **never** the Worker. Anything
 that talks to `/api/*` stays broken until the Worker is deployed by hand.
@@ -19,19 +19,20 @@ older pages; the older Worker only half-understands the new ones (see
 
 ## Updating the website
 
-```bash
-python3 stamp-css-version.py     # needed when any CSS or JS file changed (home.css, store.js, home.js, …)
-git add -A && git commit -m "..." && git push
-```
+`main` is the live site. Nothing is changed on it directly:
 
-Live within a minute or two.
+1. Make a short branch named after the area: `home/…`, `catalogue/…`, `trade/…`, `studio/…`, `worker/…`.
+2. After changing anything under `site/`, run `python3 tools/stamp.py`, then `node --test "tests/*.test.*"`.
+3. Push the branch. Cloudflare gives it its own preview address (in the pull request's checks). The Worker doesn't run
+   there, so a preview shows the built-in words and pictures, not what is saved in Studio.
+4. Merge the pull request into `main`. It is live within a minute or two. Delete the branch.
 
-`stamp-css-version.py` matters more than it looks. It versions `home.css`,
-`store.js`, `home.js`, `motion.js`, `content-defaults.js` and `site.css` the same
-way, because they all sit behind the same edge cache. CSS and JS are served with
-a 4-hour cache while the HTML is only cached 10 minutes, so without a fresh
-`?v=` stamp visitors get new markup pinned to an old stylesheet. The script
-also stamps the build time into Studio's top bar.
+`tools/stamp.py` matters more than it looks. CSS, scripts and pictures are cached for hours, pages only for minutes, so
+without a fresh `?v=` visitors get the new page with the old styles. It stops with an error if a page names a file that
+isn't there, and writes the time into Studio's top bar.
+
+**Pages never move,** because people and Google hold their addresses. If a file that was public moves, add its old address
+to `_redirects`.
 
 **If a change seems missing:** read the build stamp in Studio's top bar. If it
 is older than your latest deploy you are looking at a cached or long-open
@@ -41,11 +42,11 @@ tab — reload it. That is far and away the most common cause.
 
 ## Updating the Worker (manual)
 
-Needed after any edit to `worker.js`.
+Needed after any edit to `worker/worker.js`.
 
 1. Cloudflare dashboard → **Workers & Pages** → your worker
 2. **Edit code**
-3. Select all, paste the full contents of `worker.js`, **Deploy**
+3. Select all, paste the full contents of `worker/worker.js`, **Deploy**
 4. Once only, for the homepage lines: **Settings → Domains & Routes → Add → Route**, zone `kamaljewellers.shop`,
    route `kamaljewellers.shop/` (with the slash, no star), failure mode **Fail open**. Do this after step 3.
 
@@ -62,7 +63,7 @@ curl -s -o /dev/null -w "%{http_code}\n" \
 
 Run once, before or just after the first deploy of the current Worker.
 Cloudflare dashboard → **Storage & Databases → D1** → your database →
-**Console** → paste the contents of `schema.sql` → run.
+**Console** → paste the contents of `worker/schema.sql` → run.
 
 It creates:
 
@@ -119,26 +120,26 @@ wholesale leads still reach Karamkaro. Shop, product and catalogue pages link th
 
 | File | What it is |
 |---|---|
-| `index.html`, `brand.css`, `brand.js` | the page, its look, its behaviour (words, scroll) |
-| `look.js` | the photo templates: Heritage, Minimal, Designer (all drawn on the visitor's own device, nothing is uploaded) |
-| `film/scene.js` → `film.js` | the 3D locker wall, lotus and jhumka (three.js) |
-| `film/*.webp`, `film/share.jpg` | stills: first paint, no-GPU fallback, poster art, link preview |
+| `index.html`, `site/home/brand.css`, `site/home/brand.js` | the page, its look, its behaviour (words, scroll) |
+| `site/home/look.js` | the photo templates: Heritage, Minimal, Designer (all drawn on the visitor's own device, nothing is uploaded) |
+| `site/home/film/scene.js` → `site/home/film.js` | the 3D locker wall, lotus and jhumka (three.js) |
+| `site/home/film/*.webp`, `site/home/film/share.jpg` | stills: first paint, no-GPU fallback, poster art, link preview |
 
-**Colours:** pearl white, porcelain, champagne and gold, as tokens at the top of `brand.css` (`--foil` is the gold
+**Colours:** pearl white, porcelain, champagne and gold, as tokens at the top of `site/home/brand.css` (`--foil` is the gold
 used on large type). 
-**The logo** is `logo.png`. Its vector copies are traced from it (99% match), never redrawn: `logo.svg` in the original
-colours, `emblem.svg` in warm gold for light backgrounds (footer), `icon.svg` for the browser tab, the `#logo` symbol in
-`index.html` (menu and poster), and the outlines in `logo3d/scene.js` (the medallion). If the logo changes, retrace all five.
+**The logo** is `site/images/logo.png`. Its vector copies are traced from it (99% match), never redrawn: `site/images/logo.svg` in the original
+colours, `site/images/emblem.svg` in warm gold for light backgrounds (footer), `site/images/icon.svg` for the browser tab, the `#logo` symbol in
+`index.html` (menu and poster), and the outlines in `site/trade/logo3d/scene.js` (the medallion). If the logo changes, retrace all five.
 
 **Changing the words:** Studio → **Homepage lines** edits every line, with a preview beside it on a wide screen.
 **Google preview** holds the title and description for Google, and the ones for WhatsApp and Instagram. All of it is
-saved in `content.brand`. Each line is a `data-t` slot in `index.html`; `content-defaults.js` carries the same
-wording for Studio, and `node brand.test.mjs` fails if the two differ. Type gets smaller by itself when a line is
+saved in `content.brand`. Each line is a `data-t` slot in `index.html`; `site/shared/content-defaults.js` carries the same
+wording for Studio, and `node tests/home.test.mjs` fails if the two differ. Type gets smaller by itself when a line is
 long. The number 132 and the brand name are fixed (132 is part of the 3D).
 
-**The Worker writes those lines into the homepage** (`handleHome` in `worker.js`, route `kamaljewellers.shop/`), because
+**The Worker writes those lines into the homepage** (`handleHome` in `worker/worker.js`, route `kamaljewellers.shop/`), because
 WhatsApp and Instagram do not run scripts. Until the Worker is updated and that route exists, the page and Google
-still get the saved lines from `brand.js`, but WhatsApp shows the wording in `index.html`. If the Worker fails, the
+still get the saved lines from `site/home/brand.js`, but WhatsApp shows the wording in `index.html`. If the Worker fails, the
 page goes out as it is. Links with something after the address, such as `/?utm_source=x`, do not
 match the route and work the same as before.
 
@@ -147,17 +148,17 @@ match the route and work the same as before.
 there are three; no names or prices). **Not used on `/` any more:** trade page top, trade page Google text, announcement,
 festivals, reviews, videos, welcome popup, sale and launch settings. Those now act on `/trade.html`.
 
-**Rebuilding the 3D:** `cd logo3d && npm install && cd ..`, then `node film/build.mjs && node film/stills.mjs`
-(Playwright with Chromium), then `python3 stamp-css-version.py`.
+**Rebuilding the 3D:** `cd site/trade/logo3d && npm install && cd ../../../..`, then `node site/home/film/build.mjs && node site/home/film/stills.mjs`
+(Playwright with Chromium), then `python3 tools/stamp.py`.
 
 **The end of the film:** the last screen of `#film` lies under the next section. While that section scrolls in, the
 flower flips up to face the visitor and the ground turns white, so there is no edge between the two (`q` in
-`progress()` in `brand.js` and in `locker()` in `film/scene.js`).
+`progress()` in `site/home/brand.js` and in `locker()` in `site/home/film/scene.js`).
 
 **Phones** get a lighter build of the same 3D (`lite`): about 150,000 triangles a frame instead of about a million,
 smaller textures, half rate when nobody is scrolling. Any device that falls behind draws fewer pixels until it keeps up.
 
-**The photo templates:** each one in `look.js` says where the photo's window, the close-up and the words start out, and draws
+**The photo templates:** each one in `site/home/look.js` says where the photo's window, the close-up and the words start out, and draws
 its frame. The visitor's own words are the headline; our name is one small line (`credit()`). Colours are in `THEMES`, metals
 in `METALS`. Sizes are 1080 × 1350 (post) and 1080 × 1920 (story). To add a fourth template, add it to `KINDS` and give it a
 radio button in `index.html`.
@@ -170,7 +171,7 @@ Frame rate has not been measured on a real phone.
 
 ## The catalogue (`/catalogue`, the Instagram bio link)
 
-`catalogue/index.html`, `catalogue.css`, `catalogue.js`, `varieties.js` (what counts as one variety, shared with Studio) and `art.js`
+`catalogue/index.html`, `site/catalogue/catalogue.css`, `site/catalogue/catalogue.js`, `site/shared/varieties.js` (what counts as one variety, shared with Studio) and `site/shared/art.js`
 (the drawings, shared with the homepage). Photos ask the questions: pick a variety → tap the samples you like → three quick
 answers (who for, occasion, when) → WhatsApp with the message written, or that variety's Instagram page.
 
@@ -181,10 +182,10 @@ answers (who for, occasion, when) → WhatsApp with the message written, or that
 - **Instagram pages:** Studio → Catalogue has a box per variety (`content.linkTree.insta`). An empty box uses the main Instagram link.
 - **Which way out comes first:** needs it this week or month, or didn't say → WhatsApp. Later or just looking → Instagram. For a
   shop → WhatsApp with a wholesale message, or a call; no form. Everyone else always has WhatsApp too, and a number can be left instead (`Taste · …` in Leads).
-- **Taste:** `track.js` notes what was shown, liked and answered, and where people went, with no name or number:
+- **Taste:** `site/shared/track.js` notes what was shown, liked and answered, and where people went, with no name or number:
   `shown:<variety>:<ids>`, `like:`/`unlike:<variety>:<id>`, `taste:<question>=<answer>`, `exit:<where>:<variety>`. Studio → Taste reads
   `/api/taste`, which **needs the Worker deployed**. The notes themselves are kept from the day the page goes live. A design is only
-  ranked once 20 people have been shown it. `node taste.test.mjs` checks the counting.
+  ranked once 20 people have been shown it. `node tests/taste.test.mjs` checks the counting.
 - **Addresses:** `/catalogue/#bridal` opens a variety, `/catalogue/#bridal/KJ-ABC123` one design. Both can be shared.
 - **The welcome popup** is a form at the bottom of this page. Its delay and frequency settings only act on `/trade.html`.
 - **Accessibility:** every target is at least 44 px, every button has words, it works with a keyboard and with text at 200%.
@@ -195,28 +196,28 @@ answers (who for, occasion, when) → WhatsApp with the message written, or that
 ## The trade and shop pages (black & gold, Dec 2026)
 
 Pitch black, liquid gold and glass. The gold is a light champagne gold (`--g1`…`--g5`,
-`--liquid`, `--satin` in `home.css`; the medallion's own golds are at the top of
-`logo3d/scene.js`). **Bodoni Moda** for display and the wordmark (a high-contrast Didone; its
+`--liquid`, `--satin` in `site/trade/trade.css`; the medallion's own golds are at the top of
+`site/trade/logo3d/scene.js`). **Bodoni Moda** for display and the wordmark (a high-contrast Didone; its
 optical-size axis thickens the hairlines at small sizes), **Manrope** for everything you read
 and tap, and **Pinyon Script** (a copperplate) for one word only: the occasion in the hero title.
 Colours, fonts and
-radii are tokens at the top of `home.css`. Festivals tint the hero glow and the emblem's
+radii are tokens at the top of `site/trade/trade.css`. Festivals tint the hero glow and the emblem's
 fill light instead of recolouring the site.
 
 | Page | Files |
 |---|---|
-| Trade page `/trade.html` (the homepage until Dec 2026) | `trade.html`, `home.js` |
+| Trade page `/trade.html` (the homepage until Dec 2026) | `trade.html`, `site/trade/trade.js` |
 | Sale listing `/shop.html` (filters, sort) | `shop.html` |
 | Sale product page `/product.html?id=…` | `product.html` |
-| Studio / Admin | `studio.html`, `admin.html` (still use `site.css`) |
+| Studio / Admin | `studio.html`, `old/admin.html` (still use `site/studio/site.css`) |
 
-Every public page loads `home.css` (the design system), `fx.js` (the motion layer) and
-`store.js` (bag, launch board, forms, header, footer).
+Every public page loads `site/trade/trade.css` (the design system), `site/trade/fx.js` (the motion layer) and
+`site/trade/store.js` (bag, launch board, forms, header, footer).
 
 **The hero:** Studio's announcement (a pill, only when one is switched on) → a kicker line
 (the festival and its date, or the address) → the title in two voices, JEWELLERY FOR in spaced
 Bodoni capitals and the occasion in gold script → a small ornament → the line about the
-pieces → buttons. Festivals fill the kicker, the occasion and the line from `festivals.js`; a
+pieces → buttons. Festivals fill the kicker, the occasion and the line from `site/trade/festivals.js`; a
 long occasion (Guru Nanak Jayanti) shrinks to fit its column rather than wrapping. Beneath it,
 the trust row: the shop, online, today's hours, the address, each with a label.
 
@@ -246,11 +247,11 @@ the same light. The pill under it shows whether the shop is open (Studio → Con
 
 It comes in three layers, so everyone gets something that turns:
 
-1. **The still** (`logo-3d.webp`, 600 px version for phones) is the first paint for everyone.
-2. **The CSS coin.** `fx.js` turns the still into a 3D-transformed coin: the front and back
+1. **The still** (`site/trade/logo-3d.webp`, 600 px version for phones) is the first paint for everyone.
+2. **The CSS coin.** `site/trade/fx.js` turns the still into a 3D-transformed coin: the front and back
    stills (`logo-3d-back.webp`), a stack of gold discs for the rim and a sweeping sheen. No
    WebGL, a few KB of script. Phones without a real GPU, Save-Data and reduced motion use it.
-3. **The WebGL medallion** (`/logo3d.js`, ~145 KB gzipped: three.js plus `logo3d/scene.js`).
+3. **The WebGL medallion** (`/logo3d.js`, ~145 KB gzipped: three.js plus `site/trade/logo3d/scene.js`).
    Loaded only after the page has loaded and the browser is idle, only with a real GPU and no
    Save-Data. It copies the coin's angle and speed until it has drawn, then takes over with a
    short cross-fade, so the turn carries on without a jump. If its median frame is slower than
@@ -258,12 +259,12 @@ It comes in three layers, so everyone gets something that turns:
 
 - **Reduced motion** (or Studio → Motion: Off): it never turns by itself, only when you turn
   it, and it comes to rest facing you. A tap does not flick it.
-- **Changing the emblem:** edit `logo3d/scene.js` (the lotus outlines are traced from
-  `logo.png` in its pixel coordinates; materials and lights are at the top), then
+- **Changing the emblem:** edit `site/trade/logo3d/scene.js` (the lotus outlines are traced from
+  `site/images/logo.png` in its pixel coordinates; materials and lights are at the top), then
 
   ```
   cd logo3d && npm install && npm run build && npm run poster
-  cd .. && python3 stamp-css-version.py
+  cd .. && python3 tools/stamp.py
   ```
 
   `npm run poster` needs Playwright with Chromium; it rewrites the four `logo-3d*.webp`
@@ -274,12 +275,12 @@ It comes in three layers, so everyone gets something that turns:
   then `npm run glyphs`.
 
 **Rollback:** `git revert` the redesign commits and push (the new Worker serves the old
-pages fine). `index-old.html` is the homepage from before October and still works.
+pages fine). `old/index-old.html` is the homepage from before October and still works.
 
 ## Performance (devices and smoothness)
 
 - **Tiers.** A `<head>` script adds `html.lite` on phones with ≤4 GB memory or ≤4 cores,
-  or with Save-Data on. `fx.js` also adds it when the browser has **no real GPU** (Chrome
+  or with Save-Data on. `site/trade/fx.js` also adds it when the browser has **no real GPU** (Chrome
   falls back to software WebGL on blocklisted GPUs, and then the blur and glass composite
   in software too), and when the hero renders slower than ~21 fps. Lite keeps the gold
   look but drops the WebGL satin, backdrop blur and half the sparkles. The emblem stays

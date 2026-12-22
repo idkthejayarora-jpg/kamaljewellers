@@ -1,4 +1,4 @@
-// node film/build.mjs && node film/stills.mjs   →  film/*.webp  (needs Playwright + Chromium)
+// node site/home/film/build.mjs && node site/home/film/stills.mjs   →  film/*.webp  (needs Playwright + Chromium)
 // The stills are the homepage's first paint, and all that visitors get who have no GPU, Save-Data on or reduced motion set.
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
