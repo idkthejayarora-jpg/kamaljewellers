@@ -6,6 +6,7 @@ different ways**. Most confusion comes from expecting one to carry the other.
 | What | Where it runs | How it updates |
 |---|---|---|
 | The pages at the top of the repo, `catalogue/`, everything in `site/`, and `_redirects` | Cloudflare Pages | **Automatic** when `main` changes |
+| `functions/` | Cloudflare Pages, on preview addresses only | **Automatic** |
 | `worker/worker.js` | Cloudflare Worker | **Manual** — Pages does not serve it |
 
 So pushing to GitHub updates the website but **never** the Worker. Anything
@@ -23,13 +24,18 @@ older pages; the older Worker only half-understands the new ones (see
 
 1. Make a short branch named after the area: `home/…`, `catalogue/…`, `trade/…`, `studio/…`, `worker/…`.
 2. After changing anything under `site/`, run `python3 tools/stamp.py`, then `node --test "tests/*.test.*"`.
-3. Push the branch. Cloudflare gives it its own preview address (in the pull request's checks). The Worker doesn't run
-   there, so a preview shows the built-in words and pictures, not what is saved in Studio.
+3. Push the branch. Cloudflare gives it its own preview address (in the pull request's checks), with the words and photos
+   saved in Studio. See **Previews** below.
 4. Merge the pull request into `main`. It is live within a minute or two. Delete the branch.
 
 `tools/stamp.py` matters more than it looks. CSS, scripts and pictures are cached for hours, pages only for minutes, so
 without a fresh `?v=` visitors get the new page with the old styles. It stops with an error if a page names a file that
 isn't there, and writes the time into Studio's top bar.
+
+**Previews** only read. The Worker doesn't run on a preview address, so `functions/` stands in for it: it passes on what the
+live site shows everyone (saved content, the piece feed, photos) and refuses the rest. Nothing is saved, no lead is sent and no
+visit is counted. Studio opens there with any password, and without leads or stats. A change to `worker/worker.js`
+doesn't show in a preview, because previews read from the Worker that is live. WhatsApp and Instagram buttons are the real ones.
 
 **Pages never move,** because people and Google hold their addresses. If a file that was public moves, add its old address
 to `_redirects`.

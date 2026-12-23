@@ -20,6 +20,7 @@ function deepMerge(base, over){
 
 let C = JSON.parse(JSON.stringify(DEFAULTS));
 let dirty=false, device='desk';
+const PREVIEW=location.hostname.endsWith('.pages.dev');   // a branch's own address: it shows what is saved, and can't save (functions/api)
 function markDirty(){ dirty=true; $('#state').textContent='Unsaved'; document.body.classList.add('is-dirty'); }
 function hint(msg){ const h=$('#edHint'); if(!msg){ h.classList.remove('show'); return; } h.textContent=msg; h.classList.add('show'); clearTimeout(h._t); h._t=setTimeout(()=>h.classList.remove('show'),2200); }
 
@@ -124,7 +125,9 @@ async function enterStudio(){
 
 /* ── Save ───────────────────────────────────────────────────── */
 $('#saveBtn').addEventListener('click', saveContent);
+if(PREVIEW){ $('#saveBtn').disabled=true; $('#saveBtn').textContent='Preview: can’t save'; }
 async function saveContent(){
+  if(PREVIEW){ toast('This is a preview. Nothing is saved here.'); return; }
   const btn=$('#saveBtn'); btn.disabled=true; $('#state').textContent='Saving…';
   try{
     await api('/content',{method:'POST',body:{data:C}});
