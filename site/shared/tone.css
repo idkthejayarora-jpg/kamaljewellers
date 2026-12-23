@@ -14,7 +14,7 @@ html:not([data-for=wholesale]) [data-only=wholesale],html[data-for=wholesale] [d
 .side button:hover{text-decoration:none}.side [aria-pressed=true]{background:var(--btn);color:var(--btn-ink)}.side button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 /* the question, once: half white, half brown, the lotus on the seam */
-.ask{position:fixed;inset:auto 0 0;width:100%;height:max-content;max-width:none;max-height:92vh;margin:0;padding:0;border:0;background:none;color:#2E1A0C;font-family:var(--text);overflow:auto}
+.ask{position:fixed;z-index:60;inset:auto 0 0;width:100%;height:max-content;max-width:none;max-height:92vh;margin:0;padding:0;border:0;background:none;color:#2E1A0C;font-family:var(--text);overflow:auto}
 .ask::backdrop{background:rgba(30,16,6,.42)}
 .ask[open]{animation:rise .55s cubic-bezier(.2,.8,.2,1)}@keyframes rise{from{transform:translateY(60px);opacity:0}}
 .ask .in{background:#FFFCF7;border-radius:18px 18px 0 0;overflow:hidden;box-shadow:0 -18px 60px rgba(30,16,6,.35)}

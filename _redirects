@@ -38,3 +38,8 @@
 /site/trade/festivals.js  /old/festivals.js  301
 # a short address to say on the phone
 /wholesale  /trade.html  301
+# the online shop is retired: retail is sold at the shop. 302, so the addresses can be used again one day
+/shop  /  302
+/shop.html  /  302
+/product  /  302
+/product.html  /  302

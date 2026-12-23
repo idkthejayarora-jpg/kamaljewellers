@@ -1,4 +1,4 @@
-/* Studio. The settings drawer: launch, tiles, contact, Karamkaro, popup, password. */
+/* Studio. The settings drawer: tiles, contact, Karamkaro, popup, password. */
 /* ── Settings drawer ────────────────────────────────────────── */
 function dfield(label,obj,key,ta){
   const f=el('div','fld'); f.appendChild(el('label',null,esc(label)));
@@ -8,25 +8,6 @@ function dfield(label,obj,key,ta){
 }
 function renderDrawer(){
   const b=$('#drawerBody'); b.innerHTML='';
-  // Online shop launch: the switch that removes the "launching soon" board
-  if(!C.launch) C.launch={shopOpen:false,date:'',title:'',text:''};
-  const L=C.launch;
-  let lg=el('div','dgroup'); lg.appendChild(el('h3',null,'Online shop launch'));
-  { const hint=el('p',null,'Until the box below is ticked, the sale, product pages and bag sit behind a “launching soon” board that collects launch-list sign-ups (they arrive in Leads as “Launch list”). The shop, wholesale and enquiries stay live. To check the shop before launch, open the site with <b>?preview=shop</b> on the address.');
-    hint.style.cssText='font-size:.74rem;color:rgba(243,234,215,.6);line-height:1.65;margin-bottom:1rem'; lg.appendChild(hint); }
-  const ocb=el('div','fld'); const olbl=el('label','cbx'); const obox=el('input'); obox.type='checkbox'; obox.checked=L.shopOpen===true;
-  obox.addEventListener('change',()=>{ L.shopOpen=obox.checked; markDirty(); });
-  olbl.appendChild(obox); olbl.appendChild(document.createTextNode('The online shop is open (removes the board)')); ocb.appendChild(olbl); lg.appendChild(ocb);
-  const lf=el('div','fld'); lf.appendChild(el('label',null,'Launch date and time, India time (optional: shows a countdown)'));
-  const lin=el('input'); lin.type='datetime-local';
-  { const d=String(L.date||''); lin.value= d.length===10 ? d+'T10:00' : d.slice(0,16); }   // a bare date means 10 AM, when the shop opens
-  lin.addEventListener('input',()=>{ L.date=lin.value; markDirty(); });
-  lf.appendChild(lin); lg.appendChild(lf);
-  { const tip=el('p',null,'Only set a date you are sure of. A countdown that has to be moved costs more trust than no countdown.');
-    tip.style.cssText='font-size:.7rem;color:rgba(243,234,215,.45);margin:-.4rem 0 .8rem'; lg.appendChild(tip); }
-  lg.appendChild(dfield('Board headline (optional, default “Launching soon.”)', L,'title'));
-  lg.appendChild(dfield('Board text (optional)', L,'text',true));
-  b.appendChild(lg);
   let g;
   // Welcome popup
   if(!C.leadPopup) C.leadPopup={enabled:true,delaySec:1,frequency:'once'};

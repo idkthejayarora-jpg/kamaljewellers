@@ -215,11 +215,15 @@ answers (who for, occasion, when) → WhatsApp with the message written, or that
 
 ---
 
-## The shop pages (black & gold, Dec 2026)
+## Retired: the online shop and the trade page (black & gold, Dec 2026)
+
+**The online shop is retired:** retail is sold only at the shop. `/shop` and `/product` lead to the homepage (302 in `_redirects`), the pages are
+`old/shop-old.html` and `old/product-old.html`, and the Studio's sale editor is `old/studio-sale.js`. Saved sale items, launch settings and
+launch-list leads are untouched, and the Worker still refuses reservations while `launch.shopOpen` is false. To bring it back, undo the
+pull request "Retire the online shop".
 
 **The trade page is gone** (it is `old/trade-old.html`). Wholesale is the brown side of the homepage, and `trade.html` only sends people
-there, with its own title and picture for WhatsApp. What follows still describes `/shop` and `/product`, and the old trade page where it
-mentions the hero, festivals or the medallion.
+there, with its own title and picture for WhatsApp. What follows describes these pages as they were.
 
 Pitch black, liquid gold and glass. The gold is a light champagne gold (`--g1`…`--g5`,
 `--liquid`, `--satin` in `site/trade/trade.css`; the medallion's own golds are at the top of

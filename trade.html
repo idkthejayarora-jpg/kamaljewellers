@@ -16,7 +16,7 @@
 <link rel="icon" href="site/images/icon.svg?v=bf0081186d" />
 <script>
 // what the old page's parts became
-var to = { '#launch': '/shop.html', '#catalogue': '/catalogue/', '#latest': '/catalogue/', '#visit': '/' }[location.hash], q = new URLSearchParams(location.search);
+var to = { '#launch': '/', '#catalogue': '/catalogue/', '#latest': '/catalogue/', '#visit': '/' }[location.hash], q = new URLSearchParams(location.search);
 if (!to) { to = '/'; q.set('for', 'wholesale'); }
 location.replace(to + (String(q) ? '?' + q : '') + (location.hash === '#visit' ? '#visit' : ''));
 </script>

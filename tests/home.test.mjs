@@ -23,6 +23,10 @@ for (const p of paths.filter(p => !/\d/.test(p))) {
   assert.ok(studio.includes(`B.${group},'${key}'`) || (group === 'shops' && new RegExp(`W\\('[^']*','${key}'`).test(studio)), 'no Studio field for ' + p);
 }
 
+// Studio's preview must never open the question as a modal window: that takes the cursor out of the field being typed in
+const preview = (await read('../site/home/brand.js')).match(/if \(inStudio\) \{[\s\S]*?\n\}/)[0];
+assert.ok(preview.includes("'#ask'") && !/\.(showModal|show|focus)\(\)/.test(preview.replace(/\/\/.*/g, '')));
+
 // the Worker: whatever goes wrong, the homepage still goes out
 const worker = (await import('data:text/javascript;base64,' + Buffer.from(await read('../worker/worker.js')).toString('base64'))).default;
 const html = () => new Response('<title data-t="google.title">Old</title>', { headers: { 'content-type': 'text/html; charset=utf-8', etag: '"1"' } });

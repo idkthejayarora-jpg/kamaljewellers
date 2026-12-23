@@ -181,11 +181,11 @@ function names(B) {      // an empty name hides its row, as it did on the homepa
 }
 function fill() {
   if (C.brand) names(C.brand);
-  const k = C.contact || {}, L = C.linkTree || {}, open = !!(C.launch && C.launch.shopOpen === true); number = String(k.whatsapp || k.phone1 || number).replace(/\D/g, '') || number; samples = Math.min(12, Math.max(2, Math.round(+L.samples) || 6));
+  const k = C.contact || {}, L = C.linkTree || {}; number = String(k.whatsapp || k.phone1 || number).replace(/\D/g, '') || number; samples = Math.min(12, Math.max(2, Math.round(+L.samples) || 6));
   shopAt = [String(k.addressHtml || '').split(/<br\s*\/?>/i).map(x => x.replace(/<[^>]*>/g, '').trim().replace(/,$/, '')).filter(Boolean).join(', '), (k.hours || '').trim()].filter(Boolean).join('. ') || shopAt;
   $('#wa').href = ask(trading() ? SHOP : 'Hi Kamal Jewellers, I’d like to visit the shop.'); if (k.phone1) $('#call').href = 'tel:' + k.phone1.replace(/[^0-9+]/g, ''); if (web(k.mapUrl)) $('#map').href = web(k.mapUrl);
   if ((L.title || '').trim()) $('#h1').textContent = L.title.trim(); if ((L.sub || '').trim() && L.sub.trim() !== OLD) $('#sub').textContent = L.sub.trim();
-  const more = [['Our website', '/']]; if (open) { if ((C.saleItems || []).some(i => i && i.active !== false && Number(i.stock) > 0)) more.push(['The sale', '/shop.html']); }
+  const more = [['Our website', '/']];
   if (web(C.instagram) && !/kamaljewellers\.shop/i.test(C.instagram)) more.push(['Instagram', web(C.instagram)]); extra.forEach(([n, u]) => { if (!more.some(m => m[1] === u) && !/^https?:\/\/(www\.)?kamaljewellers\.shop\/?$/i.test(u)) more.push([n, u]); });
   $('#links').innerHTML = more.map(([n, u]) => `<li><a href="${esc(u)}"${/^http/.test(u) ? ' target="_blank" rel="noopener"' : ''}>${esc(n)}</a></li>`).join('');
   // the sign-up form: when its words are about wholesale, only shop owners see it

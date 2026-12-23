@@ -5,7 +5,7 @@ A change here can touch more than one page, so check every page in the last colu
 | File | What it does | Used by |
 |---|---|---|
 | `config.js` | Where the Worker is | every page |
-| `track.js` | Counts visits and taps, with no names | home, catalogue, shop, product |
+| `track.js` | Counts visits and taps, with no names | home, catalogue |
 | `tone.css`, `tone.js` | Retail or wholesale: both sets of colours, the question, the switch and the blend | home, catalogue |
 | `motion.js` | Opening hours ("Open now") and movement settings | home, Studio |
 | `content-defaults.js` | The starting words for everything Studio edits | Studio |
