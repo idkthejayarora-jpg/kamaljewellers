@@ -1,0 +1,136 @@
+/* Studio. Collections: framing photos and placing their cards. */
+/* ---- Collection editor: device preview framing ---- */
+.studio-stack{transition:max-width .4s var(--ease),margin .4s var(--ease)}
+.studio-stack.mob{max-width:412px;margin-inline:auto;border-radius:24px;overflow:visible;box-shadow:0 0 0 1px rgba(216,178,94,.2),0 40px 80px -30px #000}
+.studio-stack.mob .feature{min-height:560px}
+/* in placing mode, features must NOT clip so grips and dragged cards stay visible */
+.feature.placing{overflow:visible !important}
+
+/* ---- Photo bar — always-visible at bottom of each feature panel ---- */
+.feature{cursor:default}
+.ph-bar{position:absolute;bottom:0;left:0;right:0;z-index:20;display:flex;flex-direction:column;align-items:stretch;
+  background:rgba(7,4,2,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid rgba(216,178,94,.18)}
+.ph-row{display:flex;align-items:center;gap:.4rem;padding:.45rem .7rem;overflow:hidden}
+.ph-bar .ph-label{font-size:.5rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);white-space:nowrap;flex-shrink:0}
+.ph-bar .ph-btns{display:flex;gap:.28rem;overflow-x:auto;-webkit-overflow-scrolling:touch;flex-shrink:1;
+  scrollbar-width:none;-ms-overflow-style:none}
+.ph-bar .ph-btns::-webkit-scrollbar{display:none}
+/* Card properties row — W / H / X / Y direct inputs */
+.card-props{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;padding:.28rem .7rem .36rem;
+  border-top:1px solid rgba(255,255,255,.07)}
+.cp-label{display:inline-flex;align-items:center;gap:.18rem;font-size:.52rem;
+  color:rgba(243,234,215,.5);letter-spacing:.04em;white-space:nowrap}
+.card-props input[type=number]{width:40px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+  border-radius:4px;color:var(--gold-bright);padding:.14rem .2rem;font-family:'Jost';font-size:.6rem;
+  text-align:center;-webkit-appearance:none;-moz-appearance:textfield}
+.card-props input[type=number]:focus{outline:none;border-color:var(--gold-bright);background:rgba(216,178,94,.1)}
+.card-props input[type=number]::-webkit-inner-spin-button,.card-props input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
+.cp-div{width:1px;height:12px;background:rgba(255,255,255,.1);margin:0 .1rem}
+.ph-btn{display:inline-flex;align-items:center;gap:.2rem;padding:.36rem .58rem;border:none;border-radius:20px;
+  background:rgba(255,255,255,.07);color:var(--gold-bright);font-family:'Jost';font-size:.53rem;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;transition:background .18s,transform .15s;white-space:nowrap;flex-shrink:0}
+.ph-btn:hover{background:rgba(244,215,132,.22);transform:translateY(-1px)}
+.ph-btn.del{color:#f07878;background:rgba(240,96,96,.1)}
+.ph-btn.del:hover{background:rgba(240,96,96,.28);transform:translateY(-1px)}
+/* ftext card in placing mode — gold outline (keep position:absolute from site.css) */
+.feature.placing .ftext{cursor:default;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.16),0 0 0 1.5px rgba(216,178,94,.55),0 24px 64px -20px rgba(0,0,0,.7)}
+/* drag grip handle pinned to top-right of ftext card */
+.drag-grip{position:absolute;top:.55rem;right:.65rem;display:none;width:32px;height:32px;
+  border-radius:50%;background:rgba(216,178,94,.15);border:1px solid rgba(216,178,94,.5);
+  color:var(--gold-bright);font-size:1.1rem;cursor:grab;align-items:center;justify-content:center;
+  transition:background .18s,transform .18s;touch-action:none;user-select:none;z-index:5;line-height:1}
+.drag-grip:hover{background:rgba(216,178,94,.32)}
+.drag-grip.dragging{cursor:grabbing;transform:scale(.88)}
+.feature.placing .drag-grip{display:flex}
+/* corner resize handles — grab any corner to resize freely */
+.crn{position:absolute;width:22px;height:22px;display:none;z-index:11;
+  background:rgba(216,178,94,.18);border:2px solid rgba(216,178,94,.65);
+  user-select:none;touch-action:none;transition:background .15s,border-color .15s,transform .15s}
+.crn:hover{background:rgba(216,178,94,.38);border-color:var(--gold-bright);transform:scale(1.2)}
+.crn.active{background:rgba(216,178,94,.55);border-color:var(--gold-bright);transform:scale(1.05)}
+.feature.placing .crn{display:block}
+.feature.reframing .crn,.feature.card-repo .crn,.feature.card-hidden .crn{display:none!important}
+.crn-tl{top:-9px;left:-9px;cursor:nw-resize;border-radius:6px 2px 2px 2px}
+.crn-tr{top:-9px;right:-9px;cursor:ne-resize;border-radius:2px 6px 2px 2px}
+.crn-bl{bottom:-9px;left:-9px;cursor:sw-resize;border-radius:2px 2px 2px 6px}
+.crn-br{bottom:-9px;right:-9px;cursor:se-resize;border-radius:2px 2px 6px 2px}
+/* size label shown while resizing */
+.resize-coord{position:absolute;top:-2.4rem;left:50%;transform:translateX(-50%);
+  padding:.26rem .6rem;background:rgba(7,4,2,.92);border:1px solid rgba(216,178,94,.35);
+  color:var(--gold-bright);font-size:.58rem;letter-spacing:.06em;border-radius:20px;
+  white-space:nowrap;pointer-events:none;z-index:12;opacity:0;transition:opacity .15s}
+.resize-coord.show{opacity:1}
+/* coord bubble shown while dragging */
+.drag-coord{position:absolute;top:-.25rem;left:50%;transform:translate(-50%,-100%);
+  padding:.26rem .6rem;background:rgba(7,4,2,.92);border:1px solid rgba(216,178,94,.35);
+  color:var(--gold-bright);font-size:.58rem;letter-spacing:.06em;border-radius:20px;
+  white-space:nowrap;pointer-events:none;z-index:12;opacity:0;transition:opacity .15s}
+.drag-coord.show{opacity:1}
+/* mobile direction arrows — subtle pulses to hint "drag me anywhere" */
+.drag-dirs{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .3s}
+.drag-dirs.show{opacity:1}
+.da{position:absolute;width:26px;height:26px;border-radius:50%;
+  background:rgba(216,178,94,.14);border:1px solid rgba(216,178,94,.38);
+  color:rgba(216,178,94,.9);display:flex;align-items:center;justify-content:center;font-size:.82rem;
+  animation:daPulse 2s ease-in-out infinite}
+.da-n{top:8%;left:calc(50% - 13px);animation-delay:0s}
+.da-s{bottom:15%;left:calc(50% - 13px);animation-delay:.5s}
+.da-w{left:4%;top:calc(42% - 13px);animation-delay:.25s}
+.da-e{right:4%;top:calc(42% - 13px);animation-delay:.75s}
+@keyframes daPulse{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.9;transform:scale(1.18)}}
+
+/* ---- Photo reframe (drag to pan image within frame) ---- */
+.reframe-bar{display:none;position:absolute;bottom:0;left:0;right:0;z-index:9;
+  align-items:center;gap:.7rem;padding:.55rem .9rem;
+  background:rgba(7,4,2,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid rgba(216,178,94,.3)}
+.feature.reframing .reframe-bar{display:flex}
+.reframe-bar .rf-hint{flex:1;font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-bright)}
+.reframe-bar .rf-sub{font-size:.56rem;color:rgba(243,234,215,.5);letter-spacing:.06em;text-transform:none}
+.feature.reframing .fimg{cursor:grab}
+.feature.reframing .fimg.grabbing{cursor:grabbing}
+/* dim everything else when in reframe mode */
+.feature.reframing .ftext{opacity:.35;pointer-events:none}
+.feature.reframing .ph-bar{opacity:0;pointer-events:none}
+.feature.reframing .drag-dirs{display:none!important}
+/* focal-dot: crosshair showing current anchor point on image */
+.focal-dot{display:none;position:absolute;width:22px;height:22px;border-radius:50%;
+  background:rgba(255,255,255,.9);border:2.5px solid var(--gold-bright);
+  box-shadow:0 0 0 3px rgba(0,0,0,.55),0 0 14px rgba(216,178,94,.7);
+  transform:translate(-50%,-50%);pointer-events:none;z-index:8;transition:left .08s,top .08s}
+.feature.reframing .focal-dot{display:block}
+
+/* ---- Card reposition mode (move the glass card) ---- */
+.repo-bar{display:none;position:absolute;bottom:0;left:0;right:0;z-index:9;
+  align-items:center;gap:.7rem;padding:.55rem .9rem;
+  background:rgba(7,4,2,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid rgba(216,178,94,.3)}
+.feature.card-repo .repo-bar{display:flex}
+.feature.card-repo .ph-bar{opacity:0;pointer-events:none}
+.feature.card-repo .drag-grip{display:none!important}
+.feature.card-repo .resize-grip{display:none!important}
+.feature.card-repo .ftext{cursor:grab;box-shadow:inset 0 0 0 2px rgba(216,178,94,.65),0 0 40px rgba(216,178,94,.18),0 24px 64px -20px rgba(0,0,0,.7)!important}
+.feature.card-repo .ftext.grabbing{cursor:grabbing}
+.repo-bar .rf-hint{flex:1;font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-bright)}
+.repo-bar .rf-sub{font-size:.56rem;color:rgba(243,234,215,.5);letter-spacing:.06em;text-transform:none}
+
+/* ---- Card hidden / optional card ---- */
+.feature.card-hidden .ftext{opacity:.08!important;pointer-events:none!important}
+.card-hidden-badge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-size:.46rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-bright);
+  background:rgba(7,4,2,.88);padding:.28rem .72rem;border-radius:8px;
+  border:1px solid rgba(216,178,94,.3);pointer-events:none;z-index:3;display:none}
+.feature.card-hidden .card-hidden-badge{display:block}
+
+/* add photo / empty */
+.add-feature{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;min-height:340px;margin:4vh calc(50% - 50vw);width:100vw;
+  border-top:1px dashed rgba(216,178,94,.25);border-bottom:1px dashed rgba(216,178,94,.25);background:rgba(244,215,132,.02);color:var(--gold);cursor:pointer}
+.add-feature .plus{font-size:2.4rem;line-height:1}
+.add-feature span{font-size:.62rem;letter-spacing:.28em;text-transform:uppercase}
+.add-feature:hover{background:rgba(244,215,132,.05)}
+.studio-stack.mob .add-feature{margin:0;width:100%}
+
+/* review + footer edit add/remove */
+.rv-del,.rv-add{margin-top:.8rem}
+.mini-ed{display:inline-flex;align-items:center;gap:.4rem;padding:.4rem .8rem;border:1px solid rgba(216,178,94,.3);border-radius:20px;background:transparent;color:var(--gold);font-family:'Jost';font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.mini-ed.danger{color:#e89a9a;border-color:rgba(224,138,138,.3)}
