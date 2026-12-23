@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="site/studio/css/windows.css?v=cb5fa602f5" />
 <link rel="stylesheet" href="site/studio/css/sale.css?v=f11729b62a" />
 <link rel="stylesheet" href="site/studio/css/insights.css?v=06b5c16318" />
-<link rel="stylesheet" href="site/studio/css/homepage.css?v=75069ff974" />
+<link rel="stylesheet" href="site/studio/css/homepage.css?v=4167c46b16" />
 <link rel="stylesheet" href="site/studio/css/shell.css?v=97e36af247" />
 </head>
 <body>
@@ -68,7 +68,7 @@
   <span class="state" id="state"></span>
   <!-- Stamped by stamp-css-version.py on every build. If this doesn't match
        the newest deploy, you're looking at a cached page — reload. -->
-  <span class="build" id="buildStamp" title="Build this page was loaded from — reload if it looks old">build 23 Dec 14:47</span>
+  <span class="build" id="buildStamp" title="Build this page was loaded from — reload if it looks old">build 23 Dec 15:22</span>
   <a class="ebtn ghost" href="index.html" target="_blank">View site</a>
   <button class="ebtn" id="saveBtn">Save</button>
 </div>
@@ -78,12 +78,10 @@
   <div class="rail-grp">Homepage</div>
   <button type="button" data-jump="homeEdit"><svg aria-hidden="true"><use href="#i-home"/></svg><span class="lbl">Homepage lines</span></button>
   <button type="button" data-jump="googleEdit"><svg aria-hidden="true"><use href="#i-search"/></svg><span class="lbl">Google preview</span></button>
-  <div class="rail-grp">Trade, shop, catalogue</div>
-  <button type="button" data-jump="studioHero"><svg aria-hidden="true"><use href="#i-box"/></svg><span class="lbl">Trade page top</span></button>
+  <div class="rail-grp">Catalogue and shop</div>
   <button type="button" data-jump="collections"><svg aria-hidden="true"><use href="#i-grid"/></svg><span class="lbl">Collections</span></button>
   <button type="button" id="jumpSaleBtn" data-jump="saleSecEdit"><svg aria-hidden="true"><use href="#i-tag"/></svg><span class="lbl">Flash sale</span></button>
   <button type="button" id="jumpVideoBtn" data-jump="videoEdit"><svg aria-hidden="true"><use href="#i-play"/></svg><span class="lbl">Videos</span></button>
-  <button type="button" data-jump="catBoxEdit"><svg aria-hidden="true"><use href="#i-box"/></svg><span class="lbl">Catalogue box</span></button>
   <button type="button" id="jumpLinksBtn" data-jump="linkTreeEdit"><svg aria-hidden="true"><use href="#i-link"/></svg><span class="lbl">Catalogue</span></button>
   <button type="button" data-jump="reviews"><svg aria-hidden="true"><use href="#i-star"/></svg><span class="lbl">Reviews</span></button>
   <button type="button" data-jump="visit"><svg aria-hidden="true"><use href="#i-store"/></svg><span class="lbl">Storefront</span></button>
@@ -104,7 +102,7 @@
 <section class="sale-sec-edit hp" id="homeEdit">
   <div class="head">
     <h3>Homepage</h3>
-    <div class="eyebrow">Every line on kamaljewellers.shop. Leave a line empty to hide it. Press Save to put your changes live.</div>
+    <div class="eyebrow">Every line on kamaljewellers.shop, retail and wholesale. Leave a line empty to hide it. Press Save to put your changes live.</div>
   </div>
   <div class="hp-cols">
     <div class="vs-form" id="hpForm"></div>
@@ -128,15 +126,7 @@
   </div>
 </section>
 
-<!-- ===== SITE REPLICA (rendered by JS) ===== -->
-<div id="studioHero">
-  <header class="hero">
-    <div class="eyebrow" data-ed id="heroEyebrow"></div>
-    <h1><span data-ed id="heroTitle"></span><em data-ed id="heroTitleEm"></em></h1>
-    <p class="sub" data-ed id="heroSub"></p>
-  </header>
-</div>
-
+<!-- ===== THE OTHER SECTIONS (rendered by JS) ===== -->
 <div class="solid">
   <!-- DIRECTORY -->
   <section class="directory" id="collections">
@@ -174,12 +164,11 @@
   <section class="sale-sec-edit" id="videoEdit">
     <div class="head">
       <h3>Videos</h3>
-      <div class="eyebrow">The strip under the hero — a wide YouTube feature (70%) beside a vertical reel (30%)</div>
+      <div class="eyebrow">On the wholesale side of the homepage: a wide YouTube video beside a vertical reel</div>
     </div>
     <div class="vs-form">
-      <label class="cbx" style="margin-bottom:1rem"><input type="checkbox" id="vsOn"> Show this section on the homepage</label>
+      <label class="cbx" style="margin-bottom:1rem"><input type="checkbox" id="vsOn"> Show the videos to shop owners</label>
       <div class="vs-two">
-        <div class="fld"><label>Section eyebrow</label><input type="text" id="vsEyebrow" placeholder="On screen"></div>
         <div class="fld"><label>Section heading</label><input type="text" id="vsTitle" placeholder="Latest from the studio"></div>
       </div>
       <div class="vs-two">
@@ -204,26 +193,6 @@
           </div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- HOMEPAGE CATALOGUE BOX -->
-  <section class="sale-sec-edit" id="catBoxEdit">
-    <div class="head">
-      <h3>Catalogue box</h3>
-      <div class="eyebrow">The big box on the homepage that sends people to your link page</div>
-    </div>
-    <div class="vs-form">
-      <div class="vs-two">
-        <div class="fld"><label>Eyebrow</label><input type="text" id="cbEyebrow" placeholder="Everything in one place"></div>
-        <div class="fld"><label>Heading</label><input type="text" id="cbTitle" placeholder="Check our catalogue"></div>
-      </div>
-      <div class="fld"><label>Description</label><textarea id="cbText" rows="2" placeholder="Every collection, every look…"></textarea></div>
-      <div class="vs-two">
-        <div class="fld"><label>Button label</label><input type="text" id="cbCta" placeholder="Open the catalogue"></div>
-        <div class="fld"><label>Links to <span style="opacity:.5">— blank = your /catalogue page</span></label><input type="url" id="cbUrl" placeholder="/catalogue"></div>
-      </div>
-      <div class="vs-note">The three photos fanned inside the box are pulled from your Link Page automatically.</div>
     </div>
   </section>
 
@@ -274,7 +243,7 @@
     </div>
     <div class="visit-right">
       <div class="store-edit">
-        <div class="si-sec-lbl">Store photos <small>· shown as a swipeable carousel on the home page</small></div>
+        <div class="si-sec-lbl">Store photos <small>· 1: the shopfront, 2: beside your words, last: wholesale</small></div>
         <div class="store-gallery" id="storeGallery"></div>
       </div>
     </div>
@@ -395,24 +364,24 @@
 <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
 <script src="site/shared/config.js?v=2898c38f85"></script>
 <script src="site/shared/varieties.js?v=7913abb6dc"></script>
-<script src="site/shared/content-defaults.js?v=692355a25f"></script>
+<script src="site/shared/content-defaults.js?v=478a0252ce"></script>
 <script src="site/shared/motion.js?v=ea343d47ac"></script>
 <!-- The same: core first, start last. -->
 <script src="site/studio/core.js?v=53a2cb8e8a"></script>
-<script src="site/studio/trade-top.js?v=22e1480887"></script>
+<script src="site/studio/trade-top.js?v=cf20b92621"></script>
 <script src="site/studio/collections.js?v=d227ee678e"></script>
-<script src="site/studio/reviews.js?v=17a710116d"></script>
+<script src="site/studio/reviews.js?v=6abeb2e23d"></script>
 <script src="site/studio/sale.js?v=2a561faa7e"></script>
-<script src="site/studio/stats.js?v=8b34d54df1"></script>
+<script src="site/studio/stats.js?v=75ac8dd43e"></script>
 <script src="site/studio/taste.js?v=283dfdba88"></script>
-<script src="site/studio/homepage.js?v=bff1f680f2"></script>
-<script src="site/studio/videos.js?v=b471b9ff35"></script>
+<script src="site/studio/homepage.js?v=5c629dbe82"></script>
+<script src="site/studio/videos.js?v=c37e1202f4"></script>
 <script src="site/studio/catalogue.js?v=706f243a4c"></script>
-<script src="site/studio/settings.js?v=52971d8e07"></script>
+<script src="site/studio/settings.js?v=a600687382"></script>
 <script src="site/studio/leads.js?v=6aa8b53074"></script>
 <script src="site/studio/photos.js?v=e63c333e3b"></script>
 <script src="site/studio/storefront.js?v=9b961f9a9f"></script>
-<script src="site/studio/motion.js?v=fe559895d9"></script>
-<script src="site/studio/start.js?v=df956a001f"></script>
+<script src="site/studio/motion.js?v=9ba750b14a"></script>
+<script src="site/studio/start.js?v=9ca6f3d8df"></script>
 </body>
 </html>

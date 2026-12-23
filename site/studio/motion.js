@@ -1,7 +1,7 @@
 /* Studio. The motion and opening-hours panel. */
 /* ── Tile style (live CSS injection — same logic as index.html) ─ */
 /* ── Motion panel ───────────────────────────────────────────── */
-// C.motion = { level: full|calm|off, ribbon, openNow } — read by site/trade/trade.js on the live site.
+// C.motion = { level: full|calm|off, ribbon, openNow } — read by the homepage (off), and by site/trade/fx.js.
 function moHoursNote(){
   const n=$('#moHours'); if(!n) return;
   const txt=(C.contact&&C.contact.hours||'').trim();

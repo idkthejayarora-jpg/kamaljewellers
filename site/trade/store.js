@@ -193,7 +193,7 @@ function launchAt() {
 }
 const joined = () => { try { return localStorage.getItem('kj_wait') === '1'; } catch (e) { return false; } };
 const lastWord = s => esc(s).replace(/(\S+)\s*$/, '<em class="shine">$1</em>');
-const shareUrl = medium => location.origin + '/?utm_source=whatsapp&utm_medium=' + medium + '&utm_campaign=launch';
+const shareUrl = medium => location.origin + '/shop.html?utm_source=whatsapp&utm_medium=' + medium + '&utm_campaign=launch';
 
 // The board: what covers the online shop. opts.piece = a product name, when it covers one product.
 function board(opts = {}) {
@@ -227,7 +227,7 @@ function board(opts = {}) {
         <a class="btn" href="https://wa.me/?text=${encodeURIComponent('Kamal Jewellers from Sadar Bazar is opening its online boutique. Join the launch list: ' + shareUrl('share'))}" target="_blank" rel="noopener" data-track="waitlist-share">Tell a friend</a>
       </div>
     </div>
-    <p class="board-alt">The shop in Sadar Bazar is open today · <a href="${esc(ask)}" target="_blank" rel="noopener" data-track="board-whatsapp">${opts.piece ? 'Ask about this piece' : 'WhatsApp us'}</a> · <a href="/trade.html#visit">Visit us</a></p>
+    <p class="board-alt">The shop in Sadar Bazar is open today · <a href="${esc(ask)}" target="_blank" rel="noopener" data-track="board-whatsapp">${opts.piece ? 'Ask about this piece' : 'WhatsApp us'}</a> · <a href="/#visit">Visit us</a></p>
   </div>`;
 }
 let cdTimer = 0;

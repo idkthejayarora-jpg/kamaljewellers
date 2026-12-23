@@ -20,7 +20,6 @@ window.KAMAL_DEFAULTS = {
     menu:{
       see:"Jewellery",
       look:"Your look",
-      shops:"For shops",
       visit:"Visit"
     },
     wear:{
@@ -50,13 +49,36 @@ window.KAMAL_DEFAULTS = {
     },
     real:{
       line:"Some of what’s at the shop",
-      all:"See every variety"
+      all:"See every variety",
+      note:"Like something? Come to the shop to buy it. We don’t sell retail online."
     },
     shops:{
       line:"Buying for your shop?",
       text:"Tell us what you stock. We’ll send new designs and rates on WhatsApp.",
       wa:"WhatsApp for rates",
-      go:"How it works"
+      call:"Call us",
+      pick:"What do you stock?",
+      pickSub:"Tick what you sell. We’ll write it into your WhatsApp message.",
+      how:"How it works",
+      steps:[
+        {n:"Tell us what you stock", t:"Sets, earrings, bangles, and roughly how many a month."},
+        {n:"Get designs and rates", t:"We send current designs on WhatsApp, the newest first."},
+        {n:"Order, or come and see", t:"Order on WhatsApp, or pick from the shelves at the shop."}
+      ],
+      // empty: the page leaves these two out until Studio fills them in
+      min:"",
+      send:"",
+      visit:"Or come and pick from the shelves.",
+      cat:"Tap the designs you want rates for. We’ll write them into your WhatsApp message."
+    },
+    // the small window that asks once, and the switch in the header
+    ask:{
+      line:"Who are you buying for?",
+      me:"Retail",
+      meText:"For myself. I’ll come to the shop to buy.",
+      shop:"Wholesale",
+      shopText:"For my shop. I’d like designs and rates.",
+      skip:"Just looking"
     },
     // shown in the catalogue, under the varieties
     names:{
@@ -100,6 +122,7 @@ window.KAMAL_DEFAULTS = {
       ]
     },
     visit:{
+      buy:"For yourself? We sell at the counter only, so come and try it on.",
       line:"Main Road, Sadar Bazar",
       find:"Brown board, right next to American Tourister."
     },
@@ -107,7 +130,7 @@ window.KAMAL_DEFAULTS = {
       line:"Kamal means lotus, which is why there’s one in the logo. The big lotus on this page is a drawing, so please don’t ask for it at the counter."
     }
   },
-  // SEO of /trade.html. The homepage has its own, in brand.google and brand.share.
+  // Google text of the old trade page. Not shown anywhere since December 2026; the homepage has brand.google and brand.share.
   seo:{
     title:"Kamal Jewellers — Bridal, Kundan & Polki Jewellery · Sadar Bazar, Delhi",
     description:"Kamal Jewellers, Sadar Bazar, Delhi. Handcrafted bridal, kundan & polki, statement earrings and the viral pieces breaking the internet — made to bring out your inner radiance."

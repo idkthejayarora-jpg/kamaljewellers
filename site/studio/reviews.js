@@ -1,4 +1,4 @@
-/* Studio. Customer reviews on the trade page. */
+/* Studio. Customer reviews on the homepage. */
 /* ── Reviews ────────────────────────────────────────────────── */
 function renderReviews(){
   const field=$('#reviewField'); field.innerHTML='';

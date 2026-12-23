@@ -9,11 +9,11 @@
 /config.js  /site/shared/config.js  301
 /content-defaults.js  /site/shared/content-defaults.js  301
 /emblem.svg  /site/images/emblem.svg  301
-/festivals.js  /site/trade/festivals.js  301
+/festivals.js  /old/festivals.js  301
 /film.js  /site/home/film.js  301
 /fx.js  /site/trade/fx.js  301
 /home.css  /site/trade/trade.css  301
-/home.js  /site/trade/trade.js  301
+/home.js  /old/trade.js  301
 /icon.svg  /site/images/icon.svg  301
 /logo-3d-600.webp  /site/trade/logo-3d-600.webp  301
 /logo-3d-back-600.webp  /site/trade/logo-3d-back-600.webp  301
@@ -34,3 +34,7 @@
 /admin.html  /old/admin.html  301
 /index-old  /old/index-old.html  301
 /index-old.html  /old/index-old.html  301
+/site/trade/trade.js  /old/trade.js  301
+/site/trade/festivals.js  /old/festivals.js  301
+# a short address to say on the phone
+/wholesale  /trade.html  301

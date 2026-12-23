@@ -27,35 +27,14 @@ function renderDrawer(){
   lg.appendChild(dfield('Board headline (optional, default “Launching soon.”)', L,'title'));
   lg.appendChild(dfield('Board text (optional)', L,'text',true));
   b.appendChild(lg);
-  // Announcement
-  if(!C.announcement) C.announcement={enabled:false,text:'',link:''};
-  let g=el('div','dgroup'); g.appendChild(el('h3',null,'Announcement bar'));
-  const cb=el('div','fld'); const lbl=el('label','cbx'); const box=el('input'); box.type='checkbox'; box.checked=!!C.announcement.enabled;
-  box.addEventListener('change',()=>{ C.announcement.enabled=box.checked; markDirty(); });
-  lbl.appendChild(box); lbl.appendChild(document.createTextNode('Show the bar on the site')); cb.appendChild(lbl); g.appendChild(cb);
-  g.appendChild(dfield('Text', C.announcement,'text'));
-  g.appendChild(dfield('Link when clicked (optional)', C.announcement,'link'));
-  b.appendChild(g);
+  let g;
   // Welcome popup
   if(!C.leadPopup) C.leadPopup={enabled:true,delaySec:1,frequency:'once'};
-  g=el('div','dgroup'); g.appendChild(el('h3',null,'Welcome popup'));
+  g=el('div','dgroup'); g.appendChild(el('h3',null,'Sign-up form in the catalogue'));
   const lp=C.leadPopup;
   const ecb=el('div','fld'); const elbl=el('label','cbx'); const ebox=el('input'); ebox.type='checkbox'; ebox.checked=lp.enabled!==false;
   ebox.addEventListener('change',()=>{ lp.enabled=ebox.checked; markDirty(); });
-  elbl.appendChild(ebox); elbl.appendChild(document.createTextNode('Show the welcome popup')); ecb.appendChild(elbl); g.appendChild(ecb);
-  // delay
-  const df=el('div','fld'); df.appendChild(el('label',null,'Delay before it appears (seconds)'));
-  const din=el('input'); din.type='number'; din.min='0'; din.max='60'; din.step='0.5'; din.value=(lp.delaySec!=null?lp.delaySec:1);
-  din.addEventListener('input',()=>{ lp.delaySec=Math.max(0,Number(din.value)||0); markDirty(); });
-  df.appendChild(din); g.appendChild(df);
-  // frequency
-  const ff=el('div','fld'); ff.appendChild(el('label',null,'How often to show each visitor'));
-  const fsel=el('select');
-  [['once','Once per visitor (recommended)'],['day','Once per day'],['week','Once per week'],['session','Once per browsing session'],['always','Every page load']]
-    .forEach(([v,t])=>{ const o=el('option',null,t); o.value=v; if((lp.frequency||'once')===v) o.selected=true; fsel.appendChild(o); });
-  fsel.addEventListener('change',()=>{ lp.frequency=fsel.value; markDirty(); });
-  ff.appendChild(fsel); g.appendChild(ff);
-  g.appendChild(dfield('Eyebrow (small line at top)', lp,'eyebrow'));
+  elbl.appendChild(ebox); elbl.appendChild(document.createTextNode('Show the form. If its words mention wholesale, only shop owners see it')); ecb.appendChild(elbl); g.appendChild(ecb);
   g.appendChild(dfield('Heading', lp,'heading'));
   g.appendChild(dfield('Intro text', lp,'intro',true));
   g.appendChild(dfield('Button label', lp,'btnLabel'));
@@ -188,13 +167,6 @@ function renderDrawer(){
   g.appendChild(dfield('Google Maps link', C.contact,'mapUrl'));
   g.appendChild(dfield('"See Catalogue" button label', C,'catalogueLabel'));
   g.appendChild(dfield('"See Catalogue" URL (blank = Instagram link)', C,'catalogueUrl'));
-  b.appendChild(g);
-  // SEO
-  if(!C.seo) C.seo={title:'',description:''};
-  g=el('div','dgroup'); g.appendChild(el('h3',null,'Google text for the trade page'));
-  { const n=el('p',null,'Only for /trade.html. The homepage has its own under Google preview.'); n.style.cssText='font-size:.8rem;color:rgba(243,234,215,.6);margin-bottom:.8rem'; g.appendChild(n); }
-  g.appendChild(dfield('Page title', C.seo,'title'));
-  g.appendChild(dfield('Meta description', C.seo,'description',true));
   b.appendChild(g);
   // Private connection settings, separate from public site content.
   g=el('div','dgroup'); g.appendChild(el('h3',null,'Karamkaro lead connection'));

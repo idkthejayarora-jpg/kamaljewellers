@@ -1,7 +1,7 @@
 # Kamal Jewellers
 
-The website of Kamal Jewellers (Sadar Bazar, Delhi): a homepage that sells nothing, a catalogue that learns people's taste,
-trade and shop pages, and a Studio where the owner edits all of it.
+The website of Kamal Jewellers (Sadar Bazar, Delhi): a homepage with a white side for retail and a brown side for wholesale,
+a catalogue that learns people's taste, shop pages, and a Studio where the owner edits all of it.
 
 `main` is the live site. Changes are made on short branches named after an area and merged when they are ready.
 **[docs/DEPLOY.md](docs/DEPLOY.md)** says how, and how everything works.
@@ -10,9 +10,10 @@ trade and shop pages, and a Studio where the owner edits all of it.
 
 | Page | Address | Its code | Notes |
 |---|---|---|---|
-| `index.html` | `/` | `site/home` | [Homepage](site/home/README.md): the 3D lotus and the photo templates |
+| `index.html` | `/` | `site/home` | [Homepage](site/home/README.md): one site with a retail and a wholesale side, and the 3D lotus |
 | `catalogue/index.html` | `/catalogue` | `site/catalogue` | [Catalogue](site/catalogue/README.md): samples, three questions, WhatsApp or Instagram |
-| `trade.html`, `shop.html`, `product.html` | `/trade`, `/shop`, `/product` | `site/trade` | [Trade and shop](site/trade/README.md) |
+| `trade.html` | `/trade`, `/wholesale` | | Opens the wholesale side of the homepage |
+| `shop.html`, `product.html` | `/shop`, `/product` | `site/trade` | [Online shop](site/trade/README.md) |
 | `studio.html` | `/studio` | `site/studio` | [Studio](site/studio/README.md): the owner's editor, one file per section |
 
 | Folder | What's inside |
