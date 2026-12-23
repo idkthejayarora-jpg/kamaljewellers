@@ -116,7 +116,7 @@ if (inStudio) {
   addEventListener('message', e => {
     if (e.origin !== location.origin || !e.data || !e.data.kjBrand) return;
     sent = true; paint(e.data.kjBrand);
-    if (e.data.tone) KJTone.turn(e.data.tone); const q = $('#ask'); if (e.data.at === '#ask') { if (!q.open) q.showModal(); return; } if (e.data.at && q.open) q.close();
+    if (e.data.tone) KJTone.turn(e.data.tone); const q = $('#ask'); if (e.data.at) q.toggleAttribute('open', e.data.at === '#ask'); if (e.data.at === '#ask') return;      // shown, not opened: showModal() would take the cursor out of the field in Studio
     const to = e.data.at && $(e.data.at); if (to) { H.style.scrollBehavior = 'auto'; to.scrollIntoView(); }
   });
   parent.postMessage('kj-ready', location.origin);

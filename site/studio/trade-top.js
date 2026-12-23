@@ -1,12 +1,7 @@
-/* Studio. The sale heading, the address and the footer words. */
-/* ── Render: sale heading, visit, footer ────────────────────────────── */
+/* Studio. The address and the footer words. */
+/* ── Render: visit, footer ────────────────────────────── */
 function renderChrome(){
   $('#yr').textContent=new Date().getFullYear();
-  // Flash sale live heading
-  if(!C.saleHead) C.saleHead={eyebrow:'Limited pieces · While stocks last', title:'Sale now on'};
-  bindText($('#saleEbEd'),    C.saleHead,'eyebrow');
-  bindText($('#saleTitleEd'), C.saleHead,'title');
-
   // Visit (address rendered with <br> → editable as plain text, store back with <br/>)
   const va=$('#visitAddress');
   va.setAttribute('data-ed',''); va.contentEditable='true'; va.spellcheck=false;

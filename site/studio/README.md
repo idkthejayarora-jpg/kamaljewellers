@@ -7,9 +7,8 @@ space: a function in one can be called from another, and `C` (in `core.js`) is a
 |---|---|---|
 | Logging in, loading, **saving**, shared helpers | `core.js`, loads first | `frame.css`, `windows.css` |
 | Homepage lines, Google preview | `homepage.js` | `homepage.css` |
-| Sale heading, address, footer | `trade-top.js` | `frame.css` |
+| Address, footer | `trade-top.js` | `frame.css` |
 | Collections | `collections.js` | `collections.css` |
-| Flash sale | `sale.js` | `sale.css` |
 | Videos | `videos.js` | `homepage.css` |
 | Catalogue: varieties, Instagram pages | `catalogue.js` | `insights.css`, `homepage.css` |
 | Reviews | `reviews.js` | `collections.css` |
