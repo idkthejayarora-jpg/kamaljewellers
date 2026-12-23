@@ -125,7 +125,7 @@ async function enterStudio(){
 
 /* ── Save ───────────────────────────────────────────────────── */
 $('#saveBtn').addEventListener('click', saveContent);
-if(PREVIEW){ $('#saveBtn').disabled=true; $('#saveBtn').textContent='Preview: can’t save'; }
+if(PREVIEW){ $('#saveBtn').disabled=true; $('#saveBtn').textContent='Can’t save'; }
 async function saveContent(){
   if(PREVIEW){ toast('This is a preview. Nothing is saved here.'); return; }
   const btn=$('#saveBtn'); btn.disabled=true; $('#state').textContent='Saving…';
