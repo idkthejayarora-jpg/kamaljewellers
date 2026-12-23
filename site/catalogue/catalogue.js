@@ -129,7 +129,7 @@ $('#again').addEventListener('click', () => { picks = []; said = {}; been = []; 
 /* ---------- moving between the screens ---------- */
 let homeY = 0, homeId = '', last = '', screen = 'types', started = false; const title = document.title;
 function bars() { const flow = screen !== 'types'; document.body.classList.toggle('flow', flow); $('#go').hidden = !(screen === 'type' || (screen === 'types' && picks.length)); }
-function put(name, head) { const was = screen, first = !started; started = true; screen = name; ['types', 'type', 'tell', 'done'].forEach(s => { $('#' + s).hidden = s !== name; }); ['extra', 'post'].forEach(s => { $('#' + s).dataset.off = name !== 'types'; }); bars(); if (head && (was !== name || name === 'tell' || name === 'type') && !first) { scrollTo(0, 0); $(head).focus({ preventScroll: true }); } }
+function put(name, head) { const was = screen, first = !started; started = true; screen = name; ['types', 'type', 'tell', 'done'].forEach(s => { $('#' + s).hidden = s !== name; }); ['names', 'extra', 'post'].forEach(s => { $('#' + s).dataset.off = name !== 'types'; }); bars(); if (head && (was !== name || name === 'tell' || name === 'type') && !first) { scrollTo(0, 0); $(head).focus({ preventScroll: true }); } }
 function route() {
   const [a, b] = location.hash.slice(1).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } }), t = all.find(x => x.id === a && x.here);
   if (screen === 'types' && a) homeY = scrollY;
@@ -167,7 +167,13 @@ form($('#leadF'), $('#newsNote'), (f, phone) => ({ interest: 'Welcome popup · '
 
 /* ---------- start ---------- */
 const OLD = 'Pick a type to see the designs. Save the ones you like and send them to us together.';      // an earlier default, which a save in Studio may have kept
+['jhumka', 'kundan', 'meenakari', 'polki', 'chandbali', 'haathphool', 'tikka'].forEach((k, i) => $$('#dl > div')[i].insertAdjacentHTML('afterbegin', window.KJArt.draw(k)));
+function names(B) {      // an empty name hides its row, as it did on the homepage
+  $$('#names [data-t]').forEach(e => { const v = e.dataset.t.split('.').reduce((o, k) => (o == null ? o : o[k]), B); if (typeof v !== 'string') return; e.textContent = v; e.hidden = !v.trim(); });
+  $$('#dl > div').forEach(r => { r.hidden = $('dt', r).hidden; });
+}
 function fill() {
+  if (C.brand) names(C.brand);
   const k = C.contact || {}, L = C.linkTree || {}, open = !!(C.launch && C.launch.shopOpen === true); number = String(k.whatsapp || k.phone1 || number).replace(/\D/g, '') || number; samples = Math.min(12, Math.max(2, Math.round(+L.samples) || 6));
   $('#wa').href = ask('Hi Kamal Jewellers, I have an enquiry.'); if (k.phone1) $('#call').href = 'tel:' + k.phone1.replace(/[^0-9+]/g, ''); if (web(k.mapUrl)) $('#map').href = web(k.mapUrl);
   if ((L.title || '').trim()) $('#h1').textContent = L.title.trim(); if ((L.sub || '').trim() && L.sub.trim() !== OLD) $('#sub').textContent = L.sub.trim();

@@ -193,10 +193,18 @@ let queued = 0; const soon = () => { if (!queued) queued = requestAnimationFrame
 let later = 0; const minis = () => { clearTimeout(later); later = setTimeout(() => { if (photo) $$('#kinds canvas').forEach((c, k) => { const g = c.getContext('2d'), s = c.width / W; g.setTransform(s, 0, 0, s, 0, 0); g.clearRect(0, 0, W, 1350); compose(g, k, 1350, false, build(k, 1350, s), rimOf(k, lensAt(k, 1350, false), s * 2)); }); }, 180); };
 const all = () => { soon(); minis(); };
 
-// until they add a photo: the jhumka from the page, so each template can be judged
-const bell = new Image();
+// until they add a photo: one of the shop's own, or the drawn jhumka, so each template can be judged
+const bell = new Image(); let near = false, tries = [], shown = false;
+async function example(list) {
+  if (list) tries = list; if (!near || shown || !tries.length) return; shown = true;
+  for (const u of tries) {      // the first one large enough to print
+    const im = new Image(); im.src = u; try { await im.decode(); } catch (e) { continue; } if (im.naturalWidth < 900 || mine) continue;
+    const c = canvas(im.naturalWidth, im.naturalHeight); c.getContext('2d').drawImage(im, 0, 0); photo = c; cy = .5; spot = { x: .5, y: .62 }; layers = {}; all(); return;
+  }
+  shown = false;
+}
 function sample() {
-  if (mine || !bell.width) return; const c = canvas(1200, 1600), g = c.getContext('2d'), l = g.createRadialGradient(600, 620, 80, 600, 800, 1100); l.addColorStop(0, '#FFFDFA'); l.addColorStop(.55, '#F3DDD2'); l.addColorStop(1, '#DDB49C'); g.fillStyle = l; g.fillRect(0, 0, 1200, 1600);
+  if (mine || shown || !bell.width) return; const c = canvas(1200, 1600), g = c.getContext('2d'), l = g.createRadialGradient(600, 620, 80, 600, 800, 1100); l.addColorStop(0, '#FFFDFA'); l.addColorStop(.55, '#F3DDD2'); l.addColorStop(1, '#DDB49C'); g.fillStyle = l; g.fillRect(0, 0, 1200, 1600);
   const h = 1180; g.drawImage(bell, 600 - h * bell.width / bell.height / 2, 210, h * bell.width / bell.height, h); photo = c; spot = { x: .5, y: .5 }; all();
 }
 async function load(file) {
@@ -276,8 +284,8 @@ $('#share').addEventListener('click', async () => {
 
 /* ---------- start when the section is near: nobody pays for it who never gets there ---------- */
 new IntersectionObserver(([e], io) => {
-  if (!e.isIntersecting) return; io.disconnect(); flower.onload = all; bell.onload = sample; bell.src = sheet.dataset.sample; flower.src = sheet.dataset.flower;
+  if (!e.isIntersecting) return; io.disconnect(); near = true; example(); flower.onload = all; bell.onload = sample; bell.src = sheet.dataset.sample; flower.src = sheet.dataset.flower;
   Promise.all([document.fonts.load('40px "Rozha One"'), document.fonts.load('500 29px "Anek Latin"')]).then(() => { layers = {}; all(); }, () => {});
 }, { rootMargin: '120% 0px' }).observe(sheet);
-window.KJLook = { refresh() { layers = {}; all(); } };
+window.KJLook = { refresh() { layers = {}; all(); }, example }; dispatchEvent(new Event('kj-look'));
 })();

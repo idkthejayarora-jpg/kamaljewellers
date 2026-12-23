@@ -1,8 +1,9 @@
-// The homepage's lines: index.html and content-defaults.js say the same thing, and Studio has a field for every slot.
+// The homepage's lines (and the names in the catalogue): the pages and content-defaults.js say the same thing, and
+// Studio has a field for every slot.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 const read = f => readFile(new URL(f, import.meta.url), 'utf8');
-const [page, defaults, studio] = await Promise.all(['../index.html', '../site/shared/content-defaults.js', '../site/studio/homepage.js'].map(read));
+const [home, catalogue, defaults, studio] = await Promise.all(['../index.html', '../catalogue/index.html', '../site/shared/content-defaults.js', '../site/studio/homepage.js'].map(read)), page = home + catalogue;
 const window = {}; new Function('window', defaults)(window);
 const brand = window.KAMAL_DEFAULTS.brand, at = path => path.split('.').reduce((v, k) => (v == null ? v : v[k]), brand);
 
@@ -12,7 +13,7 @@ for (const [, tag, a, path, b, text] of page.matchAll(/<(\w+)([^>]*?) data-t="([
   slots.set(path, attr ? (a + b).match(new RegExp(`${attr}="([^"]*)"`))[1] : text);
 }
 assert.ok(slots.size > 50, 'slots found: ' + slots.size);
-for (const [path, text] of slots) assert.equal(at(path), text, path + ' differs between index.html and content-defaults.js');
+for (const [path, text] of slots) assert.equal(at(path), text, path + ' differs between the page and content-defaults.js');
 
 const paths = [];
 (function walk(o, p) { for (const k in o) { const q = p ? p + '.' + k : k; if (typeof o[k] === 'string') paths.push(q); else walk(o[k], q); } })(brand, '');
