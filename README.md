@@ -20,6 +20,7 @@ trade and shop pages, and a Studio where the owner edits all of it.
 | `site/shared` | [Code more than one page uses](site/shared/README.md). A change here can touch every page |
 | `site/images` | The logo in its forms, and the shop photo |
 | `worker` | [The Cloudflare Worker](worker/README.md): saving, leads, photos, stats, taste. **Deployed by hand** |
+| `functions` | Lets a branch's preview show the saved words and photos, read-only. Does nothing on the live site |
 | `tests` | `node --test "tests/*.test.*"` runs them all |
 | `tools` | `python3 tools/stamp.py`, after any change under `site/` |
 | `docs` | How to deploy, and how leads reach Karamkaro |
