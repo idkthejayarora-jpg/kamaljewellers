@@ -118,18 +118,24 @@ stack is Cloudflare Workers + D1 + KV + R2, all on free tiers.
 
 ## The brand site (homepage)
 
-`/` is a publicity site that leads somewhere. Six parts, in this order: the lotus opening, real jewellery, why trust us,
-the photo templates, for shops, visit. Each visitor has one way on: customers to `/catalogue`, shop owners to WhatsApp or the
-wholesale part of `/trade`, people nearby to directions. On phones a bar at the bottom (jewellery, WhatsApp, directions) appears
-once the first screen's buttons are gone. The copy is English only, in lines a person would actually say. No prices, bag, popup
-or lead form. What people tap here shows in Studio → Stats as "… (homepage)".
+One website with two sides. **Retail** is white and gold: the lotus, real jewellery, why trust us, the photo templates, visit. It
+says plainly that retail is sold only at the shop. **Wholesale** is brown and gold, lotus included: a list where shop owners
+tick what they stock (written into the WhatsApp message), how it works, videos, visit. No prices, bag or form on either.
+
+**Which side:** a small window asks once (`#ask`), the answer is kept on that phone, and the switch in the header changes it. The
+colours are in `site/shared/tone.css`, the behaviour in `site/shared/tone.js`, for the homepage and the catalogue alike. In a page,
+`data-only="retail"` or `data-only="wholesale"` shows something on one side only. A link can choose:
+`kamaljewellers.shop/wholesale` (or `/trade`, or `/?for=wholesale`) opens the brown side without asking. Stats shows how many
+chose each. Somebody who has JavaScript off sees the retail side.
+
+The copy is English only, in lines a person would actually say. What people tap here shows in Stats as "… (homepage)".
 
 | File | What it is |
 |---|---|
 | `index.html`, `site/home/brand.css`, `site/home/brand.js` | the page, its look, its behaviour (words, scroll) |
 | `site/home/look.js` | the photo templates: Heritage, Minimal, Designer (all drawn on the visitor's own device, nothing is uploaded) |
 | `site/home/film/scene.js` → `site/home/film.js` | the 3D locker wall and lotus (three.js), and the jhumka the stills are made from |
-| `site/home/film/*.webp`, `site/home/film/share.jpg` | stills: first paint, no-GPU fallback, poster art, link preview |
+| `site/home/film/*.webp`, `site/home/film/share*.jpg` | stills (`-shop` are the brown ones): first paint, no-GPU fallback, poster art, link preview |
 
 **Colours:** pearl white, porcelain, champagne and gold, as tokens at the top of `site/home/brand.css` (`--foil` is the gold
 used on large type). 
@@ -155,11 +161,11 @@ match the route and work the same as before.
 |---|---|
 | Six varieties and their photos | The first six in Catalogue that have photos (Karamkaro's newest first, when connected). Drawings until they load |
 | The photo in the example template | A bridal photo from the catalogue, or the first one at least 900 px wide |
-| Photo beside the words, and behind "for shops" | The second and the last photo in Storefront. The first is the shopfront in Visit |
+| Photo beside the words, and on the wholesale side | The second and the last photo in Storefront. The first is the shopfront in Visit |
 | Reviews | Reviews. The three samples the site came with are **not** shown (`SAMPLE` in `brand.js`), even with a name added |
 | Address, hours, phones, WhatsApp, Instagram, map | Settings and Storefront |
 
-Trade page top, announcement, festivals, videos, welcome popup, sale and launch settings act on `/trade.html` only. The names of
+The videos on the wholesale side come from Videos, or from Karamkaro's newest posts. The names of
 jewellery types are edited with the homepage lines but shown in the catalogue.
 
 **Rebuilding the 3D:** `cd site/trade/logo3d && npm install && cd ../../../..`, then `node site/home/film/build.mjs && node site/home/film/stills.mjs`
@@ -201,13 +207,19 @@ answers (who for, occasion, when) → WhatsApp with the message written, or that
   `/api/taste`, which **needs the Worker deployed**. The notes themselves are kept from the day the page goes live. A design is only
   ranked once 20 people have been shown it. `node tests/taste.test.mjs` checks the counting.
 - **Addresses:** `/catalogue/#bridal` opens a variety, `/catalogue/#bridal/KJ-ABC123` one design. Both can be shared.
-- **The welcome popup** is a form at the bottom of this page. Its delay and frequency settings only act on `/trade.html`.
+- **The sign-up form** at the bottom shows on both sides, unless its words mention wholesale: then only shop owners see it.
+- **Two sides:** retail visitors answer two or three questions and are sent to the shop (directions first), WhatsApp or Instagram. Shop owners
+  skip the questions: their picks go straight into a WhatsApp message asking for rates.
 - **Accessibility:** every target is at least 44 px, every button has words, it works with a keyboard and with text at 200%.
   Keep it that way: check changes with axe.
 
 ---
 
-## The trade and shop pages (black & gold, Dec 2026)
+## The shop pages (black & gold, Dec 2026)
+
+**The trade page is gone** (it is `old/trade-old.html`). Wholesale is the brown side of the homepage, and `trade.html` only sends people
+there, with its own title and picture for WhatsApp. What follows still describes `/shop` and `/product`, and the old trade page where it
+mentions the hero, festivals or the medallion.
 
 Pitch black, liquid gold and glass. The gold is a light champagne gold (`--g1`…`--g5`,
 `--liquid`, `--satin` in `site/trade/trade.css`; the medallion's own golds are at the top of
@@ -220,7 +232,7 @@ fill light instead of recolouring the site.
 
 | Page | Files |
 |---|---|
-| Trade page `/trade.html` (the homepage until Dec 2026) | `trade.html`, `site/trade/trade.js` |
+| `/trade.html` | sends to the wholesale side of the homepage; the old page is in `old/` |
 | Sale listing `/shop.html` (filters, sort) | `shop.html` |
 | Sale product page `/product.html?id=…` | `product.html` |
 | Studio / Admin | `studio.html`, `old/admin.html` (still use `site/studio/site.css`) |
@@ -231,7 +243,7 @@ Every public page loads `site/trade/trade.css` (the design system), `site/trade/
 **The hero:** Studio's announcement (a pill, only when one is switched on) → a kicker line
 (the festival and its date, or the address) → the title in two voices, JEWELLERY FOR in spaced
 Bodoni capitals and the occasion in gold script → a small ornament → the line about the
-pieces → buttons. Festivals fill the kicker, the occasion and the line from `site/trade/festivals.js`; a
+pieces → buttons. Festivals fill the kicker, the occasion and the line from `old/festivals.js`; a
 long occasion (Guru Nanak Jayanti) shrinks to fit its column rather than wrapping. Beneath it,
 the trust row: the shop, online, today's hours, the address, each with a label.
 

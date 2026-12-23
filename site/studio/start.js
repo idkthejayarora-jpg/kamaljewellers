@@ -19,7 +19,7 @@ function railSpy(){
 addEventListener('scroll',()=>{ if(!spyRaf) spyRaf=requestAnimationFrame(railSpy); },{passive:true});
 
 /* ── Boot ───────────────────────────────────────────────────── */
-function renderAll(){ renderHomeEditor(); renderChrome(); renderGrid(); renderReviews(); renderSale(); renderVideoEditor(); renderCatBoxEditor(); renderLinkTree(); renderStore(); renderMotionEditor(); applyTileStyle(C); }
+function renderAll(){ renderHomeEditor(); renderChrome(); renderGrid(); renderReviews(); renderSale(); renderVideoEditor(); renderLinkTree(); renderStore(); renderMotionEditor(); applyTileStyle(C); }
 function tokenExpired(token){
   try{
     const p=JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));

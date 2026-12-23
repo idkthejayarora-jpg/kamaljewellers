@@ -20,7 +20,7 @@ const paths = [];
 assert.deepEqual(paths.filter(p => !slots.has(p)), [], 'lines Studio can edit but the page never shows');
 for (const p of paths.filter(p => !/\d/.test(p))) {
   const [group, key] = p.split('.');
-  assert.ok(studio.includes(`B.${group},'${key}'`), 'no Studio field for ' + p);
+  assert.ok(studio.includes(`B.${group},'${key}'`) || (group === 'shops' && new RegExp(`W\\('[^']*','${key}'`).test(studio)), 'no Studio field for ' + p);
 }
 
 // the Worker: whatever goes wrong, the homepage still goes out

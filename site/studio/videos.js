@@ -1,4 +1,4 @@
-/* Studio. Videos and the catalogue box on the trade page. */
+/* Studio. The videos on the wholesale side of the homepage. */
 $('#jumpVideoBtn').addEventListener('click',()=>{
   document.getElementById('videoEdit').scrollIntoView({behavior:'smooth',block:'start'});
 });
@@ -12,7 +12,6 @@ function renderVideoEditor(){
   on.checked = v.enabled!==false;
   on.onchange=()=>{ v.enabled=on.checked; markDirty(); };
 
-  bindInput('vsEyebrow', v,'eyebrow');
   bindInput('vsTitle',   v,'title');
   bindInput('vsYtUrl',   v,'youtubeUrl', updateYtNote);
   bindInput('vsYtCap',   v,'youtubeCaption');
@@ -62,14 +61,4 @@ function renderReelThumb(){
     if(ev.target.closest('.vs-thumb-x')) return;
     pickImageFor(url=>{ v.reelThumb=url; markDirty(); renderReelThumb(); }, 'videos', 0.5625);
   };
-}
-function renderCatBoxEditor(){
-  if(!$('#catBoxEdit')) return;
-  if(!C.catalogueBox) C.catalogueBox={};
-  const cb=C.catalogueBox;
-  bindInput('cbEyebrow', cb,'eyebrow');
-  bindInput('cbTitle',   cb,'title');
-  bindInput('cbText',    cb,'text');
-  bindInput('cbCta',     cb,'cta');
-  bindInput('cbUrl',     cb,'url');
 }

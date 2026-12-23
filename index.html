@@ -22,13 +22,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Anek+Latin:wght@400..700&display=swap" rel="stylesheet" />
 <script>window.__kc=fetch('/api/content?_='+Date.now()).then(function(r){return r.ok?r.json():null}).catch(function(){return null});</script>
-<link rel="stylesheet" href="site/home/brand.css?v=1e010bec7f" />
+<script>try{var f=/[?&]for=(wholesale|retail)/.exec(location.search);if((f?f[1]:localStorage.getItem('kj_for'))==='wholesale')document.documentElement.dataset.for='wholesale'}catch(e){}</script>
+<link rel="stylesheet" href="site/shared/tone.css?v=4578b6f026" />
+<link rel="stylesheet" href="site/home/brand.css?v=f107bff4f6" />
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <!-- The logo: lotus and KJ, traced from logo.png (500 px square), each piece lit from left to right as it is there. -->
-  <defs><linearGradient id="au"><stop offset="0" stop-color="#8A5916"/><stop offset=".55" stop-color="#B8822E"/><stop offset="1" stop-color="#DDAA52"/></linearGradient></defs>
+  <defs><linearGradient id="au"><stop offset="0" style="stop-color:var(--f3)"/><stop offset=".55" style="stop-color:var(--f2)"/><stop offset="1" style="stop-color:var(--f4)"/></linearGradient></defs>
   <symbol id="logo" viewBox="138 106 222 301">
     <path d="M216.9 250.6c-1.1-.2-2.7-.5-3.5-.6c-.8-.1-2-.3-2.7-.5c-.7-.2-1.6-.4-2-.4c-3.8-.6-11.8-2.7-14.5-3.8c-.4-.1-2.1-.8-3.6-1.4c-3-1.2-5.5-2.3-7.3-3.4c-.6-.3-2-1.1-3.1-1.8c-4.6-2.8-10.4-8.1-13.5-12.6c-2.8-3.9-3.5-5.2-5.9-11.3c-2.5-6-3.5-13.7-3.5-25c0-8.6 .3-13.8 2.2-32.6c1.6-14.9 .1-24.1-4.6-28.9c-2.5-2.5-2.5-2.7 .3-3c5.7-.6 14.2 .4 19 2.2c7.3 2.8 12 5.3 12.5 6.5c.4 1.3-.2 7.2-1.6 16.4c-.3 1.6-.6 3.4-1.5 7.4c-.7 3.2-2.3 12.6-3.2 18.5c-.2 1.6-.6 4.2-.8 5.6c-1.3 8.3-1.4 22.1-.1 26.9c.2 .7 .3 1.6 .4 2c.2 1.2 1.1 4.6 1.6 6.4c4.9 14.9 16.8 25.6 35.3 31.5c4.7 1.6 4.9 1.6 4.9 1.9c0 .5-1.9 .5-4.8 0z"/>
     <path d="M276.2 250.9c-.8-.4-.4-.6 4.1-2c24.5-7.8 36.9-22.9 38.5-46.7c.6-7.5-.4-20.5-2.1-29.2c-1.3-6.9-1.4-7.4-1.7-9.1c-.2-.9-.6-3.4-1-5.6c-.4-2.1-.8-4.7-1-5.8c-.2-1.1-.5-2.7-.7-3.6c-.1-.9-.3-1.9-.3-2.2c0-.2-.2-1.4-.4-2.5c-.6-2.7-1-9-.8-10c.4-1.3 4.2-3.4 11.4-6.2c5.1-2.1 10.6-3 17.4-2.8c5.5 .1 6 .4 3.8 2.4c-6 5.4-7.4 16.1-4.8 36.1c.1 1 .3 2.9 .4 4.1c.1 1.1 .3 3.1 .5 4.3c1.2 8.4 1.3 27.3 .1 31.7c-.2 .5-.4 1.6-.5 2.4c-.6 3.5-2.6 9.9-3.7 12.2c-1.8 3.6-3.9 7.1-5.1 8.6c-4.4 5.5-9 9.5-14.3 12.5c-.9 .5-1.8 1-2 1.2c-1.3 .9-5.8 2.9-9.8 4.3c-.6 .2-1.2 .4-1.3 .5c-.5 .4-7 2.2-11.1 3c-1.4 .3-3.4 .7-4.4 .9c-1 .3-2.4 .5-3.2 .6c-.7 .1-2.1 .3-3 .5c-1.8 .4-4.6 .6-5 .4z"/>
@@ -42,10 +44,11 @@
   </symbol>
 </svg>
 
-<a class="skip" href="#real">Skip the film</a>
+<a class="skip" href="#after">Skip the film</a>
 <header class="nav" id="nav">
   <a class="mark" href="#top" aria-label="Kamal Jewellers, back to top"><svg aria-hidden="true" style="fill:url(#au)"><use href="#logo"/></svg><b>Kamal Jewellers</b></a>
-  <nav aria-label="Main"><a href="/catalogue" data-tap="Jewellery in the menu" data-t="menu.see">Jewellery</a><a href="#poster" data-t="menu.look">Your look</a><a href="#shops" data-t="menu.shops">For shops</a><a href="#visit" data-t="menu.visit">Visit</a></nav>
+  <nav aria-label="Main"><a href="/catalogue" data-tap="Jewellery in the menu" data-t="menu.see">Jewellery</a><a href="#poster" data-only="retail" data-t="menu.look">Your look</a><a href="#how" data-only="wholesale" data-t="shops.how">How it works</a><a href="#visit" data-t="menu.visit">Visit</a></nav>
+  <div class="side" role="group" aria-label="Who you are buying for"><button type="button" data-to="retail" aria-pressed="true" data-t="ask.me">Retail</button><button type="button" data-to="wholesale" aria-pressed="false" data-t="ask.shop">Wholesale</button></div>
 </header>
 
 <main id="top">
@@ -54,23 +57,30 @@
 <section class="film" id="film" data-ink="dark">
   <div class="stage">
     <div class="wall">
-      <picture><source media="(max-aspect-ratio: 17/20)" srcset="site/home/film/wall-tall.webp?v=41be903bf4" /><img src="site/home/film/wall.webp?v=06f6ff286a" alt="A wall of bank lockers. Number 132 stands open, and a jewelled lotus is opening inside it." width="1930" height="1085" fetchpriority="high" /></picture>
+      <picture data-only="retail"><source media="(max-aspect-ratio: 17/20)" srcset="site/home/film/wall-tall.webp?v=41be903bf4" /><img src="site/home/film/wall.webp?v=06f6ff286a" alt="A wall of bank lockers. Number 132 stands open, and a jewelled lotus is opening inside it." width="1930" height="1085" fetchpriority="high" /></picture>
+      <picture data-only="wholesale"><source media="(max-aspect-ratio: 17/20)" srcset="site/home/film/wall-tall-shop.webp?v=03417be451" /><img src="site/home/film/wall-shop.webp?v=b9ab930a8e" alt="A wall of brown and gold bank lockers. Number 132 stands open, and a jewelled lotus is opening inside it." width="1930" height="1085" loading="lazy" /></picture>
     </div>
     <p class="wear" id="wear" data-t="wear.line">Wear this one.</p>
-    <img class="bloom" src="site/home/film/bloom.webp?v=0ebca6dd50" alt="" width="1440" height="1109" loading="lazy" />
+    <img class="bloom" data-only="retail" src="site/home/film/bloom.webp?v=0ebca6dd50" alt="" width="1440" height="1109" loading="lazy" />
+    <img class="bloom" data-only="wholesale" src="site/home/film/bloom-shop.webp?v=0ad3eacf86" alt="" width="1440" height="1109" loading="lazy" />
     <canvas id="cam" aria-hidden="true"></canvas>
     <div class="say" id="say">
-      <h1 data-t="open.line">The bank
+      <h1 data-only="retail" data-t="open.line">The bank
 has enough
 jewellery.</h1>
-      <p data-t="open.sub">Kamal Jewellers. Artificial jewellery from Sadar Bazar, Delhi.</p>
-      <div class="acts"><a class="b" href="/catalogue" data-tap="See the jewellery" data-t="open.see">See the jewellery</a><a class="b line" href="#visit" data-t="open.visit">Visit the shop</a></div>
+      <p data-only="retail" data-t="open.sub">Kamal Jewellers. Artificial jewellery from Sadar Bazar, Delhi.</p>
+      <h1 data-only="wholesale" data-t="shops.line">Buying for your shop?</h1>
+      <p data-only="wholesale" data-t="shops.text">Tell us what you stock. We’ll send new designs and rates on WhatsApp.</p>
+      <div class="acts" data-only="wholesale"><a class="b" data-wa href="https://wa.me/917428526559" target="_blank" rel="noopener" data-tap="WhatsApp for rates" data-t="shops.wa">WhatsApp for rates</a><a class="b line" data-tel href="tel:+919811907365" data-tap="Call, wholesale" data-t="shops.call">Call us</a></div>
+      <div class="acts" data-only="retail"><a class="b" href="/catalogue" data-tap="See the jewellery" data-t="open.see">See the jewellery</a><a class="b line" href="#visit" data-t="open.visit">Visit the shop</a></div>
     </div>
   </div>
 </section>
 
-<!-- Real pieces: the first six varieties in Studio → Catalogue, with their photos. Each opens its samples. No prices. -->
-<section class="real" id="real" data-ink="dark">
+<div id="after"></div>
+
+<!-- RETAIL. Real pieces: the first six varieties in Studio → Catalogue, with their photos. Each opens its samples. No prices. -->
+<section class="real next" id="real" data-only="retail" data-ink="dark">
   <h2 data-t="real.line">Some of what’s at the shop</h2>
   <ul class="tiles" id="tiles">
     <li><a href="/catalogue/#jhumka"><span class="ph"></span><b>Jhumka</b></a></li>
@@ -80,11 +90,11 @@ jewellery.</h1>
     <li><a href="/catalogue/#chandbali"><span class="ph"></span><b>Chandbali</b></a></li>
     <li><a href="/catalogue/#maang-tikka"><span class="ph"></span><b>Maang tikka</b></a></li>
   </ul>
-  <p class="all"><a class="b line" href="/catalogue" data-tap="See every variety" data-t="real.all">See every variety</a></p>
+  <div class="all"><a class="b line" href="/catalogue" data-tap="See every variety" data-t="real.all">See every variety</a><p data-t="real.note">Like something? Come to the shop to buy it. We don’t sell retail online.</p></div>
 </section>
 
 <!-- Why trust us: the shop's own words, a photo from inside, and what customers wrote (Studio → Reviews). -->
-<section class="yes" id="yes" data-ink="dark">
+<section class="yes" id="yes" data-only="retail" data-ink="dark">
   <div>
     <h2 data-t="yes.line">Yes, it’s artificial.</h2>
     <p data-t="yes.p1">Someone at the wedding will ask if it’s real. Say it’s from Sadar. The next question will be which shop.</p>
@@ -95,7 +105,7 @@ jewellery.</h1>
 </section>
 
 <!-- The photo templates: look.js. -->
-<section class="poster" id="poster" data-ink="dark">
+<section class="poster" id="poster" data-only="retail" data-ink="dark">
   <div class="frame"><canvas id="sheet" width="1080" height="1350" tabindex="0" role="img" aria-label="Your picture in the template. Arrow keys move the photo. Press M to move the close-up or the words instead." data-sample="site/home/film/jhumka.webp?v=64f26752c0" data-flower="site/home/film/bloom.webp?v=0ebca6dd50"></canvas></div>
   <form id="maker">
     <h2 data-t="look.line">Now show yours.</h2>
@@ -137,18 +147,34 @@ jewellery.</h1>
   </form>
 </section>
 
-<section class="shops" id="shops" data-ink="light">
-  <img id="stock" alt="" loading="lazy" hidden />
+<!-- WHOLESALE. What they stock: ticking a variety writes it into every WhatsApp message on this side. -->
+<section class="pick next" id="pick" data-only="wholesale" data-ink="dark">
+  <header><h2 data-t="shops.pick">What do you stock?</h2><p data-t="shops.pickSub">Tick what you sell. We’ll write it into your WhatsApp message.</p></header>
+  <ul id="stockList"></ul>
+  <p class="send"><a class="b" data-wa href="https://wa.me/917428526559" target="_blank" rel="noopener" data-tap="WhatsApp with their list" data-t="shops.wa">WhatsApp for rates</a><span id="ticked" role="status"></span></p>
+</section>
+
+<section class="how" id="how" data-only="wholesale" data-ink="dark">
+  <img id="stock" alt="Shelves and glass counters full of jewellery boxes inside the shop" loading="lazy" hidden />
   <div>
-    <h2 data-t="shops.line">Buying for your shop?</h2>
-    <p data-t="shops.text">Tell us what you stock. We’ll send new designs and rates on WhatsApp.</p>
-    <div class="acts"><a class="b" id="shopWa" href="https://wa.me/917428526559" target="_blank" rel="noopener" data-t="shops.wa">WhatsApp for rates</a><a class="b line" href="trade.html#wholesale" data-tap="Wholesale page" data-t="shops.go">How it works</a></div>
+    <h2 data-t="shops.how">How it works</h2>
+    <ol>
+      <li><b data-t="shops.steps.0.n">Tell us what you stock</b><span data-t="shops.steps.0.t">Sets, earrings, bangles, and roughly how many a month.</span></li>
+      <li><b data-t="shops.steps.1.n">Get designs and rates</b><span data-t="shops.steps.1.t">We send current designs on WhatsApp, the newest first.</span></li>
+      <li><b data-t="shops.steps.2.n">Order, or come and see</b><span data-t="shops.steps.2.t">Order on WhatsApp, or pick from the shelves at the shop.</span></li>
+    </ol>
+    <dl class="terms"><div hidden><dt>Minimum order</dt><dd data-t="shops.min"></dd></div><div hidden><dt>Delivery</dt><dd data-t="shops.send"></dd></div></dl>
   </div>
 </section>
+
+<!-- Studio → Videos, or Karamkaro's newest posts. -->
+<section class="reel" id="reel" data-only="wholesale" data-ink="dark" hidden><h2 id="reelH">Latest from the shop</h2><div id="reels"></div></section>
 
 <section class="visit" id="visit" data-ink="dark">
   <figure><img id="front" src="site/images/storefront.jpg?v=c17b236646" alt="The Kamal Jewellers shopfront on Main Road, Sadar Bazar" width="740" height="1400" loading="lazy" /></figure>
   <div>
+    <p class="only" data-only="retail" data-t="visit.buy">For yourself? We sell at the counter only, so come and try it on.</p>
+    <p class="only" data-only="wholesale" data-t="shops.visit">Or come and pick from the shelves.</p>
     <h2><b>132</b> <span data-t="visit.line">Main Road, Sadar Bazar</span></h2>
     <p class="find" data-t="visit.find">Brown board, right next to American Tourister.</p>
     <p class="live" id="live" hidden></p>
@@ -158,7 +184,7 @@ jewellery.</h1>
       <div><dt data-t="small.call">Call</dt><dd id="tel"><a href="tel:+919811907365">+91 98119 07365</a><a href="tel:+919999925670">+91 99999 25670</a></dd></div>
       <div><dt data-t="small.follow">Follow</dt><dd><a id="insta" href="https://www.instagram.com/jewellery_by_kamal" target="_blank" rel="noopener">@jewellery_by_kamal</a></dd></div>
     </dl>
-    <p class="acts"><a class="b" id="map" href="https://www.google.com/maps/search/Kamal+Jewellers+Sadar+Bazar+Delhi" target="_blank" rel="noopener" data-t="small.map">Get directions</a><a class="b line" id="wa" href="https://wa.me/917428526559" target="_blank" rel="noopener" data-t="small.wa">WhatsApp</a></p>
+    <p class="acts"><a class="b" id="map" href="https://www.google.com/maps/search/Kamal+Jewellers+Sadar+Bazar+Delhi" target="_blank" rel="noopener" data-t="small.map">Get directions</a><a class="b line" id="wa" data-wa href="https://wa.me/917428526559" target="_blank" rel="noopener" data-t="small.wa">WhatsApp</a></p>
   </div>
 </section>
 
@@ -166,23 +192,38 @@ jewellery.</h1>
 
 <footer data-ink="dark">
   <p class="big"><img src="site/images/emblem.svg?v=88d05913d0" alt="" width="500" height="500" loading="lazy" /><span>Kamal</span></p>
-  <div><p>© <span id="yr">2026</span> Kamal Jewellers, Sadar Bazar, Delhi</p><p><a href="trade.html#wholesale" data-t="small.trade">For shops and wholesale</a><a href="/catalogue" data-t="small.catalogue">Catalogue</a></p></div>
+  <div><p>© <span id="yr">2026</span> Kamal Jewellers, Sadar Bazar, Delhi</p><p><a href="/?for=wholesale" data-to="wholesale" data-only="retail" data-t="small.trade">For shops and wholesale</a><a href="/catalogue" data-t="small.catalogue">Catalogue</a></p></div>
   <p class="small" data-t="foot.line">Kamal means lotus, which is why there’s one in the logo. The big lotus on this page is a drawing, so please don’t ask for it at the counter.</p>
 </footer>
 
 <!-- On a phone, the three ways on are always within reach. It waits until the buttons on the first screen are gone. -->
 <nav class="bar" id="bar" aria-label="Quick links">
   <a href="/catalogue" data-tap="Jewellery in the bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l4 5.5L12 21 3 9.5zM3 9.5h18M9 9.5L12 21l3-11.5L12 4z"/></svg><span data-t="menu.see">Jewellery</span></a>
-  <a id="barWa" href="https://wa.me/917428526559" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.5 7.5L3.5 21l1.6-4.8A8.5 8.5 0 1 1 21 12z"/></svg><span data-t="small.wa">WhatsApp</span></a>
   <a id="barMap" href="https://www.google.com/maps/search/Kamal+Jewellers+Sadar+Bazar+Delhi" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s7-6.6 7-11.5a7 7 0 1 0-14 0c0 4.9 7 11.5 7 11.5z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-t="small.go">Directions</span></a>
+  <a id="barWa" data-wa href="https://wa.me/917428526559" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.5 7.5L3.5 21l1.6-4.8A8.5 8.5 0 1 1 21 12z"/></svg><span data-t="small.wa">WhatsApp</span></a>
 </nav>
+
+
+<!-- Asked once: retail or wholesale (site/shared/tone.js). -->
+<dialog class="ask" id="ask" aria-labelledby="askH" data-retail="site/images/lotus.webp?v=a2a0a6d0fe" data-wholesale="site/images/lotus-shop.webp?v=bbc518eaf1">
+  <div class="in">
+    <h2 id="askH" tabindex="-1" autofocus data-t="ask.line">Who are you buying for?</h2>
+    <div class="two">
+      <img src="site/images/lotus-both.webp?v=9fb1e2cba2" alt="" width="640" height="493" />
+      <button type="button" data-to="retail"><b data-t="ask.me">Retail</b><span data-t="ask.meText">For myself. I’ll come to the shop to buy.</span></button>
+      <button type="button" data-to="wholesale"><b data-t="ask.shop">Wholesale</b><span data-t="ask.shopText">For my shop. I’d like designs and rates.</span></button>
+    </div>
+    <button type="button" class="skip2" data-to="retail" data-t="ask.skip">Just looking</button>
+  </div>
+</dialog>
 
 <script src="site/shared/config.js?v=2898c38f85"></script>
 <script src="site/shared/track.js?v=dca6d1a0d9" defer></script>
 <script src="site/shared/motion.js?v=ea343d47ac"></script>
 <script src="site/shared/varieties.js?v=7913abb6dc"></script>
+<script src="site/shared/tone.js?v=98677e8aaf"></script>
 <script src="site/shared/art.js?v=8e689ceee6"></script>
-<script src="site/home/brand.js?v=45c835a485" data-film="site/home/film.js?v=14baabbf9f"></script>
+<script src="site/home/brand.js?v=8a40f4172b" data-film="site/home/film.js?v=9afb6f5a85"></script>
 <script src="site/home/look.js?v=51a3ffb393" defer></script>
 </body>
 </html>

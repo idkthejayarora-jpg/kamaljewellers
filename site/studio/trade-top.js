@@ -1,12 +1,7 @@
-/* Studio. The top, visit and footer words of the trade page. */
-/* ── Render: hero, visit, footer ────────────────────────────── */
+/* Studio. The sale heading, the address and the footer words. */
+/* ── Render: sale heading, visit, footer ────────────────────────────── */
 function renderChrome(){
   $('#yr').textContent=new Date().getFullYear();
-  bindText($('#heroEyebrow'), C.hero,'eyebrow');
-  bindText($('#heroTitle'),   C.hero,'title');
-  bindText($('#heroTitleEm'), C.hero,'titleEm');
-  bindText($('#heroSub'),     C.hero,'sub',{multiline:true});
-
   // Flash sale live heading
   if(!C.saleHead) C.saleHead={eyebrow:'Limited pieces · While stocks last', title:'Sale now on'};
   bindText($('#saleEbEd'),    C.saleHead,'eyebrow');

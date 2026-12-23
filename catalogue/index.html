@@ -20,13 +20,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Anek+Latin:wght@400..700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="../site/catalogue/catalogue.css?v=e12e0169cd" />
+<script>try{var f=/[?&]for=(wholesale|retail)/.exec(location.search);if((f?f[1]:localStorage.getItem('kj_for'))==='wholesale')document.documentElement.dataset.for='wholesale'}catch(e){}</script>
+<link rel="stylesheet" href="../site/shared/tone.css?v=4578b6f026" />
+<link rel="stylesheet" href="../site/catalogue/catalogue.css?v=ba54e5f17a" />
 </head>
 <body>
 <a class="skip" href="#main">Skip to the designs</a>
 
 <header class="top">
   <a class="mark" href="/" aria-label="Kamal Jewellers, home page"><img src="../site/images/emblem.svg?v=88d05913d0" alt="" width="60" height="60" /><b>Kamal Jewellers</b></a>
+  <div class="side" role="group" aria-label="Who you are buying for"><button type="button" data-to="retail" aria-pressed="true" data-t="ask.me">Retail</button><button type="button" data-to="wholesale" aria-pressed="false" data-t="ask.shop">Wholesale</button></div>
   <!-- On a phone this is the bar at the bottom of the screen. -->
   <nav class="bar" aria-label="Your picks and contact">
     <button type="button" id="openPicks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11.2-8.5 11.2z"/></svg><span>My picks</span><b id="n" hidden></b></button>
@@ -40,7 +43,8 @@
   <!-- 1. Pick a variety -->
   <section id="types">
     <h1 id="h1">What are you looking for?</h1>
-    <p class="lead" id="sub">Pick a variety and tap the samples you like. We’ll take it from there.</p>
+    <p class="lead" data-only="wholesale" data-t="shops.cat">Tap the designs you want rates for. We’ll write them into your WhatsApp message.</p>
+    <p class="lead" id="sub" data-only="retail">Pick a variety and tap the samples you like. We’ll take it from there.</p>
     <div class="find" id="find" hidden><label for="q">Search by name</label><input id="q" type="search" autocomplete="off" placeholder="Jhumka, bridal, ring…" /></div>
     <ul class="tiles" id="tiles" aria-busy="true"><li class="wait"></li><li class="wait"></li><li class="wait"></li><li class="wait"></li><li class="wait"></li><li class="wait"></li></ul>
     <p class="lead" id="none" role="status"></p>
@@ -130,12 +134,27 @@
   <p class="vacts"><button type="button" id="pGo" hidden>Continue with these</button></p>
 </dialog>
 
+
+<!-- Asked once: retail or wholesale (site/shared/tone.js). -->
+<dialog class="ask" id="ask" aria-labelledby="askH" data-retail="../site/images/lotus.webp?v=a2a0a6d0fe" data-wholesale="../site/images/lotus-shop.webp?v=bbc518eaf1">
+  <div class="in">
+    <h2 id="askH" tabindex="-1" autofocus data-t="ask.line">Who are you buying for?</h2>
+    <div class="two">
+      <img src="../site/images/lotus-both.webp?v=9fb1e2cba2" alt="" width="640" height="493" />
+      <button type="button" data-to="retail"><b data-t="ask.me">Retail</b><span data-t="ask.meText">For myself. I’ll come to the shop to buy.</span></button>
+      <button type="button" data-to="wholesale"><b data-t="ask.shop">Wholesale</b><span data-t="ask.shopText">For my shop. I’d like designs and rates.</span></button>
+    </div>
+    <button type="button" class="skip2" data-to="retail" data-t="ask.skip">Just looking</button>
+  </div>
+</dialog>
+
 <p class="sr" id="live" role="status"></p>
 <noscript><p class="lead" style="padding:20px">This page needs JavaScript to show the designs. WhatsApp us on <a href="https://wa.me/917428526559">+91 74285 26559</a> or call <a href="tel:+919811907365">+91 98119 07365</a> and we’ll send you photos.</p></noscript>
 <script src="../site/shared/config.js?v=2898c38f85"></script>
 <script src="../site/shared/track.js?v=dca6d1a0d9" defer></script>
+<script src="../site/shared/tone.js?v=98677e8aaf"></script>
 <script src="../site/shared/varieties.js?v=7913abb6dc"></script>
 <script src="../site/shared/art.js?v=8e689ceee6"></script>
-<script src="../site/catalogue/catalogue.js?v=b0f52ed161"></script>
+<script src="../site/catalogue/catalogue.js?v=2c4820a2bf"></script>
 </body>
 </html>

@@ -35,7 +35,7 @@ function like(p) {
 }
 function counts() {
   const n = picks.length; $('#n').hidden = !n; $('#n').textContent = n; $('#openPicks').setAttribute('aria-label', n ? `My picks, ${n} liked` : 'My picks, none yet');
-  $$('.pick').forEach(b => b.setAttribute('aria-pressed', has(b._p))); $('#pNone').hidden = !!n; $('#pGo').hidden = !n; $('#goText').textContent = n ? `${n} liked` : 'Nothing liked yet'; $('#goOn').textContent = n ? 'Continue' : 'Skip'; bars();
+  $$('.pick').forEach(b => b.setAttribute('aria-pressed', has(b._p))); $('#pNone').hidden = !!n; $('#pGo').hidden = !n; $('#goText').textContent = n ? `${n} liked` : 'Nothing liked yet'; $('#goOn').textContent = trading() ? 'Ask for rates' : n ? 'Continue' : 'Skip'; bars();
   $('#saved').innerHTML = picks.map((p, i) => `<li><img src="${esc(p.photo)}" alt="" loading="lazy" /><div><p>${esc(p.type)}${label(p) ? '<br />' + esc(label(p)) : ''}</p><button type="button" class="line" data-drop="${i}" aria-label="Remove ${esc(p.type)} ${esc(label(p))}">Remove</button></div></li>`).join('');
 }
 
@@ -97,11 +97,13 @@ view.addEventListener('close', () => { if (!now || !location.hash.includes('/'))
 
 /* ---------- screen 3: three quick answers, one to a screen. Each can be skipped ---------- */
 const ASK = [
-  { k: 'who', h: 'Who is it for?', o: () => [['me', 'For me'], ['gift', 'A gift'], ['shop', 'For my shop']] },
+  { k: 'who', h: 'Who is it for?', o: () => [['me', 'For me'], ['gift', 'A gift']] },
   { k: 'occasion', h: 'What’s the occasion?', o: () => (said.who === 'gift' ? [['wedding', 'A wedding'], ['birthday', 'A birthday or anniversary'], ['festival', 'A festival'], ['none', 'No occasion']] : [['own-wedding', 'My wedding'], ['family-wedding', 'A wedding in the family'], ['festival', 'A festival'], ['party', 'A party or function'], ['everyday', 'Everyday wear']]) },
   { k: 'when', h: 'When do you need it?', o: () => [['week', 'This week'], ['month', 'This month'], ['later', 'Later'], ['looking', 'Just looking']] },
 ];
 const PHRASE = { me: 'me', gift: 'a gift', shop: 'my shop', 'own-wedding': 'my wedding', 'family-wedding': 'a wedding in the family', wedding: 'a wedding', birthday: 'a birthday or anniversary', festival: 'a festival', party: 'a party or function', everyday: 'everyday wear', week: 'this week', month: 'this month', later: 'later', looking: 'just looking for now' };
+const trading = () => window.KJTone.now() === 'wholesale';      // a shop owner has nothing to answer: their picks are the question
+function side() { if (trading()) said.who = 'shop'; else if (said.who === 'shop') delete said.who; visit.set('kj_taste', said); }
 let q = 0; const forward = () => { location.hash = said.who === 'shop' || q >= ASK.length ? 'done' : 'tell/' + (q + 1); };
 function openAsk(n) { q = n; const A = ASK[n - 1]; $('#aName').textContent = A.h; $('#aAt').textContent = `${n} of ${ASK.length}`; $('#opts').innerHTML = A.o().map(([v, t]) => `<li><button type="button" data-v="${v}"${said[A.k] === v ? ' aria-current="true"' : ''}>${esc(t)}</button></li>`).join(''); }
 $('#opts').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = ASK[q - 1].k; if (k === 'who' && said.who !== b.dataset.v) delete said.occasion; said[k] = b.dataset.v; visit.set('kj_taste', said); track(`taste:${k}=${b.dataset.v}`); forward(); });
@@ -114,15 +116,17 @@ function brief() {      // the same words for WhatsApp and for a lead
   if (said.who) L.push(`For: ${PHRASE[said.who]}`); if (said.occasion && said.occasion !== 'none') L.push(`Occasion: ${PHRASE[said.occasion]}`); if (said.when) L.push(`Needed: ${PHRASE[said.when]}`); return L.length ? L.join('\n') : 'I have an enquiry.';
 }
 function openDone() {
+  side(); if (trading() && !visit.get('kj_traded', 0)) { visit.set('kj_traded', 1); track('taste:who=shop'); }
   const T = liked(), names = T.map(t => t.name), shop = said.who === 'shop', soon = said.when === 'week' || said.when === 'month', browse = !shop && (said.when === 'later' || said.when === 'looking');
-  $('#dName').textContent = picks.length ? 'Here’s your taste' : 'Here’s where to go next';
+  $('#dName').textContent = shop ? 'Get your rates' : picks.length ? 'Here’s your taste' : 'Here’s where to go next';
   const bits = []; if (names.length) bits.push(and(names.slice(0, 3))); if (said.occasion && said.occasion !== 'none') bits.push('for ' + PHRASE[said.occasion]); else if (said.who && said.who !== 'me') bits.push('for ' + PHRASE[said.who]); if (soon) bits.push('needed ' + PHRASE[said.when]);
-  $('#dText').textContent = bits.length ? bits.join(', ') + '.' : 'Tell us what you’re after and we’ll help you find it.'; $('#dPics').innerHTML = picks.slice(-8).reverse().map(p => `<li><img src="${esc(p.photo)}" alt="${esc(p.type)} ${esc(label(p))}" /></li>`).join('');
-  const wa = `<li><a class="b" data-exit="whatsapp" data-t="${esc(T[0] ? T[0].id : '')}" href="${esc(ask('Hi Kamal Jewellers!\n' + brief()))}" target="_blank" rel="noopener">Send this to us on WhatsApp</a><p>${picks.length || said.who ? 'Your picks and answers are already written in. You can change the message before you send it.' : 'Tell us what you have in mind and we’ll send photos.'}</p></li>`;
+  $('#dText').textContent = shop ? (picks.length ? `${picks.length} design${picks.length === 1 ? '' : 's'} in your message.` : 'Send us a message, or call.') : (bits.length ? bits.join(', ') + '. ' : '') + 'We sell retail at the shop only, so come and try them on.'; $('#dPics').innerHTML = picks.slice(-8).reverse().map(p => `<li><img src="${esc(p.photo)}" alt="${esc(p.type)} ${esc(label(p))}" /></li>`).join('');
+  const wa = `<li><a class="b" data-exit="whatsapp" data-t="${esc(T[0] ? T[0].id : '')}" href="${esc(ask('Hi Kamal Jewellers! I’d like to come and see these at the shop.\n' + brief()))}" target="_blank" rel="noopener">Tell us you’re coming</a><p>${picks.length || said.who ? 'Opens WhatsApp with your picks written in, so we know what to show you.' : 'Opens WhatsApp. Say what you’d like to see.'}</p></li>`;
+  const come = `<li><a class="b" data-exit="directions" data-t="${esc(T[0] ? T[0].id : '')}" href="${esc($('#map').href)}" target="_blank" rel="noopener">Get directions to the shop</a><p>${esc(shopAt)}</p></li>`;
   const seen = new Set(), ig = T.slice(0, 3).concat(T.length ? [] : [{ id: '', name: '', insta: '' }]).map(t => { const u = page(t); if (!u || seen.has(u)) return ''; seen.add(u); return `<li><a class="b" data-exit="instagram" data-t="${esc(t.id)}" href="${esc(u)}" target="_blank" rel="noopener">${esc(igText(t, u))}</a>${handle(u) ? `<p>${esc(handle(u))}</p>` : ''}</li>`; }).join('');
   // buying for a shop: no form, WhatsApp with the message written, or a call
   const trade = `<li><a class="b" data-exit="whatsapp" data-t="${esc(T[0] ? T[0].id : '')}" href="${esc(ask(SHOP + (picks.length ? '\n' + brief() : '')))}" target="_blank" rel="noopener">Ask for wholesale rates on WhatsApp</a><p>${picks.length ? 'Your picks are already written in. ' : ''}Add your city and how many pieces you need, and we’ll reply with designs and rates.</p></li><li><a class="b" data-exit="call" data-t="" href="${esc($('#call').getAttribute('href'))}">Call us</a></li>`;
-  $('#ways').innerHTML = shop ? trade : browse ? ig + wa : wa + ig; $('#tasteF').hidden = shop; $('#leadNote').textContent = '';
+  $('#ways').innerHTML = shop ? trade : browse ? ig + come + wa : come + wa + ig; $('#tasteF').hidden = shop; $('#leadNote').textContent = '';
 }
 $('#again').addEventListener('click', () => { picks = []; said = {}; been = []; keep.set('kj_picks', picks); visit.set('kj_taste', said); visit.set('kj_been', been); counts(); location.hash = ''; });
 
@@ -134,8 +138,9 @@ function route() {
   const [a, b] = location.hash.slice(1).split('/').map(x => { try { return decodeURIComponent(x); } catch (e) { return x; } }), t = all.find(x => x.id === a && x.here);
   if (screen === 'types' && a) homeY = scrollY;
   if (a === 'tell' || a === 'done' || !t) { if (view.open) view.close(); now = null; last = ''; }
+  if (a === 'tell' && trading()) { location.replace('#done'); return; }
   if (a === 'tell') { const n = Math.min(3, Math.max(1, +b || 1)); openAsk(n); put('tell', '#aName'); document.title = `${ASK[n - 1].h} | Kamal Jewellers`; return; }
-  if (a === 'done') { openDone(); put('done', '#dName'); document.title = 'Your taste | Kamal Jewellers'; return; }
+  if (a === 'done') { openDone(); put('done', '#dName'); document.title = `${trading() ? 'Your rates' : 'Your taste'} | Kamal Jewellers`; return; }
   if (!t) { const back = started && screen !== 'types'; put('types'); document.title = title; if (back) { scrollTo(0, homeY); const e = homeId && $(`.tile[data-id="${CSS.escape(homeId)}"]`); if (e) e.focus({ preventScroll: true }); } return; }
   homeId = t.id; const pin = b && t.pieces.find(p => p.id === b);
   if (now !== t || (pin && !set.some(p => p.id === b))) { openType(t, pin); document.title = `${t.name} | Kamal Jewellers`; put('type', b ? '' : '#tName'); }
@@ -144,7 +149,8 @@ function route() {
   last = pin ? t.id + '/' : t.id;
 }
 addEventListener('hashchange', route);
-$('#goOn').addEventListener('click', () => { location.hash = 'tell/1'; }); $('#pGo').addEventListener('click', () => { $('#picks').close(); location.hash = 'tell/1'; });
+window.KJTone.onChange(() => { side(); fill(); counts(); if (screen === 'tell' || screen === 'done') route(); });
+const onward = () => { location.hash = trading() ? 'done' : 'tell/1'; }; $('#goOn').addEventListener('click', onward); $('#pGo').addEventListener('click', () => { $('#picks').close(); onward(); });
 $('#q').addEventListener('input', listTypes);
 $('#openPicks').addEventListener('click', () => { counts(); $('#picks').showModal(); });
 $('#saved').addEventListener('click', e => { const b = e.target.closest('[data-drop]'); if (!b) return; const i = +b.dataset.drop; like(picks[i]); const n = $$('[data-drop]')[Math.min(i, picks.length - 1)]; (n || $('#picks [data-close]')).focus(); });
@@ -168,23 +174,23 @@ form($('#leadF'), $('#newsNote'), (f, phone) => ({ interest: 'Welcome popup · '
 /* ---------- start ---------- */
 const OLD = 'Pick a type to see the designs. Save the ones you like and send them to us together.';      // an earlier default, which a save in Studio may have kept
 ['jhumka', 'kundan', 'meenakari', 'polki', 'chandbali', 'haathphool', 'tikka'].forEach((k, i) => $$('#dl > div')[i].insertAdjacentHTML('afterbegin', window.KJArt.draw(k)));
+let shopAt = '132, Main Road, Sadar Bazar, Delhi. 10 AM - 8 PM';
 function names(B) {      // an empty name hides its row, as it did on the homepage
-  $$('#names [data-t]').forEach(e => { const v = e.dataset.t.split('.').reduce((o, k) => (o == null ? o : o[k]), B); if (typeof v !== 'string') return; e.textContent = v; e.hidden = !v.trim(); });
+  $$('[data-t]').forEach(e => { const v = e.dataset.t.split('.').reduce((o, k) => (o == null ? o : o[k]), B); if (typeof v !== 'string') return; const plain = /^(BUTTON|B|SPAN)$/.test(e.tagName); if (plain && !v.trim()) return; e.textContent = v; e.hidden = !v.trim(); });
   $$('#dl > div').forEach(r => { r.hidden = $('dt', r).hidden; });
 }
 function fill() {
   if (C.brand) names(C.brand);
   const k = C.contact || {}, L = C.linkTree || {}, open = !!(C.launch && C.launch.shopOpen === true); number = String(k.whatsapp || k.phone1 || number).replace(/\D/g, '') || number; samples = Math.min(12, Math.max(2, Math.round(+L.samples) || 6));
-  $('#wa').href = ask('Hi Kamal Jewellers, I have an enquiry.'); if (k.phone1) $('#call').href = 'tel:' + k.phone1.replace(/[^0-9+]/g, ''); if (web(k.mapUrl)) $('#map').href = web(k.mapUrl);
+  shopAt = [String(k.addressHtml || '').split(/<br\s*\/?>/i).map(x => x.replace(/<[^>]*>/g, '').trim().replace(/,$/, '')).filter(Boolean).join(', '), (k.hours || '').trim()].filter(Boolean).join('. ') || shopAt;
+  $('#wa').href = ask(trading() ? SHOP : 'Hi Kamal Jewellers, I’d like to visit the shop.'); if (k.phone1) $('#call').href = 'tel:' + k.phone1.replace(/[^0-9+]/g, ''); if (web(k.mapUrl)) $('#map').href = web(k.mapUrl);
   if ((L.title || '').trim()) $('#h1').textContent = L.title.trim(); if ((L.sub || '').trim() && L.sub.trim() !== OLD) $('#sub').textContent = L.sub.trim();
   const more = [['Our website', '/']]; if (open) { if ((C.saleItems || []).some(i => i && i.active !== false && Number(i.stock) > 0)) more.push(['The sale', '/shop.html']); }
-  else {      // this page is the Instagram bio link: the launch list counts who came from there
-    const s = new URLSearchParams(location.search), u = new URLSearchParams(); ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(x => { if (s.get(x)) u.set(x, s.get(x)); });
-    if (!u.has('utm_source')) { u.set('utm_source', 'instagram'); u.set('utm_medium', 'bio'); u.set('utm_campaign', 'launch'); } more.push(['Online shop: join the launch list', '/trade.html?' + u + '#launch']);
-  }
-  more.push(['For shops and wholesale', ask(SHOP)]); if (web(C.instagram)) more.push(['Instagram', web(C.instagram)]); extra.forEach(([n, u]) => { if (!more.some(m => m[1] === u) && !/^https?:\/\/(www\.)?kamaljewellers\.shop\/?$/i.test(u)) more.push([n, u]); });
+  if (web(C.instagram) && !/kamaljewellers\.shop/i.test(C.instagram)) more.push(['Instagram', web(C.instagram)]); extra.forEach(([n, u]) => { if (!more.some(m => m[1] === u) && !/^https?:\/\/(www\.)?kamaljewellers\.shop\/?$/i.test(u)) more.push([n, u]); });
   $('#links').innerHTML = more.map(([n, u]) => `<li><a href="${esc(u)}"${/^http/.test(u) ? ' target="_blank" rel="noopener"' : ''}>${esc(n)}</a></li>`).join('');
-  const p = C.leadPopup || {}; $('#post').hidden = p.enabled === false; if (p.heading) $('#leadH').textContent = p.heading; if (p.intro) $('#leadIntro').textContent = p.intro; if (p.btnLabel) $('#leadGo').textContent = p.btnLabel;
+  // the sign-up form: when its words are about wholesale, only shop owners see it
+  const p = C.leadPopup || {}; $('#post').hidden = p.enabled === false; if (/wholesale/i.test(`${p.heading} ${p.intro}`)) $('#post').dataset.only = 'wholesale'; else delete $('#post').dataset.only;
+  if (p.heading) $('#leadH').textContent = p.heading; if (p.intro) $('#leadIntro').textContent = p.intro; if (p.btnLabel) $('#leadGo').textContent = p.btnLabel;
   $('#leadInt').innerHTML = '<option>Just browsing</option>' + all.map(t => `<option>${esc(t.name)}</option>`).join('') + '<option>Something else</option>';
 }
 const soon = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms, undefined))]), json = u => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
@@ -193,7 +199,7 @@ const soon = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms, unde
   const feed = json(API + '/feed'), c = await soon(json(API + '/content?_=' + Date.now()), 6000); C = (c && c.data) || {};
   if (!(C.collections || []).length && !((C.linkTree || {}).links || []).length) C.collections = ['Jhumka', 'Kundan', 'Meenakari', 'Polki', 'Chandbali', 'Haathphool', 'Maang tikka'].map(name => ({ name }));      // the shop's own list from the homepage
   const paint = F => { sort(F); fill(); $('#find').hidden = all.length < 7; listTypes(); };
-  const F = await soon(feed, 1500); paint(F); route();
+  const F = await soon(feed, 1500); side(); paint(F); counts(); route(); if (!location.hash) window.KJTone.askOnce(700);
   if (F === undefined) { const late = await feed; if (late && screen !== 'tell') { paint(late); if (screen === 'types') route(); } }
 })();
 })();

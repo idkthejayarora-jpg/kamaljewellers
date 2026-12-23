@@ -8,7 +8,7 @@
                    a lotus in white porcelain, veined and set in gold. set(p, q) runs the film. p 0 → 1: the
                    camera goes through the door, the flower opens, gold leaf drifts out around it. q 0 → 1: the
                    flower flips up to face us and makes room for the next section, which scrolls in over it. The canvas is transparent, so the page's
-                   own colour (and its type) is what lies behind the wall.
+                   own colour (and its type) is what lies behind the wall. tone(true) turns the wall and the flower brown and gold for wholesale.
    jhumka(canvas)  A bell earring on a real pendulum. push(v) swings it.
 
    Both are drawings made for the site, not products. Build: film/build.mjs. Stills: film/stills.mjs.
@@ -114,7 +114,7 @@ function petalGold(P) {      // a drawn wire round the edge and a row of fine gr
 }
 /* The petal's surface, painted once per layer: porcelain, a fan of fine gold veins that fork towards the
    edge, mended cracks, and gilding along the margins and up from the foot. The same strokes drive the metal and the relief. */
-function porcelain(seed, tip, mid, base) {
+function porcelain(seed, tip, mid, base, foot = '#F6DFB4', onlyMap = false) {      // the same seed always draws the same veins, so a second colour fits the first one's relief
   const rand = rng(seed), strokes = [], flakes = [], W = 1024, H = 2048;
   const vein = (x, y, a, len, lw, depth) => {
     const pts = [[x, y]]; let n = Math.round(len / 26);
@@ -142,12 +142,14 @@ function porcelain(seed, tip, mid, base) {
     g.fillStyle = leaf; gilt(g); flakes.forEach(([x, y, r, a, q]) => { g.beginPath(); for (let i = 0; i < 5; i++) { const t = a + i * 1.257, m = r * (.5 + ((q * 97 * (i + 1)) % 1) * .8); g.lineTo(x + Math.cos(t) * m, y + Math.sin(t) * m); } g.fill(); });
     g.restore();
   };
-  return {
-    map: paint(W * K, H * K, (g, w, h) => {
-      const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, tip); l.addColorStop(.28, mid); l.addColorStop(.75, base); l.addColorStop(1, '#F6DFB4'); g.fillStyle = l; g.fillRect(0, 0, w, h);
-      g.lineWidth = 1; for (let i = 0; i < 150; i++) { const x = rand() * w; g.strokeStyle = i % 2 ? 'rgba(196,150,120,.09)' : 'rgba(255,255,255,.28)'; g.beginPath(); g.moveTo(w / 2 + (x - w / 2) * .8, h); g.quadraticCurveTo(x, h * .5, w / 2 + (x - w / 2) * 1.02, 0); g.stroke(); }
+  const map = paint(W * K, H * K, (g, w, h) => {
+      const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, tip); l.addColorStop(.28, mid); l.addColorStop(.75, base); l.addColorStop(1, foot); g.fillStyle = l; g.fillRect(0, 0, w, h);
+      g.lineWidth = 1; for (let i = 0; i < 150; i++) { const x = rand() * w; g.strokeStyle = onlyMap ? (i % 2 ? 'rgba(30,12,2,.16)' : 'rgba(255,196,120,.10)') : i % 2 ? 'rgba(196,150,120,.09)' : 'rgba(255,255,255,.28)'; g.beginPath(); g.moveTo(w / 2 + (x - w / 2) * .8, h); g.quadraticCurveTo(x, h * .5, w / 2 + (x - w / 2) * 1.02, 0); g.stroke(); }
       gold(g, K, '#DB9C34', '#FAC65A');
-    }),
+    });
+  if (onlyMap) return map;
+  return {
+    map,
     // green is roughness, blue is metal: the leaf is polished, the porcelain stays soft
     orm: paint(512 * K, 1024 * K, (g, w, h) => { g.fillStyle = 'rgb(0,255,0)'; g.fillRect(0, 0, w, h); gold(g, .5 * K, 'rgb(0,110,235)', 'rgb(0,74,255)'); }, false),
     bumpMap: paint(512 * K, 1024 * K, (g, w, h) => { g.fillStyle = '#555'; g.fillRect(0, 0, w, h); gold(g, .5 * K, '#fff', '#ccc'); }, false),
@@ -168,6 +170,12 @@ function lotus(sparkle) {
     { n: 9, w: .41, l: 1.58, cup: .75, r: .16, shut: -.06, open: 1.05, late: .08, m: outer },
     { n: 10, w: .40, l: 1.62, cup: .62, r: .19, shut: -.045, open: 1.36, late: 0, m: outer },
   ];
+  // wholesale: the same petals in chestnut lacquer. Painted the first time they are needed
+  let ivory = null, brown = null;
+  const dye = shop => {
+    if (shop && !brown) { ivory = [inner.map, outer.map]; brown = [porcelain(11, '#6B3B1D', '#4E2811', '#5C3216', '#C98F3C', true), porcelain(29, '#613418', '#44220E', '#532C13', '#C98F3C', true)]; }
+    if (!brown) return; [inner, outer].forEach((m, i) => { m.map = m.emissiveMap = (shop ? brown : ivory)[i]; m.emissive.set(shop ? '#FFD9A8' : '#FFF4E8'); m.emissiveIntensity = shop ? .3 : .24; m.envMapIntensity = shop ? .5 : .92; });
+  };
   const white = gemMat('#FFFDF6'), honey = gemMat('#F3C98B');
   LAYERS.forEach((L, k) => {
     // everything a petal carries is merged by material and drawn as instances, one per petal
@@ -205,7 +213,7 @@ function lotus(sparkle) {
     g.fillStyle = '#FFFDF4'; [0, 1].forEach(q => { g.beginPath(); [[0, -1], [.045, 0], [0, 1], [-.045, 0]].forEach(([x, y]) => g.lineTo(c + (q ? y : x) * c, c + (q ? x : y) * c)); g.fill(); }); }) });
   const G = 13, glint = new InstancedMesh(new PlaneGeometry(1, 1), star, G), face = new Quaternion(), scale = new Vector3(), spot = new Vector3(), tips = LAYERS.map(L => petalPoint(L, 0, 1).add(new Vector3(0, .03, .02))); glint.frustumCulled = false; glint.renderOrder = 5; root.add(glint);
   return {
-    root, shiny, glint,
+    root, shiny, glint, dye,
     open(k, t, cam) {
       face.copy(root.quaternion).invert().multiply(cam.quaternion);
       petals.forEach(({ L, k: n, parts }) => {
@@ -286,7 +294,7 @@ function lockers() {
   for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + Math.PI / 2, s = add(new CylinderGeometry(.022, .022, .36, 12), brass, Math.cos(a) * .18, Math.sin(a) * .18, .27); s.rotation.z = a - Math.PI / 2; add(sphere(.055, 3), brass, Math.cos(a) * .4, Math.sin(a) * .4, .27); }
   [-.9, 0, .9].forEach(y => { const b = add(new CylinderGeometry(.06, .06, .2, 20), brass, -1.5, y, -.02); b.rotation.z = Math.PI / 2; });
   [-1, 1].forEach(y => { const b = new Mesh(new CylinderGeometry(.065, .065, .5, 20), brass); b.position.set(.03, y, 0); door.add(b); });
-  return { root, door };
+  return { root, door, steel, dark, shell: s => { steel.color.set(s ? '#4A2A13' : '#FFFAF4'); dark.color.set(s ? '#1C0E05' : '#7A4E22'); steel.envMapIntensity = s ? 1.05 : .66; } };
 }
 
 /* ---------- the frame loop both pieces share ----------
@@ -314,8 +322,10 @@ function loop(canvas, st, draw, still) {
 export function locker(canvas, opts = {}) {
   lite = !!opts.lite;
   const st = stage(canvas, { fov: 35, dpr: opts.dpr }), { s, cam, r } = st;
+  let shop = !!opts.shop;      // wholesale: the same wall in brown lacquer, under a warmer light
   const wall = lockers(), flower = lotus(st.sparkle()), dust = leaf(opts.still ? 320 : lite ? 110 : 240); s.add(wall.root, flower.root, dust.m);
-  const key = new DirectionalLight('#FFFAF2', 1.7); key.position.set(-4, 6, 8); s.add(key, new HemisphereLight('#FFFFFF', '#FFE9D6', 1.25));
+  const key = new DirectionalLight('#FFFAF2', 1.7); key.position.set(-4, 6, 8); const sky = new HemisphereLight('#FFFFFF', '#FFE9D6', 1.25); s.add(key, sky);
+  const tone = v => { shop = v; wall.shell(v); flower.dye(v); sky.intensity = v ? .95 : 1.25; sky.groundColor.set(v ? '#C98F4A' : '#FFE9D6'); key.color.set(v ? '#FFE6BE' : '#FFFAF2'); }; tone(shop);
   const spill = new PointLight('#FFF0DA', 5, 8, 1.7); spill.position.set(0, 0, 1.1); s.add(spill);
   const fill = new PointLight('#FFF0DC', 7, 7, 1.6); fill.position.set(-.6, 1.2, -1.2); s.add(fill);
   let target = opts.p || 0, target2 = opts.q || 0, q = target2, p = target, mx = 0, my = 0, tx = 0, ty = 0, intro = opts.intro && target < .02 ? 0 : 1;
@@ -348,7 +358,7 @@ export function locker(canvas, opts = {}) {
   };
   const L = loop(canvas, st, draw, opts.still);
   if (!opts.still) addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth * 2 - 1; ty = 1 - e.clientY / innerHeight * 2; } }, { passive: true });
-  return { ready: L.ready, set(v, v2 = 0) { target = clamp(v, 0, 1); target2 = clamp(v2, 0, 1); L.wake(); if (opts.still) L.once(); }, stop: L.stop };
+  return { ready: L.ready, tone(v) { tone(!!v); L.wake(); if (opts.still) L.once(); }, set(v, v2 = 0) { target = clamp(v, 0, 1); target2 = clamp(v2, 0, 1); L.wake(); if (opts.still) L.once(); }, stop: L.stop };
 }
 
 /* ---------- the jhumka ---------- */

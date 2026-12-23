@@ -14,11 +14,12 @@ function prettyLabel(l){
     return (c?c.name:id)+' (collection)';
   }
   if(l.startsWith('catalogue:')) return l.slice(10);
+  if(l==='for:wholesale') return 'Chose wholesale'; if(l==='for:retail') return 'Chose retail';
   if(l.startsWith('home:')) return l.slice(5)+' (homepage)';
   if(l.startsWith('menu:'))      return l.slice(5)+' (menu)';
   { const [k,a='']=l.split(':'), v=()=>{ const t=window.KJTypes&&KJTypes.join(C,null).all.find(t=>t.id===a); return t?t.name:a; };   // the catalogue's taste notes; the full picture is in Taste
     if(k==='shown') return 'Samples shown: '+v(); if(k==='like') return 'Liked: '+v(); if(k==='unlike') return 'Like taken back: '+v();
-    if(k==='exit') return ({whatsapp:'To WhatsApp',instagram:'To Instagram',call:'To a call',number:'Left a number'}[a]||'Left for '+a);
+    if(k==='exit') return ({whatsapp:'To WhatsApp',directions:'To directions',instagram:'To Instagram',call:'To a call',number:'Left a number'}[a]||'Left for '+a);
     if(k==='taste'){ const [q,s]=a.split('='), n=SAID[q]; return n?n[0]+': '+(n[1][s]||s):l; } }
   if(l==='video:youtube')  return 'YouTube video';
   if(l==='video:reel')     return 'Instagram reel';
