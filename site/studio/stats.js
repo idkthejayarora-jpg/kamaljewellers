@@ -14,6 +14,7 @@ function prettyLabel(l){
     return (c?c.name:id)+' (collection)';
   }
   if(l.startsWith('catalogue:')) return l.slice(10);
+  if(l.startsWith('home:')) return l.slice(5)+' (homepage)';
   if(l.startsWith('menu:'))      return l.slice(5)+' (menu)';
   { const [k,a='']=l.split(':'), v=()=>{ const t=window.KJTypes&&KJTypes.join(C,null).all.find(t=>t.id===a); return t?t.name:a; };   // the catalogue's taste notes; the full picture is in Taste
     if(k==='shown') return 'Samples shown: '+v(); if(k==='like') return 'Liked: '+v(); if(k==='unlike') return 'Like taken back: '+v();

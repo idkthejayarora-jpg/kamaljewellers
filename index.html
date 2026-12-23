@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Anek+Latin:wght@400..700&display=swap" rel="stylesheet" />
 <script>window.__kc=fetch('/api/content?_='+Date.now()).then(function(r){return r.ok?r.json():null}).catch(function(){return null});</script>
-<link rel="stylesheet" href="site/home/brand.css?v=d3ec8e270a" />
+<link rel="stylesheet" href="site/home/brand.css?v=1e010bec7f" />
 </head>
 <body>
 
@@ -42,10 +42,10 @@
   </symbol>
 </svg>
 
-<a class="skip" href="#yes">Skip the film</a>
+<a class="skip" href="#real">Skip the film</a>
 <header class="nav" id="nav">
   <a class="mark" href="#top" aria-label="Kamal Jewellers, back to top"><svg aria-hidden="true" style="fill:url(#au)"><use href="#logo"/></svg><b>Kamal Jewellers</b></a>
-  <nav aria-label="Main"><a href="#out" data-t="menu.out">Overheard</a><a href="#words" data-t="menu.words">Names</a><a href="#poster" data-t="menu.look">Your look</a><a href="#visit" data-t="menu.visit">Visit</a></nav>
+  <nav aria-label="Main"><a href="/catalogue" data-tap="Jewellery in the menu" data-t="menu.see">Jewellery</a><a href="#poster" data-t="menu.look">Your look</a><a href="#shops" data-t="menu.shops">For shops</a><a href="#visit" data-t="menu.visit">Visit</a></nav>
 </header>
 
 <main id="top">
@@ -64,52 +64,34 @@
 has enough
 jewellery.</h1>
       <p data-t="open.sub">Kamal Jewellers. Artificial jewellery from Sadar Bazar, Delhi.</p>
+      <div class="acts"><a class="b" href="/catalogue" data-tap="See the jewellery" data-t="open.see">See the jewellery</a><a class="b line" href="#visit" data-t="open.visit">Visit the shop</a></div>
     </div>
   </div>
 </section>
 
+<!-- Real pieces: the first six varieties in Studio → Catalogue, with their photos. Each opens its samples. No prices. -->
+<section class="real" id="real" data-ink="dark">
+  <h2 data-t="real.line">Some of what’s at the shop</h2>
+  <ul class="tiles" id="tiles">
+    <li><a href="/catalogue/#jhumka"><span class="ph"></span><b>Jhumka</b></a></li>
+    <li><a href="/catalogue/#kundan"><span class="ph"></span><b>Kundan</b></a></li>
+    <li><a href="/catalogue/#meenakari"><span class="ph"></span><b>Meenakari</b></a></li>
+    <li><a href="/catalogue/#polki"><span class="ph"></span><b>Polki</b></a></li>
+    <li><a href="/catalogue/#chandbali"><span class="ph"></span><b>Chandbali</b></a></li>
+    <li><a href="/catalogue/#maang-tikka"><span class="ph"></span><b>Maang tikka</b></a></li>
+  </ul>
+  <p class="all"><a class="b line" href="/catalogue" data-tap="See every variety" data-t="real.all">See every variety</a></p>
+</section>
+
+<!-- Why trust us: the shop's own words, a photo from inside, and what customers wrote (Studio → Reviews). -->
 <section class="yes" id="yes" data-ink="dark">
-  <h2 data-t="yes.line">Yes, it’s artificial.</h2>
-  <div class="cols">
+  <div>
+    <h2 data-t="yes.line">Yes, it’s artificial.</h2>
     <p data-t="yes.p1">Someone at the wedding will ask if it’s real. Say it’s from Sadar. The next question will be which shop.</p>
     <p data-t="yes.p2">The family set lives in the bank. It comes out twice a year and somebody’s aunt holds the bag all night. This one you can lend your cousin. You can forget it at the hotel and only be a little upset.</p>
+    <ul id="reviews" aria-label="What customers wrote" hidden></ul>
   </div>
-</section>
-
-<section class="out" id="out" data-ink="dark">
-  <h2 class="sr">Overheard</h2>
-  <div class="hang">
-    <img src="site/home/film/jhumka.webp?v=64f26752c0" alt="A jhumka: a bell-shaped earring with an ivory and rose enamel dome and hanging pearls" width="780" height="1170" loading="lazy" />
-    <canvas id="jhumka" aria-hidden="true"></canvas>
-    <button type="button" id="push" data-t="small.push">Give it a push</button>
-  </div>
-  <ol id="places">
-    <li data-c="#EFDAB2" data-i="dark"><q data-t="said.0.q">Mum, relax. It’s artificial.</q><small data-t="said.0.who">At the door, already late</small></li>
-    <li data-c="#FFFCF7" data-i="dark"><q data-t="said.1.q">Can I just keep this one?</q><small data-t="said.1.who">Your sister, already wearing it</small></li>
-    <li data-c="#4A2A12" data-i="light"><q data-t="said.2.q">One more. You cut my earring out.</q><small data-t="said.2.who">Outside the wedding hall</small></li>
-    <li data-c="#F0D5CF" data-i="dark"><q data-t="said.3.q">Yes, I’m coming by metro. Why?</q><small data-t="said.3.who">On the phone to your aunt</small></li>
-    <li data-c="#DFB064" data-i="dark"><q data-t="said.4.q">You tell me if it’s real.</q><small data-t="said.4.who">To a stranger in the lift</small></li>
-    <li data-c="#9C4A28" data-i="light"><q data-t="said.5.q">I’m not telling you which shop.</q><small data-t="said.5.who">To your best friend</small></li>
-  </ol>
-</section>
-
-<!-- Real pieces, when Karamkaro or Studio has photographs of them. No prices, nothing to tap. -->
-<section class="real" id="real" data-ink="dark" hidden>
-  <h2 data-t="real.line">Some of what’s at the shop</h2>
-  <div class="strip" id="strip" tabindex="0" role="region" aria-label="Photographs of pieces from the shop"></div>
-</section>
-
-<section class="words" id="words" data-ink="dark">
-  <header><h2 data-t="names.line">Show me that one.</h2><p data-t="names.sub">That works fine at our counter. It’s quicker if you know the name.</p></header>
-  <dl id="dl">
-    <div><dt data-t="names.list.0.n">Jhumka</dt><dd data-t="names.list.0.t">Bell-shaped earring with beads along the bottom. It should swing when you turn your head.</dd></div>
-    <div><dt data-t="names.list.1.n">Kundan</dt><dd data-t="names.list.1.t">Stones set by hand in thin gold foil. In artificial kundan it’s glass and plated metal.</dd></div>
-    <div><dt data-t="names.list.2.n">Meenakari</dt><dd data-t="names.list.2.t">Coloured enamel on metal. Turn the piece over. Sometimes the back is nicer than the front.</dd></div>
-    <div><dt data-t="names.list.3.n">Polki</dt><dd data-t="names.list.3.t">Uncut diamond, kept close to the shape it was found in. Ours is made to look like it. It isn’t diamond.</dd></div>
-    <div><dt data-t="names.list.4.n">Chandbali</dt><dd data-t="names.list.4.t">Named after the moon. A crescent, usually with pearls hanging off the bottom.</dd></div>
-    <div><dt data-t="names.list.5.n">Haathphool</dt><dd data-t="names.list.5.t">Sits on the back of your hand, chained to your rings and a bracelet. Eat first, then put it on.</dd></div>
-    <div><dt data-t="names.list.6.n">Maang tikka</dt><dd data-t="names.list.6.t">Hooks into your parting and sits on the forehead. Get someone else to pin it. You’ll never get it straight yourself.</dd></div>
-  </dl>
+  <figure id="insideBox" hidden><img id="inside" alt="Inside the shop" loading="lazy" /></figure>
 </section>
 
 <!-- The photo templates: look.js. -->
@@ -149,10 +131,19 @@ jewellery.</h1>
       <div class="ticks"><label class="tick" for="lotusOn"><input id="lotusOn" type="checkbox" checked /><span>Lotus on Designer</span></label><label class="tick" for="flakesOn"><input id="flakesOn" type="checkbox" checked /><span>Gold flakes on Designer</span></label></div>
       <button type="button" class="plain" id="back" hidden>Put everything back</button>
     </div>
-    <div class="acts"><button type="button" id="share" data-t="look.share" hidden>Share</button><button type="submit" id="save" data-t="look.save">Save picture</button></div>
+    <div class="acts out"><button type="button" id="share" data-t="look.share" hidden>Share</button><button type="submit" id="save" data-t="look.save">Save picture</button></div>
     <p class="small" id="said" role="status"></p>
     <p class="small" data-t="look.note">Your photo stays on your phone. It isn’t uploaded.</p>
   </form>
+</section>
+
+<section class="shops" id="shops" data-ink="light">
+  <img id="stock" alt="" loading="lazy" hidden />
+  <div>
+    <h2 data-t="shops.line">Buying for your shop?</h2>
+    <p data-t="shops.text">Tell us what you stock. We’ll send new designs and rates on WhatsApp.</p>
+    <div class="acts"><a class="b" id="shopWa" href="https://wa.me/917428526559" target="_blank" rel="noopener" data-t="shops.wa">WhatsApp for rates</a><a class="b line" href="trade.html#wholesale" data-tap="Wholesale page" data-t="shops.go">How it works</a></div>
+  </div>
 </section>
 
 <section class="visit" id="visit" data-ink="dark">
@@ -176,14 +167,22 @@ jewellery.</h1>
 <footer data-ink="dark">
   <p class="big"><img src="site/images/emblem.svg?v=88d05913d0" alt="" width="500" height="500" loading="lazy" /><span>Kamal</span></p>
   <div><p>© <span id="yr">2026</span> Kamal Jewellers, Sadar Bazar, Delhi</p><p><a href="trade.html#wholesale" data-t="small.trade">For shops and wholesale</a><a href="/catalogue" data-t="small.catalogue">Catalogue</a></p></div>
-  <p class="small" data-t="foot.line">Kamal means lotus, which is why there’s one in the logo. The big lotus and jhumka on this page are drawings, so please don’t ask for them at the counter.</p>
+  <p class="small" data-t="foot.line">Kamal means lotus, which is why there’s one in the logo. The big lotus on this page is a drawing, so please don’t ask for it at the counter.</p>
 </footer>
+
+<!-- On a phone, the three ways on are always within reach. It waits until the buttons on the first screen are gone. -->
+<nav class="bar" id="bar" aria-label="Quick links">
+  <a href="/catalogue" data-tap="Jewellery in the bar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l4 5.5L12 21 3 9.5zM3 9.5h18M9 9.5L12 21l3-11.5L12 4z"/></svg><span data-t="menu.see">Jewellery</span></a>
+  <a id="barWa" href="https://wa.me/917428526559" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.5 7.5L3.5 21l1.6-4.8A8.5 8.5 0 1 1 21 12z"/></svg><span data-t="small.wa">WhatsApp</span></a>
+  <a id="barMap" href="https://www.google.com/maps/search/Kamal+Jewellers+Sadar+Bazar+Delhi" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s7-6.6 7-11.5a7 7 0 1 0-14 0c0 4.9 7 11.5 7 11.5z"/><circle cx="12" cy="10" r="2.6"/></svg><span data-t="small.go">Directions</span></a>
+</nav>
 
 <script src="site/shared/config.js?v=2898c38f85"></script>
 <script src="site/shared/track.js?v=dca6d1a0d9" defer></script>
 <script src="site/shared/motion.js?v=ea343d47ac"></script>
+<script src="site/shared/varieties.js?v=7913abb6dc"></script>
 <script src="site/shared/art.js?v=8e689ceee6"></script>
-<script src="site/home/brand.js?v=202a83f4b7" data-film="site/home/film.js?v=14baabbf9f"></script>
-<script src="site/home/look.js?v=86e0c1f35f" defer></script>
+<script src="site/home/brand.js?v=45c835a485" data-film="site/home/film.js?v=14baabbf9f"></script>
+<script src="site/home/look.js?v=51a3ffb393" defer></script>
 </body>
 </html>

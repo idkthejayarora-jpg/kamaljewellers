@@ -23,9 +23,9 @@ function gpu() {
 }
 // phones and tablets, and computers with few cores, get the lighter build of the 3D
 const lite = matchMedia('(pointer:coarse)').matches || Math.min(screen.width, screen.height) < 700 || (navigator.hardwareConcurrency || 8) <= 4;
-let film = null, bell = null, cine = gpu();
+let film = null, cine = gpu();
 if (cine) H.classList.add('cine');       // before first paint: the film section takes its full length
-function flat() { cine = false; if (film) film.stop(); if (bell) bell.stop(); film = bell = null; H.classList.remove('cine', 'live'); $('.hang').classList.remove('live'); ['#say', '#wear'].forEach(s => { $(s).style.opacity = ''; $(s).style.transform = ''; }); }
+function flat() { cine = false; if (film) film.stop(); film = null; H.classList.remove('cine', 'live'); ['#say', '#wear'].forEach(s => { $(s).style.cssText = ''; }); fit(); ask(); }
 function start() {
   if (!cine) return;
   const s = document.createElement('script'); s.src = me.dataset.film;
@@ -36,10 +36,6 @@ function start() {
       if (!cine) return;
       const [p, q] = progress(); film = window.KJFilm.locker($('#cam'), { p, q, lite });
       film.ready.then(() => { if (cine) requestAnimationFrame(() => requestAnimationFrame(() => H.classList.add('live'))); });
-      const near = new IntersectionObserver(([e]) => {
-        if (!e.isIntersecting || !cine) return; near.disconnect();
-        try { bell = window.KJFilm.jhumka($('#jhumka'), { lite }); bell.ready.then(() => { if (bell) requestAnimationFrame(() => requestAnimationFrame(() => $('.hang').classList.add('live'))); }); } catch (x) { console.warn(x); }
-      }, { rootMargin: '80% 0px' }); near.observe($('#out'));
     } catch (e) { console.warn('3D unavailable, using the stills', e); flat(); }
   };
   document.head.append(s);
@@ -52,30 +48,21 @@ function progress() {
   return [clamp(-b.top / run, 0, 1), clamp((-b.top - run) / h, 0, 1)];
 }
 
-/* ---------- scroll: the film, the nav, the line in the middle of the screen ---------- */
-let lines = $$('#places li');
-const nav = $('#nav'), out = $('#out'), inked = $$('[data-ink]');
+/* ---------- scroll: the film, the nav, the bar on phones ---------- */
+const nav = $('#nav'), bar = $('#bar'), poster = $('#poster'), inked = $$('[data-ink]');
 let lastY = scrollY, queued = false;
 function onScroll() {
   queued = false;
-  const y = scrollY, dy = y - lastY, mid = innerHeight / 2; lastY = y;
+  const y = scrollY, dy = y - lastY; lastY = y; let first = y < innerHeight * .5;
   if (cine) {
     const [p, q] = progress(), a = 1 - ramp(p, .03, .17), b = ramp(p, .5, .66) * (1 - ramp(q, .02, .3));
     if (film) film.set(p, q);
     $('.stage').style.setProperty('--white-in', ramp(q, .05, .75));
-    $('#say').style.opacity = a; $('#say').style.transform = `translateY(${(1 - a) * -40}px)`;
+    first = a > .4; $('#say').style.visibility = a < .02 ? 'hidden' : ''; $('#say').style.opacity = a; $('#say').style.transform = `translateY(${(1 - a) * -40}px)`;
     $('#wear').style.opacity = b; $('#wear').style.transform = `translateY(${q ? q * -160 : (1 - b) * 50}px)`;
   }
-  const box = out.getBoundingClientRect();
-  if (lines.length && box.top < innerHeight && box.bottom > 0) {
-    let best = lines[0], d = 1e9;
-    lines.forEach(l => { const r = l.getBoundingClientRect(), k = Math.abs(r.top + r.height / 2 - mid); if (k < d) { d = k; best = l; } });
-    if (!best.classList.contains('on')) {
-      lines.forEach(l => l.classList.toggle('on', l === best));
-      out.style.setProperty('--c', best.dataset.c); out.dataset.ink = best.dataset.i; out.classList.toggle('light', best.dataset.i === 'light');
-    }
-    if (bell && Math.abs(dy) < 400) bell.push(clamp(dy * .006, -.5, .5));
-  }
+  // the bar stays out of the way on the first screen, and while they work on their picture
+  const b = poster.getBoundingClientRect(); bar.classList.toggle('off', first || (poster.classList.contains('has') && b.top < innerHeight * .5 && b.bottom > innerHeight));
   const under = inked.find(s => { const r = s.getBoundingClientRect(); return r.top <= 40 && r.bottom > 40; });
   nav.classList.toggle('dark', !!under && under.dataset.ink === 'dark');
   if (Math.abs(dy) > 3) nav.classList.toggle('up', dy > 0 && y > innerHeight * .6);
@@ -83,32 +70,8 @@ function onScroll() {
 const ask = () => { if (!queued) { queued = true; requestAnimationFrame(onScroll); } };
 addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); onScroll();
 
-/* ---------- the jhumka: push it, hear it ---------- */
-let audio;
-function ring(k) {
-  try {
-    audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === 'suspended') audio.resume();
-    const t0 = audio.currentTime + .02, bus = audio.createGain(); bus.gain.value = .11 * k; bus.connect(audio.destination);
-    for (let i = 0; i < 11; i++) {          // a handful of tiny bells, thinning out as it settles
-      const t = t0 + i * .07 + Math.random() * .05 + i * i * .006, f = 2700 + Math.random() * 2300;
-      [1, 2.76, 5.4].forEach((m, j) => {
-        const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = f * m > 16000 ? f : f * m;
-        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime((1 - i / 12) / (j * 2 + 1.5), t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + .5 / (j + 1));
-        o.connect(g).connect(bus); o.start(t); o.stop(t + .55);
-      });
-    }
-  } catch (e) {}
-}
-$('#push').addEventListener('click', () => { if (bell) bell.push(bell.angle > 0 ? -3.4 : 3.4); ring(1); track('jhumka'); });
-{ let x0 = null, x = 0; const c = $('#jhumka');
-  c.addEventListener('pointerdown', e => { x0 = x = e.clientX; });
-  addEventListener('pointermove', e => { if (x0 === null || !bell) return; bell.push((e.clientX - x) * .035); x = e.clientX; }, { passive: true });
-  addEventListener('pointerup', e => { if (x0 === null) return; const moved = Math.abs(e.clientX - x0) > 8; if (!moved && bell) bell.push(bell.angle > 0 ? -2.6 : 2.6); ring(.8); x0 = null; });
-  addEventListener('pointercancel', () => { x0 = null; }); }
-
-/* ---------- the words, each with its drawing ---------- */
-const ORDER = ['jhumka', 'kundan', 'meenakari', 'polki', 'chandbali', 'haathphool', 'tikka'];      // the drawings are in art.js
-$$('#dl dt').forEach((dt, i) => dt.insertAdjacentHTML('afterend', window.KJArt.draw(ORDER[i])));
+/* ---------- real jewellery: drawings first, photographs as soon as they are known ---------- */
+$$('#tiles a').forEach(a => { $('.ph', a).innerHTML = window.KJArt.draw(window.KJTypes.art(a.textContent)); });
 
 /* ---------- the lines, as saved in Studio → Homepage ---------- */
 const at = (o, path) => path.split('.').reduce((v, k) => (v == null ? v : v[k]), o);
@@ -121,43 +84,34 @@ function set(e, v) {
   if (e[was] !== v) e[was] = v;
   if (!LABELS.test(e.tagName) && e.tagName !== 'INPUT') e.hidden = empty;
 }
-const COLOURS = lines.map(l => [l.dataset.c, l.dataset.i]);
+const OLD = 'Kamal means lotus, which is why there’s one in the logo. The big lotus and jhumka on this page are drawings, so please don’t ask for them at the counter.';      // saved in Studio before the jhumka left this page
 function paint(B) {
-  if (Array.isArray(B.said)) {
-    lines = B.said.filter(x => x && (x.q || '').trim()).map((x, i) => {
-      const li = document.createElement('li'), q = document.createElement('q'), who = document.createElement('small');
-      [li.dataset.c, li.dataset.i] = COLOURS[i % COLOURS.length]; q.textContent = x.q; who.textContent = x.who || ''; li.append(q, who); return li;
-    });
-    $('#places').replaceChildren(...lines); out.style.display = lines.length ? '' : 'none';
-  }
   const I = at(B, 'look.ideas');
   if (Array.isArray(I)) $('#ideas').replaceChildren(...I.filter(x => (x || '').trim()).map(x => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x; return b; }));
   $$('[data-t]').forEach(e => {
-    const path = e.dataset.t; if (/^(said|look\.ideas)\./.test(path)) return;
-    set(e, at(B, path));
+    const path = e.dataset.t, v = at(B, path); if (/^look\.ideas\./.test(path)) return;
+    set(e, v === OLD ? OLD.replace('lotus and jhumka on this page are drawings', 'lotus on this page is a drawing').replace('ask for them', 'ask for it') : v);
   });
-  $$('#dl > div').forEach(row => { row.hidden = $('dt', row).hidden; });
   fit(); if (window.KJLook) window.KJLook.refresh(); onScroll();
 }
 // a longer line than the page was drawn for gets smaller type, never a broken layout
 function fit() {
   const tall = matchMedia('(max-aspect-ratio:17/20)').matches, vh = innerHeight;
-  [['#say h1', tall ? .3 : .68], ['#wear', cine ? (tall ? .41 : .38) : 9], ['.yes h2', cine && !tall ? .43 : .8], ['#places li', .86], ['.real h2', 9], ['.words h2', .6], ['#dl dt', 9], ['.poster h2', .6], ['.visit h2 span', 9]].forEach(([q, h]) => $$(q).forEach(e => {
+  [['#say h1', tall ? .3 : vh < 500 ? .37 : .5], ['#wear', cine ? (tall ? .41 : .38) : 9], ['.real h2', cine ? .4 : .6], ['.yes h2', .6], ['.poster h2', .6], ['.shops h2', .6], ['.visit h2 span', 9]].forEach(([q, h]) => $$(q).forEach(e => {
     e.style.fontSize = ''; let z = parseFloat(getComputedStyle(e).fontSize); const bad = () => e.scrollWidth > e.clientWidth + 1 || e.offsetHeight > vh * h;
     for (let i = 0; i < 32 && z > 21 && bad(); i++) { z *= .94; e.style.fontSize = z + 'px'; }
     // three rows or more: a little smaller on fewer rows reads better than a short word alone on its own
     const rows = () => { const c = getComputedStyle(e); return Math.round((e.offsetHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom)) / parseFloat(c.lineHeight)); };
-    if (!/^(#say h1|\.yes h2|\.words h2|\.poster h2)$/.test(q) || rows() < 3) return; const n = rows(), was = e.style.fontSize;
+    if (!/^(#say h1|\.(real|yes|poster|shops) h2)$/.test(q) || rows() < 3) return; const n = rows(), was = e.style.fontSize;
     for (let y = z * .96; y > z * .66; y *= .96) { e.style.fontSize = y + 'px'; if (rows() < n && !bad()) return; } e.style.fontSize = was;
   }));
-  // the names are one list: they all take the size of the longest
-  const names = $$('#dl dt').filter(e => !e.hidden), least = Math.min(...names.map(e => parseFloat(getComputedStyle(e).fontSize))); names.forEach(e => { if (parseFloat(getComputedStyle(e).fontSize) > least + .5) e.style.fontSize = least + 'px'; });
 }
 document.fonts.ready.then(fit);
 let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; fit(); } });
 // Studio's preview: this page in a frame, repainted as you type
 const inStudio = window.parent !== window && /[?&]edit\b/.test(location.search); let sent = false;
 if (inStudio) {
+  poster.classList.add('open');
   addEventListener('message', e => {
     if (e.origin !== location.origin || !e.data || !e.data.kjBrand) return;
     sent = true; paint(e.data.kjBrand);
@@ -168,14 +122,16 @@ if (inStudio) {
 
 /* ---------- from Studio and Karamkaro ---------- */
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
-const web = u => (/^https?:\/\//i.test(u || '') ? u : ''), pic = x => { const u = x && (typeof x === 'string' ? x : x.url); return !u ? '' : /^(https?:|\/)/.test(u) ? u : '/' + u; };
+const { join, web, pic } = window.KJTypes;
 const API = (window.KAMAL_CONFIG || {}).API_BASE || '/api';
 $('#yr').textContent = new Date().getFullYear();
+let examples = []; addEventListener('kj-look', () => window.KJLook.example(examples));      // whichever of the two is ready last
 function status(hours) {
   const M = window.KJMotion, h = M && M.parseHours && M.parseHours(hours), el = $('#live'); el.hidden = !h; if (!h) return;
   const n = M.shopNow(); el.textContent = M.statusAt(h, n.day, n.mins).label;
 }
 status($('#hours').textContent);
+const SAMPLE = /^(The quality and creativity are flawless|Excellent quality and an incredibly wide variety|Such an enjoyable shopping experience|A lovely new review)/i;
 (async () => {
   const feed = fetch(API + '/feed').then(r => (r.ok ? r.json() : null)).catch(() => null);
   const j = await window.__kc, C = (j && j.data) || {}, k = C.contact || {};
@@ -184,15 +140,26 @@ status($('#hours').textContent);
   if ((k.hours || '').trim()) { $('#hours').textContent = k.hours.trim(); status(k.hours); }
   const tels = [k.phone1, k.phone2].filter(Boolean);
   if (tels.length) $('#tel').innerHTML = tels.map(t => `<a href="tel:${esc(t.replace(/[^0-9+]/g, ''))}">${esc(t)}</a>`).join('');
-  const w = String(k.whatsapp || k.phone1 || '').replace(/\D/g, ''); if (w) $('#wa').href = 'https://wa.me/' + w;
-  if (web(k.mapUrl)) $('#map').href = k.mapUrl;
+  const w = String(k.whatsapp || k.phone1 || '').replace(/\D/g, ''); if (w) [['#wa', ''], ['#barWa', 'Hi Kamal Jewellers, I have an enquiry.'], ['#shopWa', 'Hi Kamal Jewellers, I have a shop and would like your wholesale designs and rates.']].forEach(([q, t]) => { $(q).href = `https://wa.me/${w}${t && '?text=' + encodeURIComponent(t)}`; });
+  if (web(k.mapUrl)) $('#map').href = $('#barMap').href = web(k.mapUrl);
   if (web(C.instagram)) $('#insta').href = C.instagram; if (k.instaLabel) $('#insta').textContent = k.instaLabel;
-  const front = pic((C.storeImages || [])[0]); if (front) $('#front').src = front;
+  const shop = (C.storeImages || []).map(pic).filter(Boolean); if (shop[0]) $('#front').src = shop[0];      // the board, the counter, and the last one for shop owners
+  if (shop[1]) { $('#inside').src = shop[1]; $('#insideBox').hidden = false; } if (shop[2]) { $('#stock').src = shop[shop.length - 1]; $('#stock').hidden = false; }
+  // the wording the site came with is a sample, not a customer's
+  const said = (C.reviews || []).filter(r => r && (r.t || '').trim() && (r.w || '').trim() && !SAMPLE.test(r.t.trim())).slice(0, 3);
+  if (said.length) { $('#reviews').innerHTML = said.map(r => `<li><q>${esc(r.t.trim())}</q><small>${esc(r.w.trim())}</small></li>`).join(''); $('#reviews').hidden = false; }
   if (C.motion && C.motion.level === 'off' && !force) flat();
-  const F = await feed;
-  // photographs only: no names, prices or references
-  const shots = [...new Set([...(((F && F.enabled && F.sections) || []).flatMap(s => (s.items || []).map(i => i.photo))), ...(((C.linkTree || {}).links || []).flatMap(l => (l.images || []).map(pic)))].filter(u => web(u) || /^\//.test(u || '')))].slice(0, 14);
-  if (shots.length >= 3) { $('#strip').innerHTML = shots.map(u => `<img src="${esc(u)}" alt="A piece from the shop" loading="lazy" />`).join(''); $('#strip').querySelectorAll('img').forEach(i => { i.onerror = () => i.remove(); }); $('#real').hidden = false; }
+  const F = await Promise.race([feed, new Promise(r => setTimeout(r, 1500, null))]), T = join(C, F).all.filter(t => t.pieces.length), six = T.slice(0, Math.min(6, T.length - T.length % 2));
+  if (six.length) {
+    $('#tiles').innerHTML = six.map(t => `<li><a href="/catalogue/#${encodeURIComponent(t.id)}"><span class="ph"><img src="${esc(t.pieces[0].photo)}" alt="" loading="lazy" decoding="async" /></span><b>${esc(t.name).replace(/\s*\/\s*/g, '\u00a0/ ')}</b></a></li>`).join('');
+    $$('#tiles img').forEach(i => { i.onerror = () => { i.parentNode.innerHTML = window.KJArt.draw(window.KJTypes.art(i.closest('a').textContent)); }; });
+  }
+  // one of their own photographs in the template, until somebody adds theirs: a bridal piece if there is one
+  examples = [...T].sort((a, b) => /brid/i.test(b.name) - /brid/i.test(a.name)).flatMap(t => t.pieces.map(p => p.photo)).slice(0, 5); if (window.KJLook) window.KJLook.example(examples);
 })();
-document.addEventListener('click', e => { const a = e.target.closest('#map,#wa,#insta,#tel a'); if (a) track({ map: 'directions', wa: 'whatsapp', insta: 'follow-instagram' }[a.id] || 'call'); });
+document.addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a) return;
+  if (a.closest('#tiles')) track('home:' + a.textContent.trim().slice(0, 60)); else if (a.dataset.tap) track('home:' + a.dataset.tap); else if (a.closest('#tel')) track('call');
+  else { const l = { map: 'directions', barMap: 'directions', wa: 'whatsapp', barWa: 'whatsapp', shopWa: 'home:WhatsApp for rates', insta: 'follow-instagram' }[a.id]; if (l) track(l); }
+});
 })();

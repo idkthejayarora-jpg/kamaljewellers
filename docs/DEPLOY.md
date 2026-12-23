@@ -118,17 +118,17 @@ stack is Cloudflare Workers + D1 + KV + R2, all on free tiers.
 
 ## The brand site (homepage)
 
-`/` is a publicity site built on one line, **The bank has enough jewellery**:
-fine jewellery sits in a locker, artificial jewellery gets worn. The copy is English only, in lines a person
-would actually say; keep new ones in that voice. It has no prices, bag, popup or lead form. The homepage it
-replaced is now `/trade.html`, linked in the footer as "For shops and wholesale", so launch-list and
-wholesale leads still reach Karamkaro. Shop, product and catalogue pages link there.
+`/` is a publicity site that leads somewhere. Six parts, in this order: the lotus opening, real jewellery, why trust us,
+the photo templates, for shops, visit. Each visitor has one way on: customers to `/catalogue`, shop owners to WhatsApp or the
+wholesale part of `/trade`, people nearby to directions. On phones a bar at the bottom (jewellery, WhatsApp, directions) appears
+once the first screen's buttons are gone. The copy is English only, in lines a person would actually say. No prices, bag, popup
+or lead form. What people tap here shows in Studio → Stats as "… (homepage)".
 
 | File | What it is |
 |---|---|
 | `index.html`, `site/home/brand.css`, `site/home/brand.js` | the page, its look, its behaviour (words, scroll) |
 | `site/home/look.js` | the photo templates: Heritage, Minimal, Designer (all drawn on the visitor's own device, nothing is uploaded) |
-| `site/home/film/scene.js` → `site/home/film.js` | the 3D locker wall, lotus and jhumka (three.js) |
+| `site/home/film/scene.js` → `site/home/film.js` | the 3D locker wall and lotus (three.js), and the jhumka the stills are made from |
 | `site/home/film/*.webp`, `site/home/film/share.jpg` | stills: first paint, no-GPU fallback, poster art, link preview |
 
 **Colours:** pearl white, porcelain, champagne and gold, as tokens at the top of `site/home/brand.css` (`--foil` is the gold
@@ -149,10 +149,18 @@ still get the saved lines from `site/home/brand.js`, but WhatsApp shows the word
 page goes out as it is. Links with something after the address, such as `/?utm_source=x`, do not
 match the route and work the same as before.
 
-**Still from Studio / Karamkaro:** address, hours, phones, WhatsApp, Instagram, map link, the shop photo
-(first store image), Motion: Off, and real photographs from the feed or link page (the strip appears once
-there are three; no names or prices). **Not used on `/` any more:** trade page top, trade page Google text, announcement,
-festivals, reviews, videos, welcome popup, sale and launch settings. Those now act on `/trade.html`.
+**What the page takes from elsewhere in Studio:**
+
+| On the page | Comes from |
+|---|---|
+| Six varieties and their photos | The first six in Catalogue that have photos (Karamkaro's newest first, when connected). Drawings until they load |
+| The photo in the example template | A bridal photo from the catalogue, or the first one at least 900 px wide |
+| Photo beside the words, and behind "for shops" | The second and the last photo in Storefront. The first is the shopfront in Visit |
+| Reviews | Reviews. The three samples the site came with are **not** shown (`SAMPLE` in `brand.js`), even with a name added |
+| Address, hours, phones, WhatsApp, Instagram, map | Settings and Storefront |
+
+Trade page top, announcement, festivals, videos, welcome popup, sale and launch settings act on `/trade.html` only. The names of
+jewellery types are edited with the homepage lines but shown in the catalogue.
 
 **Rebuilding the 3D:** `cd site/trade/logo3d && npm install && cd ../../../..`, then `node site/home/film/build.mjs && node site/home/film/stills.mjs`
 (Playwright with Chromium), then `python3 tools/stamp.py`.
