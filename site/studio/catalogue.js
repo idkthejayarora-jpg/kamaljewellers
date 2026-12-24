@@ -28,7 +28,7 @@ function renderLinkTree(){
   if(!C.linkTree) C.linkTree={links:[]};
   const links=C.linkTree.links=C.linkTree.links||[];
   if(C.linkTree.sub==='Pick a type to see the designs. Save the ones you like and send them to us together.') C.linkTree.sub=DEFAULTS.linkTree.sub;   // an earlier default that a save had kept
-  bindInput('ltTitle',C.linkTree,'title'); bindInput('ltSub',C.linkTree,'sub'); bindInput('ltSamples',C.linkTree,'samples'); renderInsta();
+  bindInput('ltTitle',C.linkTree,'title'); bindInput('ltSub',C.linkTree,'sub'); renderInsta();
   list.innerHTML='';
   if(!links.length){
     list.innerHTML='<p style="text-align:center;color:rgba(243,234,215,.35);font-size:.75rem;padding:1.8rem 0">Nothing here yet. Press + Add a type to start.</p>';

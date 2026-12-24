@@ -69,7 +69,7 @@ window.KAMAL_DEFAULTS = {
       min:"",
       send:"",
       visit:"Or come and pick from the shelves.",
-      cat:"Tap the designs you want rates for. We’ll write them into your WhatsApp message."
+      cat:"Tap a variety to see its photos. Tick what you want rates for, then send it."
     },
     // the small window that asks once, and the switch in the header
     ask:{
@@ -230,8 +230,7 @@ window.KAMAL_DEFAULTS = {
   // elsewhere. catalogue.js joins these with the collections below and Karamkaro's designs when names match.
   linkTree:{
     title:"What are you looking for?",
-    sub:"Pick a variety and tap the samples you like. We’ll take it from there.",
-    samples:6,        // how many photos of a variety a visitor is shown at first
+    sub:"Tap a variety to see its photos. Tick what you like, then send it to us.",
     insta:{},         // each variety's own Instagram page, by its plain name (varieties.js)
     links:[
       {id:"lt-collections", label:"Explore All Collections", url:"https://kamaljewellers.shop", images:[]},
