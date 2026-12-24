@@ -192,24 +192,25 @@ Frame rate has not been measured on a real phone.
 ## The catalogue (`/catalogue`, the Instagram bio link)
 
 `catalogue/index.html`, `site/catalogue/catalogue.css`, `site/catalogue/catalogue.js`, `site/shared/varieties.js` (what counts as one variety, shared with Studio) and `site/shared/art.js`
-(the drawings, shared with the homepage). Photos ask the questions: pick a variety → tap the samples you like → three quick
-answers (who for, occasion, when) → WhatsApp with the message written, or that variety's Instagram page.
+(the drawings, shared with the homepage). One list, no steps: tap a variety and its photos open in a popup over that row, tap photos to pick
+them, or tap the circle to pick the whole variety. "Send" is one tap away in the popup, in the bar at the bottom and in "Your list", and opens
+WhatsApp with the message written.
 
 - **Where the varieties come from:** Studio → Catalogue, Studio → Collections and Karamkaro's designs, joined when the names mean
   the same ("Bridal Collection", "Bridal Elegance" and "Bridal" are one).
-- **Samples:** six of each, set in Studio, in a different order for every visit, with one "Show me others". No photos but an
-  Instagram page: the tile goes there. Neither: a button that asks for photos on WhatsApp.
+- **Photos:** the popup shows all of a variety's photos, in a different order for every visit, so no design wins only by being first. A
+  variety without photos stays in the list and says to ask for them.
 - **Instagram pages:** Studio → Catalogue has a box per variety (`content.linkTree.insta`). An empty box uses the main Instagram link.
-- **Which way out comes first:** needs it this week or month, or didn't say → WhatsApp. Later or just looking → Instagram. For a
-  shop → WhatsApp with a wholesale message, or a call; no form. Everyone else always has WhatsApp too, and a number can be left instead (`Taste · …` in Leads).
+- **Your list** (the "3 selected" button) shows what they picked, with two optional questions for retail (occasion, when), directions or a call,
+  Instagram, and a form to leave a number (`Taste · …` in Leads). None of it stands between them and sending.
 - **Taste:** `site/shared/track.js` notes what was shown, liked and answered, and where people went, with no name or number:
-  `shown:<variety>:<ids>`, `like:`/`unlike:<variety>:<id>`, `taste:<question>=<answer>`, `exit:<where>:<variety>`. Studio → Taste reads
+  `shown:<variety>:<ids>`, `like:`/`unlike:<variety>:<id>`, `want:<name>` (a whole variety, in Stats), `taste:<question>=<answer>`, `exit:<where>:<variety>`. Studio → Taste reads
   `/api/taste`, which **needs the Worker deployed**. The notes themselves are kept from the day the page goes live. A design is only
   ranked once 20 people have been shown it. `node tests/taste.test.mjs` checks the counting.
 - **Addresses:** `/catalogue/#bridal` opens a variety, `/catalogue/#bridal/KJ-ABC123` one design. Both can be shared.
 - **The sign-up form** at the bottom shows on both sides, unless its words mention wholesale: then only shop owners see it.
-- **Two sides:** retail visitors answer two or three questions and are sent to the shop (directions first), WhatsApp or Instagram. Shop owners
-  skip the questions: their picks go straight into a WhatsApp message asking for rates.
+- **Two sides:** a retail message says they'd like to come and see the pieces at the shop; a wholesale one asks for rates and skips the questions.
+- **The Back button** closes the photo, then the popup. Each step keeps its depth in `history.state`, so somebody who arrives on a shared link stays on the page.
 - **Accessibility:** every target is at least 44 px, every button has words, it works with a keyboard and with text at 200%.
   Keep it that way: check changes with axe.
 

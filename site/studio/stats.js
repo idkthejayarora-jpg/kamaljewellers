@@ -14,6 +14,7 @@ function prettyLabel(l){
     return (c?c.name:id)+' (collection)';
   }
   if(l.startsWith('catalogue:')) return l.slice(10);
+  if(l.startsWith('want:')) return 'Picked the variety: '+l.slice(5);
   if(l==='for:wholesale') return 'Chose wholesale'; if(l==='for:retail') return 'Chose retail';
   if(l.startsWith('home:')) return l.slice(5)+' (homepage)';
   if(l.startsWith('menu:'))      return l.slice(5)+' (menu)';

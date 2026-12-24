@@ -4,13 +4,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <title>Catalogue: jhumka, kundan, bridal and more | Kamal Jewellers, Sadar Bazar</title>
-<meta name="description" content="See samples of every variety at Kamal Jewellers, tap the ones you like, and ask us on WhatsApp or see more on Instagram. 132, Main Road, Sadar Bazar, Delhi." />
+<meta name="description" content="Every variety at Kamal Jewellers with photos. Tick what you like and send it to us on WhatsApp. 132, Main Road, Sadar Bazar, Delhi." />
 <meta name="theme-color" content="#FFFCF7" />
 <link rel="canonical" href="https://kamaljewellers.shop/catalogue" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Kamal Jewellers" />
 <meta property="og:title" content="Kamal Jewellers: the catalogue" />
-<meta property="og:description" content="Tap the designs you like and we’ll show you more like them." />
+<meta property="og:description" content="Tap a variety, tick what you like, send it on WhatsApp." />
 <meta property="og:url" content="https://kamaljewellers.shop/catalogue" />
 <meta property="og:image" content="https://kamaljewellers.shop/site/home/film/share.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -22,17 +22,16 @@
 <link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Anek+Latin:wght@400..700&display=swap" rel="stylesheet" />
 <script>try{var f=/[?&]for=(wholesale|retail)/.exec(location.search);if((f?f[1]:localStorage.getItem('kj_for'))==='wholesale')document.documentElement.dataset.for='wholesale'}catch(e){}</script>
 <link rel="stylesheet" href="../site/shared/tone.css?v=0b6f099f1b" />
-<link rel="stylesheet" href="../site/catalogue/catalogue.css?v=ba54e5f17a" />
+<link rel="stylesheet" href="../site/catalogue/catalogue.css?v=856fe431cb" />
 </head>
 <body>
-<a class="skip" href="#main">Skip to the designs</a>
+<a class="skip" href="#list">Skip to the varieties</a>
 
 <header class="top">
   <a class="mark" href="/" aria-label="Kamal Jewellers, home page"><img src="../site/images/emblem.svg?v=88d05913d0" alt="" width="60" height="60" /><b>Kamal Jewellers</b></a>
   <div class="side" role="group" aria-label="Who you are buying for"><button type="button" data-to="retail" aria-pressed="true" data-t="ask.me">Retail</button><button type="button" data-to="wholesale" aria-pressed="false" data-t="ask.shop">Wholesale</button></div>
   <!-- On a phone this is the bar at the bottom of the screen. -->
-  <nav class="bar" aria-label="Your picks and contact">
-    <button type="button" id="openPicks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11.2-8.5 11.2z"/></svg><span>My picks</span><b id="n" hidden></b></button>
+  <nav class="bar" aria-label="Contact">
     <a id="wa" href="https://wa.me/917428526559" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.5 7.5L3.5 21l1.6-4.8A8.5 8.5 0 1 1 21 12z"/></svg><span>WhatsApp</span></a>
     <a id="call" href="tel:+919811907365"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><span>Call</span></a>
     <a id="map" href="https://www.google.com/maps/search/Kamal+Jewellers+Sadar+Bazar+Delhi" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s7-6.6 7-11.5a7 7 0 1 0-14 0c0 4.9 7 11.5 7 11.5z"/><circle cx="12" cy="10" r="2.6"/></svg><span>Directions</span></a>
@@ -40,49 +39,18 @@
 </header>
 
 <main id="main" tabindex="-1">
-  <!-- 1. Pick a variety -->
+  <!-- One list. The photo and name open that variety's photos where it stands; the circle picks the whole variety. -->
   <section id="types">
-    <h1 id="h1">What are you looking for?</h1>
-    <p class="lead" data-only="wholesale" data-t="shops.cat">Tap the designs you want rates for. We’ll write them into your WhatsApp message.</p>
-    <p class="lead" id="sub" data-only="retail">Pick a variety and tap the samples you like. We’ll take it from there.</p>
-    <div class="find" id="find" hidden><label for="q">Search by name</label><input id="q" type="search" autocomplete="off" placeholder="Jhumka, bridal, ring…" /></div>
-    <ul class="tiles" id="tiles" aria-busy="true"><li class="wait"></li><li class="wait"></li><li class="wait"></li><li class="wait"></li><li class="wait"></li><li class="wait"></li></ul>
+    <div class="intro">
+      <div>
+        <h1 id="h1">What are you looking for?</h1>
+        <p class="lead" data-only="wholesale" data-t="shops.cat">Tap a variety to see its photos. Tick what you want rates for, then send it.</p>
+        <p class="lead" id="sub" data-only="retail">Tap a variety to see its photos. Tick what you like, then send it to us.</p>
+      </div>
+      <div class="find" id="find" hidden><label for="q">Search by name</label><input id="q" type="search" autocomplete="off" placeholder="Jhumka, bridal, ring…" /></div>
+    </div>
+    <ul class="list" id="list" aria-busy="true"><li class="wait"></li><li class="wait"></li><li class="wait"></li><li class="wait"></li><li class="wait"></li><li class="wait"></li><li class="wait"></li><li class="wait"></li><li class="wait"></li></ul>
     <p class="lead" id="none" role="status"></p>
-    <div id="asks" hidden><h2>Ask us for photos</h2><p class="lead">We haven’t put these up yet. Tap one and we’ll send pictures on WhatsApp.</p><ul class="asks" id="askList"></ul></div>
-  </section>
-
-  <!-- 2. A few samples of it: tap the ones you like -->
-  <section id="type" hidden>
-    <div class="chips-wrap"><nav class="chips" id="chips" aria-label="Varieties"></nav></div>
-    <h1 id="tName" tabindex="-1"></h1>
-    <p class="lead">Tap every one you like. That tells us your taste.</p>
-    <p class="lead" id="tText" hidden></p>
-    <ul class="pieces" id="pieces"></ul>
-    <p class="more"><button type="button" class="line" id="more" hidden>Show me others</button></p>
-    <p class="skips">In a hurry? <a id="skipWa" data-exit="whatsapp" href="#" target="_blank" rel="noopener">Ask us on WhatsApp</a> <a id="skipIn" data-exit="instagram" href="#" target="_blank" rel="noopener"></a></p>
-  </section>
-
-  <!-- 3. Three quick answers -->
-  <section id="tell" class="slim" hidden>
-    <p class="lead" id="aAt"></p>
-    <h1 id="aName" tabindex="-1"></h1>
-    <ul class="opts" id="opts"></ul>
-    <p class="more"><button type="button" class="line" id="aSkip">Skip this</button></p>
-  </section>
-
-  <!-- 4. Their taste, and where to go with it -->
-  <section id="done" class="slim" hidden>
-    <h1 id="dName" tabindex="-1"></h1>
-    <p class="lead" id="dText"></p>
-    <ul class="dpics" id="dPics"></ul>
-    <ul class="ways" id="ways"></ul>
-    <form id="tasteF" class="num" novalidate>
-      <h2>Rather we message you?</h2>
-      <label for="tname">Your name</label><input id="tname" name="name" autocomplete="name" maxlength="120" required />
-      <label for="tphone">WhatsApp number</label><input id="tphone" name="contact" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" required />
-      <button type="submit">Send us your number</button><p role="status" id="leadNote"></p>
-    </form>
-    <p class="after"><a class="b line" href="#">Pick from another variety</a><button type="button" class="line" id="again">Start again</button></p>
   </section>
 
   <!-- What the words mean. Edited in Studio → Homepage lines, with the rest of the page's writing. -->
@@ -113,27 +81,47 @@
   </section>
 </main>
 
-<!-- always in reach while they look -->
-<div class="go" id="go" hidden><p id="goText" role="status"></p><button type="button" id="goOn">Continue</button></div>
+<!-- As soon as something is picked: how much, and one tap to send it. On a phone it takes the place of the contact bar. -->
+<div class="tray" id="tray" hidden><button type="button" class="line" id="openMine"><span id="picked" role="status"></span></button><a class="b" id="send" data-exit="whatsapp" href="#" target="_blank" rel="noopener">Send on WhatsApp</a></div>
 
 <footer><p>© <span id="yr">2026</span> Kamal Jewellers, 132 Main Road, Sadar Bazar, Delhi</p></footer>
 
-<!-- One design, large -->
+<!-- A variety's photos, opened over the row that was tapped -->
+<dialog id="pop" aria-labelledby="popH">
+  <div class="ph1"><div><h2 id="popH" tabindex="-1"></h2><p id="popN"></p></div>
+    <button type="button" class="ic" id="popPrev" aria-label="Previous variety"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="ic" id="popNext" aria-label="Next variety"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" class="ic" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="ph2" id="popBody"><p class="lead" id="popText" hidden></p><ul class="pieces" id="pieces"></ul><p class="more2"><a id="popIg" data-exit="instagram" href="#" target="_blank" rel="noopener"></a></p></div>
+  <div class="ph3"><button type="button" class="line whole" id="whole" aria-pressed="false"><i></i><span>Select all</span></button><a class="b" id="popSend" data-exit="whatsapp" href="#" target="_blank" rel="noopener">Send on WhatsApp</a></div>
+</dialog>
+
+<!-- One photo, large -->
 <dialog id="view" aria-labelledby="vName">
-  <div class="vtop"><p id="vName"></p><button type="button" class="line" data-close>Close</button></div>
+  <div class="vtop"><p id="vName"></p><button type="button" class="line" data-close>Back</button></div>
   <div class="stage" id="stage"><img id="big" alt="" /></div>
   <div class="vnav"><button type="button" class="line" id="prev">Previous</button><p id="vAt" role="status"></p><button type="button" class="line" id="nxt">Next</button></div>
   <div class="vacts"><button type="button" id="vLike" aria-pressed="false"></button><button type="button" class="line" id="zoom" aria-pressed="false">Zoom in</button><button type="button" class="line" id="vShare" hidden>Send to a friend</button></div>
 </dialog>
 
-<!-- the designs they like -->
-<dialog id="picks" aria-labelledby="pH">
-  <div class="vtop"><h2 id="pH">My picks</h2><button type="button" class="line" data-close>Close</button></div>
-  <p class="lead" id="pNone">Nothing here yet. Open a variety and tap the samples you like.</p>
-  <ul class="saved" id="saved"></ul>
-  <p class="vacts"><button type="button" id="pGo" hidden>Continue with these</button></p>
+<!-- Everything they picked. The two questions are optional and never stand in the way of sending. -->
+<dialog id="mine" aria-labelledby="mH">
+  <div class="vtop"><h2 id="mH" tabindex="-1">Your list</h2><button type="button" class="line" data-close>Close</button></div>
+  <div class="mbody">
+    <p class="lead" id="mNone">Nothing here yet. Tick a variety, or open one and tap the photos you like.</p>
+    <ul class="wants" id="wants"></ul>
+    <ul class="saved" id="saved"></ul>
+    <div id="extras" data-only="retail"><fieldset class="qs" data-k="occasion"><legend>What’s the occasion? <small>If you like</small></legend><div class="chips2"></div></fieldset><fieldset class="qs" data-k="when"><legend>When do you need it? <small>If you like</small></legend><div class="chips2"></div></fieldset></div>
+    <p class="msend"><a class="b" id="mSend" data-exit="whatsapp" href="#" target="_blank" rel="noopener">Send on WhatsApp</a></p>
+    <p class="lead" id="mNote"></p>
+    <ul class="links" id="mWays"></ul>
+    <form id="tasteF" class="num" data-only="retail" novalidate>
+      <h3>Rather we message you?</h3>
+      <label for="tname">Your name</label><input id="tname" name="name" autocomplete="name" maxlength="120" required />
+      <label for="tphone">WhatsApp number</label><input id="tphone" name="contact" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" required />
+      <button type="submit">Send us your number</button><p role="status" id="leadNote"></p>
+    </form>
+    <p><button type="button" class="line" id="clear">Clear my list</button></p>
+  </div>
 </dialog>
-
 
 <!-- Asked once: retail or wholesale (site/shared/tone.js). -->
 <dialog class="ask" id="ask" aria-labelledby="askH" data-retail="../site/images/lotus.webp?v=a2a0a6d0fe" data-wholesale="../site/images/lotus-shop.webp?v=bbc518eaf1">
@@ -155,6 +143,6 @@
 <script src="../site/shared/tone.js?v=98677e8aaf"></script>
 <script src="../site/shared/varieties.js?v=7913abb6dc"></script>
 <script src="../site/shared/art.js?v=8e689ceee6"></script>
-<script src="../site/catalogue/catalogue.js?v=6e222fa44d"></script>
+<script src="../site/catalogue/catalogue.js?v=41001a6b61"></script>
 </body>
 </html>
